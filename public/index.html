@@ -3201,6 +3201,7 @@ function render(){
     var vr = vrows(p), nr = vr.length, KK = bk(p), hh = BHH*KK, rh = (nr > 1 ? BRH2 : BRH1)*KK, SPL = 0.68;
     o.push('<rect x="'+f(x0)+'" y="'+f(yTop)+'" width="'+f(bw)+'" height="'+f(bh)+'" fill="#fff" stroke="'+c+'" stroke-width="'+f(1*PT)+'"/>');
     o.push('<rect x="'+f(x0)+'" y="'+f(yTop)+'" width="'+f(bw)+'" height="'+f(hh)+'" fill="'+c+'" fill-opacity=".16"/>');
+    if (X.selBox === p.name) o.push('<rect class="bxsel" x="'+f(x0-0.035)+'" y="'+f(yTop-0.035)+'" width="'+f(bw+0.07)+'" height="'+f(bh+0.07)+'" rx="'+f(0.01)+'" fill="none" stroke="#e91e63" stroke-width="'+f(2.4*PT)+'" pointer-events="none"/>');
     var nts = L.ntm ? ntAct(p.name) : [];
     if (nts.length) { var nf = Math.max(4.2*PT*BF, 5.4*PT), nl = nts.some(function(z){ return !z.b; }) ? '⚠ NOTAM – nem megbízható' : ((nts.filter(function(z){ return z.lab; })[0] || {}).lab || '⚠ Nyitvatartás: NOTAM szerint'), nw = nl.length*0.56*nf;
       o.push('<g class="ntm"><title>'+esc(nts.map(ntTxt).join('\n'))+'</title><rect x="'+f(x0-0.02)+'" y="'+f(yTop-0.02)+'" width="'+f(bw+0.04)+'" height="'+f(bh+0.04)+'" fill="none" stroke="#e67e22" stroke-width="'+f(1.6*PT)+'" stroke-dasharray="'+f(3*PT)+' '+f(2*PT)+'"/><rect x="'+f(x0)+'" y="'+f(yTop-nf*1.4)+'" width="'+f(nw)+'" height="'+f(nf*1.4)+'" fill="#e67e22"/><text x="'+f(x0+nf*0.2)+'" y="'+f(yTop-nf*0.4)+'" font-size="'+f(nf)+'" font-weight="700" fill="#fff">'+nl+'</text></g>'); }
@@ -3462,6 +3463,7 @@ function setupEdit(){
   svgEl.addEventListener('pointerup', pend); svgEl.addEventListener('pointercancel', pend);
   var boxT = null;
   function boxEd(p){
+    X.selBox = p.name; sxHl(p);
     var w = document.getElementById('boxEd');
     if (!w) {
       w = document.createElement('div'); w.id = 'boxEd';
@@ -3478,7 +3480,7 @@ function setupEdit(){
       + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button id="beR">↺ alapméret</button><button id="beZ">🔍 Ráközelítés a ponthoz</button><button id="beP">ⓘ Pont infó</button></div></div>';
     w.style.display = 'block';
     var hd = document.getElementById('beH'), dr2 = null;
-    document.getElementById('beX').onclick = function(){ w.style.display = 'none'; };
+    document.getElementById('beX').onclick = function(){ w.style.display = 'none'; X.selBox = null; X.hl = null; render(); };
     hd.addEventListener('pointerdown', function(e){ if (e.target.closest('button')) return; var r = w.getBoundingClientRect(); dr2 = { dx:e.clientX - r.left, dy:e.clientY - r.top }; hd.setPointerCapture(e.pointerId); });
     hd.addEventListener('pointermove', function(e){ if (!dr2) return; w.style.left = Math.max(0, Math.min(innerWidth - 80, e.clientX - dr2.dx))+'px'; w.style.top = Math.max(0, Math.min(innerHeight - 40, e.clientY - dr2.dy))+'px'; w.style.right = 'auto'; w.style.bottom = 'auto'; });
     hd.addEventListener('pointerup', function(){ dr2 = null; });
