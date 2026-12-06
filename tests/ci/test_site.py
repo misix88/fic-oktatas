@@ -741,3 +741,68 @@ def test_tananyag_lesson_quiz_and_progress(browser):
     pg.wait_for_timeout(1200)
     assert pg.evaluate("!!document.querySelector('.qzp')")
     assert not errs, errs
+
+
+def test_instructor_features_admin_only(browser):
+    pg = browser.new_page(viewport={'width': 1400, 'height': 900})
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    mock_api(pg)
+    pg.goto(BASE)
+    pg.evaluate("localStorage.clear(); sessionStorage.clear()")
+    pg.reload()
+    pg.wait_for_timeout(2500)
+    pg.evaluate("window.__showTabN('edu')")
+    pg.wait_for_timeout(300)
+    gone = "s => { const e = document.querySelector(s); return !!e && !!e.closest('.adm-only') && getComputedStyle(e.closest('.adm-only')).display === 'none'; }"
+    # látogató: nincs Oktató előbeállítás, saját feladat mentése és csomagkészítés; a csomag betöltése marad
+    for s in ['#pO', '#edSave', '#pkMake']:
+        assert pg.evaluate(gone, s), s
+    assert pg.evaluate("getComputedStyle(document.getElementById('pkLoad')).display") != 'none'
+    # admin módban megjelennek
+    pg.evaluate("window.__showTabN('admin')")
+    pg.wait_for_timeout(300)
+    pg.fill('#admC', 'teszt-kod-lokalis')  # helyi, mockolt teszt – nem valódi kód
+    pg.click('#admGo')
+    pg.wait_for_timeout(600)
+    for s in ['#pO', '#edSave', '#pkMake']:
+        assert not pg.evaluate(gone, s), s
+    # kilépés után újra rejtve
+    pg.click('#admLock')
+    pg.wait_for_timeout(300)
+    for s in ['#pO', '#edSave', '#pkMake']:
+        assert pg.evaluate(gone, s), s
+    assert not errs, errs
+
+
+def test_instructor_role_admin_only(browser):
+    pg = browser.new_page(welcome=True, viewport={'width': 1400, 'height': 900})
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    mock_api(pg)
+    pg.goto(BASE)
+    pg.evaluate("localStorage.clear(); sessionStorage.clear()")
+    pg.reload()
+    pg.wait_for_timeout(2500)
+    roles = "[...document.querySelectorAll('#tanModal .rl')].map(b => b.dataset.r)"
+    assert pg.evaluate(roles) == ['tanulo', 'fic']
+    # korábban mentett oktatói szerep admin nélkül tanulóként viselkedik, és nem kérdez újra
+    pg.evaluate("localStorage.setItem('ficNotice', JSON.stringify('2026-12')); localStorage.setItem('ficRole', JSON.stringify('oktato'))")
+    pg.reload()
+    pg.wait_for_timeout(2500)
+    assert not pg.evaluate("!!document.getElementById('tanModal')")
+    pg.evaluate("window.__showTabN('tan')")
+    pg.wait_for_timeout(200)
+    assert 'Tanulok' in pg.inner_text('#tanHost')
+    assert 'Oktatói eszközök' not in pg.inner_text('#tanHost')
+    # admin módban az oktatói szerep érvényes és választható
+    pg.click('#admLock')
+    pg.fill('#admMi', 'teszt-kod-lokalis')  # helyi, mockolt teszt – nem valódi kód
+    pg.click('#admMo')
+    pg.wait_for_timeout(600)
+    pg.evaluate("window.__showTabN('tan')")
+    pg.wait_for_timeout(200)
+    assert 'Oktatói eszközök' in pg.inner_text('#tanHost')
+    pg.evaluate("window.__tan.welcome(true)")
+    assert pg.evaluate(roles) == ['tanulo', 'fic', 'oktato']
+    assert not errs, errs
