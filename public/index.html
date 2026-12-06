@@ -2349,6 +2349,60 @@ function tiEnd(){ var b = TI.box, p = Math.round(TI.pts/TI.n*100), nm = QN.name,
   if (nm) scPost('ti', nm, Math.round(TI.pts*10)/10, TI.n).then(function(ok){ var s = document.getElementById('tiSv'); if (s) s.textContent = ok ? '✔ Felkerültél a ranglistára.' : 'A ranglista most nem érhető el (csak a közös szerveren működik).'; var l = document.getElementById('tiLb'); if (l) l.innerHTML = scBoard('ti', 10); });
   try { var bs = JSON.parse(lsGet('ficQuizBest') || '{}'); if (!(bs.ti >= p)) { bs.ti = p; lsSet('ficQuizBest', JSON.stringify(bs)); } } catch(e){} }
 window.__tiGen = tiGen; window.__tiScene = tiScene; window.__tiOpen = function(){ tiOpen(); }; window.__tiCur = function(){ return TI && TI.cur; }; window.__tiSet = function(){ return TI && TI.set; }; window.__tiPts = function(){ return TI && TI.pts; }; window.__tiLay = tiLay; window.__tiLoc = tiLoc;
+/* Közös elem – FIC villámkártya (saját játék: két kártyán mindig pontosan egy közös elem van). Projektív sík: n=5 (6 elem/kártya) vagy n=7 (8 elem/kártya). */
+var FC = null;
+function fcDeck(n){ var cards = [], a, b, x, c, k, i;
+  for (a = 0; a < n; a++) for (b = 0; b < n; b++) { c = []; for (x = 0; x < n; x++) c.push(x*n + ((a*x + b) % n)); c.push(n*n + a); cards.push(c); }
+  for (x = 0; x < n; x++) { c = []; for (i = 0; i < n; i++) c.push(x*n + i); c.push(n*n + n); cards.push(c); }
+  c = []; for (k = 0; k <= n; k++) c.push(n*n + k); cards.push(c); return cards; }
+function fcPool(theme){ var pts = [], un = {}, fq = {};
+  D.pts.forEach(function(p){ pts.push({ s:p.name, k:'pt', c:D.col[p.nb] || '#1f4e79', i:(D.hu_names[p.nb] || p.nb)+': '+rowsOf(p).filter(function(r){ return r[1]; }).map(function(r){ return r[0]+' '+r[1]+(/\d/.test(r[2]) ? ' '+r[2] : ''); }).join(' · ') });
+    rowsOf(p).forEach(function(r){ var u = String(r[1] || '').trim(), f = String(r[2] || '').trim(); if (!u || /zárva|elől/i.test(u)) return; var us = u.replace(/INFORMATION/g, 'INFO'); if (!un[us]) un[us] = { s:us, k:'un', c:'#1b2631', i:'szomszéd egység'+(/^\d{3}\.\d+/.test(f) ? ', '+f : '')+' (pl. '+p.name+')' };
+      if (/^\d{3}\.\d{2,3}$/.test(f) && !fq[f]) fq[f] = { s:f, k:'fq', c:'#0b5394', i:u+' frekvenciája (pl. '+p.name+')' }; }); });
+  var U = Object.keys(un).map(function(k){ return un[k]; }), F = Object.keys(fq).map(function(k){ return fq[k]; });
+  return theme === 'pt' ? pts : theme === 'uf' ? U.concat(F) : pts.concat(U, F); }
+function fcShuffle(a){ for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random()*(i+1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+function fcOpen(){ if (FC) return; if (Q) qClose(); qStyle(); var b = document.createElement('div'); b.className = 'qzp'; b.id = 'fcBox'; document.body.appendChild(b);
+  FC = { box:b, lvl:+(lsGet('ficFcLvl') || 5), theme:lsGet('ficFcTh') || 'mix' }; fcMenu(); }
+function fcClose(){ if (!FC) return; clearInterval(FC.tm); FC.box.remove(); FC = null; }
+function fcMenu(){ var b = FC.box, best = lsGet('ficFcBest_'+FC.lvl+'_'+FC.theme) || '–';
+  b.innerHTML = '<div class="qzc"><div class="qzh"><span class="qzm">FIC gyakorló – villámjáték</span><button class="qzx" id="fcx" title="Bezár">✕</button></div><h2>🃏 Közös elem</h2>'
+    + '<div class="qzm">Két kártyán mindig <b>pontosan egy</b> közös elem van: pontnév, egység vagy frekvencia. Találd meg minél gyorsabban, és kattints rá bármelyik kártyán! 60 másodperc, rossz kattintás: −3 mp. Minden találat után megjelenik, mit jelent az elem a térképen.</div>'
+    + '<div style="margin:12px 0;display:flex;gap:14px;flex-wrap:wrap;align-items:center"><label>Nehézség <select id="fcl" style="font-size:16px;padding:6px"><option value="5">Könnyű – 6 elem/kártya</option><option value="7">Nehéz – 8 elem/kártya</option></select></label>'
+    + '<label>Elemek <select id="fct" style="font-size:16px;padding:6px"><option value="mix">Vegyes</option><option value="pt">Csak pontnevek</option><option value="uf">Egységek és frekvenciák</option></select></label></div>'
+    + '<div class="qzm">Legjobb eredményed ezen a beállításon: <b id="fcb">'+best+'</b> találat</div><button class="qzb pri" id="fcs" style="margin-top:12px">▶ Indítás</button></div>';
+  b.querySelector('#fcx').onclick = fcClose; var sl = b.querySelector('#fcl'), st2 = b.querySelector('#fct'); sl.value = String(FC.lvl); st2.value = FC.theme;
+  function upd(){ FC.lvl = +sl.value; FC.theme = st2.value; lsSet('ficFcLvl', sl.value); lsSet('ficFcTh', st2.value); b.querySelector('#fcb').textContent = lsGet('ficFcBest_'+FC.lvl+'_'+FC.theme) || '–'; }
+  sl.onchange = upd; st2.onchange = upd; b.querySelector('#fcs').onclick = fcStart; }
+function fcStart(){ var n = FC.lvl, need = n*n + n + 1, pool = fcShuffle(fcPool(FC.theme).slice());
+  if (pool.length < need) { var p2 = fcShuffle(fcPool('mix').slice()); p2.forEach(function(x){ if (pool.length < need && !pool.some(function(y){ return y.s === x.s; })) pool.push(x); }); }
+  if (pool.length < need) { n = 5; need = 31; }
+  FC.sym = pool.slice(0, need); FC.deck = fcShuffle(fcDeck(n)); FC.n = n; FC.di = 0; FC.hit = 0; FC.miss = 0; FC.end = Date.now() + 60000; FC.last = '';
+  clearInterval(FC.tm); FC.tm = setInterval(fcTick, 200); fcDraw(); }
+function fcTick(){ if (!FC) return; var left = Math.max(0, FC.end - Date.now()), el = FC.box.querySelector('#fct2'); if (el) el.textContent = (left/1000).toFixed(1)+' mp'; if (left <= 0) fcOver(); }
+function fcCard(ci, side){ var c = FC.deck[ci], k = c.length, h = '';
+  var pos = k === 6 ? [[50,16],[82,38],[74,76],[32,82],[16,44],[50,50]] : [[50,13],[78,24],[88,52],[74,80],[44,88],[18,70],[14,38],[50,50]];
+  var ord = fcShuffle(c.slice());
+  ord.forEach(function(si, i){ var s = FC.sym[si], rot = Math.round(Math.random()*50 - 25), fs = (s.s.length > 14 ? 11 : s.s.length > 9 ? 13 : 15) * (0.85 + Math.random()*0.45);
+    var bg = s.k === 'fq' ? '#e8f1fb' : s.k === 'un' ? '#f4f1e8' : '#fff', bd = s.k === 'pt' ? s.c : s.k === 'fq' ? '#0b5394' : '#7d6608';
+    h += '<button class="fcs" data-s="'+si+'" style="position:absolute;left:'+pos[i][0]+'%;top:'+pos[i][1]+'%;transform:translate(-50%,-50%) rotate('+rot+'deg);font-size:'+fs.toFixed(1)+'px;font-weight:800;padding:4px 7px;border-radius:'+(s.k === 'fq' ? '20px' : '7px')+';border:2px solid '+bd+';background:'+bg+';color:'+(s.k === 'pt' ? s.c : '#1b2631')+';cursor:pointer;white-space:nowrap;max-width:46%;overflow:hidden;text-overflow:ellipsis;font-family:inherit">'+esc(s.s)+'</button>'; });
+  return '<div class="fcc" style="position:relative;width:min(44vw,330px);aspect-ratio:1;border-radius:50%;background:#fff;border:4px solid #1f4e79;box-shadow:0 4px 14px rgba(0,0,0,.15)">'+h+'</div>'; }
+function fcDraw(){ var b = FC.box, a = FC.di % FC.deck.length, c2 = (FC.di + 1) % FC.deck.length;
+  b.innerHTML = '<div class="qzc"><div class="qzh"><span class="qzm">🃏 Közös elem · találat: <b>'+FC.hit+'</b> · hiba: '+FC.miss+'</span><span style="font-size:20px;font-weight:800" id="fct2"></span><button class="qzx" id="fcx" title="Bezár">✕</button></div>'
+    + '<div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;margin:14px 0">'+fcCard(a)+fcCard(c2)+'</div>'
+    + '<div class="qzf" id="fcfb" style="min-height:44px;background:#f6f9fb">'+(FC.last || 'Keresd a közös elemet!')+'</div></div>';
+  b.querySelector('#fcx').onclick = fcClose; fcTick();
+  var A = FC.deck[a], B = FC.deck[c2], common = A.filter(function(x){ return B.indexOf(x) >= 0; })[0];
+  b.querySelectorAll('.fcs').forEach(function(el){ el.onclick = function(){ if (!FC || Date.now() > FC.end) return; var si = +el.getAttribute('data-s');
+    if (si === common) { FC.hit++; FC.last = '✅ <b>'+esc(FC.sym[si].s)+'</b> – '+esc(FC.sym[si].i); FC.di++; fcDraw(); }
+    else { FC.miss++; FC.end -= 3000; el.style.background = '#f5b7b1'; el.disabled = true; var fb = b.querySelector('#fcfb'); if (fb) fb.innerHTML = '❌ Nem ez a közös elem (−3 mp).'; } }; }); }
+function fcOver(){ clearInterval(FC.tm); var key = 'ficFcBest_'+FC.n+'_'+FC.theme, best = +(lsGet(key) || 0), nb = FC.hit > best; if (nb) lsSet(key, String(FC.hit));
+  FC.box.innerHTML = '<div class="qzc"><div class="qzh"><span class="qzm">🃏 Közös elem</span><button class="qzx" id="fcx" title="Bezár">✕</button></div><h2>⏱ Lejárt az idő!</h2>'
+    + '<div class="qzq">Találat: <b>'+FC.hit+'</b> · hiba: '+FC.miss+(nb ? ' · 🏆 Új saját rekord!' : ' · legjobb: '+(best || '–'))+'</div>'
+    + (FC.last ? '<div class="qzf" style="background:#f6f9fb">Utolsó: '+FC.last+'</div>' : '')
+    + '<button class="qzb pri" id="fcr">↻ Újra</button><button class="qzb" id="fcm">Beállítások</button><button class="qzb" id="fcq">Vissza a kvízhez</button></div>';
+  var b = FC.box; b.querySelector('#fcx').onclick = fcClose; b.querySelector('#fcr').onclick = fcStart; b.querySelector('#fcm').onclick = fcMenu; b.querySelector('#fcq').onclick = function(){ fcClose(); openQuiz(); }; }
+window.__fcOpen = function(){ return fcOpen(); }; window.__fcDeck = fcDeck;
 function openQuiz(){
   if (Q) return; qStyle(); var box = document.createElement('div');
   Q = { box:box, n:10, i:0, score:0, types:[], topic:'all', cur:null, fb:null, auto:false, saved:JSON.parse(JSON.stringify(st.layers)), results:[], wait:false, mode:'page' };
@@ -2370,11 +2424,11 @@ function qSetup(){
   var h = '<div class="qzc"><div class="qzh"><span class="qzm">FIC gyakorló kvíz</span><button class="qzx" id="qx" title="Bezár">✕</button></div><h2>🎯 Válassz témát</h2>'
     + '<div class="qzm">A kérdések a térkép saját adataiból készülnek; a pontnevek és dobozok a kvíz alatt el vannak rejtve. A hatályos AIP/LoA az irányadó.</div><div class="qzg">';
   QTOP.forEach(function(t){ h += '<button class="qzk" data-t="'+t.id+'"><b>'+t.ic+' '+t.t+'</b><span>'+t.d+'</span><br><span style="display:inline">Legjobb: <b>'+qBestOf(t.id)+(qBestOf(t.id) === '–' ? '' : '%')+'</b></span></button>'; });
-  h += '</div><button class="qzk" id="qzTi" style="width:100%;border-color:#14324a;margin:0 0 10px"><b>🛩️ Forgalmi tájékoztatás gyakorló – óraállás</b><span>Radarképen látott forgalomról add meg az óraállást, a távolságot, az irányt és a magasságot. A rendszer összerakja és ellenőrzi az üzenetet.</span></button>';
+  h += '</div><button class="qzk" id="qzFc" style="width:100%;border-color:#7d3c98;margin:0 0 10px"><b>🃏 Közös elem – villámjáték</b><span>Két kártyán mindig pontosan egy közös pontnév, egység vagy frekvencia van: találd meg minél gyorsabban! 60 másodperc, saját rekord.</span></button><button class="qzk" id="qzTi" style="width:100%;border-color:#14324a;margin:0 0 10px"><b>🛩️ Forgalmi tájékoztatás gyakorló – óraállás</b><span>Radarképen látott forgalomról add meg az óraállást, a távolságot, az irányt és a magasságot. A rendszer összerakja és ellenőrzi az üzenetet.</span></button>';
   h += '<div style="margin:8px 0;display:flex;gap:14px;flex-wrap:wrap;align-items:center"><label>Kérdések száma <select id="qn" style="font-size:16px;padding:6px"><option>5</option><option selected>10</option><option>20</option><option>30</option></select></label>'
     + '<label>Nehézség <select id="qlv" style="font-size:16px;padding:6px"><option value="1">Könnyű</option><option value="2">Közepes</option><option value="3">Nehéz</option></select></label><label>Neved <input id="qnm" type="text" maxlength="20" value="'+esc(QN.name)+'" placeholder="ranglistához" style="font-size:16px;padding:6px;width:150px"></label><label style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="qa2" style="width:22px;height:22px"'+(mx ? ' checked' : '')+'> 📍 Mutasd meg a térképen: minden válasz után ugorjon a térkép a témára</label></div>'
     + '<h2 style="margin-top:14px">🏆 Ranglisták</h2><div id="qzSG">'+scGrid(3)+'</div></div>';
-  b.innerHTML = h; b.querySelector('#qx').onclick = qClose; b.querySelector('#qzTi').onclick = function(){ qClose(); tiOpen(); }; scLoad(function(){ var g = b.querySelector('#qzSG'); if (g) g.innerHTML = scGrid(3); });
+  b.innerHTML = h; b.querySelector('#qx').onclick = qClose; b.querySelector('#qzTi').onclick = function(){ qClose(); tiOpen(); }; b.querySelector('#qzFc').onclick = function(){ qClose(); fcOpen(); }; scLoad(function(){ var g = b.querySelector('#qzSG'); if (g) g.innerHTML = scGrid(3); });
   var lvs = b.querySelector('#qlv'); lvs.value = String(Q.lvl || +(lsGet('ficQuizLvl') || 2)); lvs.onchange = function(){ Q.lvl = +this.value; lsSet('ficQuizLvl', this.value); };
   b.querySelector('#qnm').onchange = function(){ QN.name = this.value.trim().slice(0, 20); try { localStorage.setItem('ficQuizName', QN.name); } catch(e){} };
   b.querySelector('#qa2').onchange = function(){ Q.auto = this.checked; lsSet('ficQuizAuto', this.checked ? '1' : '0'); };

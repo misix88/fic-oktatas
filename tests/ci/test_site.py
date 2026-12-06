@@ -814,3 +814,19 @@ def test_romanian_routes_layer_and_boxes(browser):
     h = re.sub('<[^>]+>', ' ', pg.evaluate("window.__infoAt(47.3442, 21.9233)"))  # IZDUW: folyosón kívül
     assert 'Román útvonalfolyosó' not in h and 'ARDEAL' in h
     assert not errs, errs
+
+
+def test_common_symbol_game(browser):
+    pg, errs = open_page(browser)
+    ok = pg.evaluate("""() => { const t = n => { const D = window.__fcDeck(n); for (let i = 0; i < D.length; i++) for (let j = i + 1; j < D.length; j++) if (D[i].filter(x => D[j].includes(x)).length !== 1) return false; return D.length === n*n+n+1; }; return t(5) && t(7); }""")
+    assert ok
+    pg.evaluate("window.__fcOpen()")
+    pg.click('#fcs')
+    pg.wait_for_timeout(300)
+    labels = pg.eval_on_selector_all('.fcs', 'els => els.map(e => e.textContent)')
+    assert len(labels) == 12
+    common = [x for x in set(labels[:6]) if x in labels[6:]]
+    assert len(common) == 1 and len(set(labels[:6])) == 6 and len(set(labels[6:])) == 6
+    pg.locator('.fcs', has_text=common[0]).first.click()
+    assert '✅' in pg.inner_text('#fcfb')
+    assert not errs
