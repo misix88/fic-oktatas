@@ -607,7 +607,8 @@ function installLayers(){ st.chk = LCHK; LAYERS.forEach(function(l){ var k = l[0
 
 function ntAll(){ var a = st.edits && st.edits.__nt; return Array.isArray(a) ? a : []; }
 function ntOk(n){ var now = Date.now(); return !((n.to && Date.parse(n.to+'T23:59:59Z') < now) || (n.from && Date.parse(n.from+'T00:00:00Z') > now)); }
-var NTB = [{ b:1, on:['MARIBOR 1 TMA', 'MARIBOR 2 TMA', 'DIMLO', 'BATAJNICA TMA', 'BABIT', 'KEROP', 'PARAK', 'TONDO'], t:'A légtér nyitvatartása a hatályos NOTAM szerint változhat (Maribor, Batajnica) – a NOTAM az irányadó.', src:'Szomszédos ANSP NOTAM / AIP – ellenőrizendő' }];
+var NTB = [{ b:1, on:['MARIBOR 1 TMA', 'MARIBOR 2 TMA', 'DIMLO'], t:'A légtér nyitvatartása a hatályos NOTAM szerint változhat (Maribor) – a NOTAM az irányadó.', src:'Szomszédos ANSP NOTAM / AIP – ellenőrizendő' },
+  { b:1, lab:'⚠ NOTAM: Beograd APP is lehet', on:['BATAJNICA TMA', 'BABIT', 'KEROP', 'PARAK', 'TONDO'], t:'Az AIP szerint a Batajnica APP (126,050) H24 szolgál. NOTAM alapján az illetékes egység a Beograd APP (BEOGRAD APPROACH 133,100) is lehet – mindig a hatályos szerb NOTAM az irányadó.', src:'AIP Serbia ENR 2.1 és LYBT AD 2.18 (AIRAC 2026-11-26); NOTAM' }];
 function ntAct(name){ return NTB.concat(ntAll()).filter(function(n){ return n.on && n.on.indexOf(name) >= 0 && ntOk(n); }); }
 function ntTxt(n){ return (n.t || '') + (n.src ? ' | Forrás: '+n.src : '') + (n.from || n.to ? ' | Érvényes: '+(n.from || '…')+' – '+(n.to || '…') : '') + (n.by ? ' | Rögzítette: '+n.by : ''); }
 function esc(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
@@ -3014,7 +3015,7 @@ function render(){
       var cn = spCen(h); o.push(dlabel('S:'+h.id, cn[0], cn[1], h.t === 'B' ? [h.id] : h.t === 'Z' ? ['DZ '+h.name, h.up] : h.t === 'D' ? [h.id+' '+h.name, h.up] : [h.id, h.up], 3.1*PT*st.townFs, {c:c[3], b:1, halo:1.1*PT})); });
   }
   if (L.aslab) {
-    labs.forEach(function(a){ var ln = a.txt.split('\n').map(function(l){ return a.cls === 'M' ? l : l.replace(/(^|\| )([A-G])(?= )/g,'$1Class $2'); }); var na = L.ntm ? ntAct(a.name) : []; if (na.length) ln.push(na.some(function(z){ return !z.b; }) ? '⚠ NOTAM-függő – nem megbízható' : '⚠ Nyitvatartás: NOTAM szerint'); o.push(dlabel('A:'+a.name, a.lx, a.ly, ln, a.fs*PT*st.townFs, {halo:1.2*PT})); });
+    labs.forEach(function(a){ var ln = a.txt.split('\n').map(function(l){ return a.cls === 'M' ? l : l.replace(/(^|\| )([A-G])(?= )/g,'$1Class $2'); }); var na = L.ntm ? ntAct(a.name) : []; if (na.length) ln.push(na.some(function(z){ return !z.b; }) ? '⚠ NOTAM-függő – nem megbízható' : ((na.filter(function(z){ return z.lab; })[0] || {}).lab || '⚠ Nyitvatartás: NOTAM szerint')); o.push(dlabel('A:'+a.name, a.lx, a.ly, ln, a.fs*PT*st.townFs, {halo:1.2*PT})); });
     if (L.as_SK) { var t3 = D.texts[3]; o.push(dlabel('A:SKTXT', t3.x, t3.y, t3.t.split('\n'), t3.fs*PT*st.townFs, {halo:1.1*PT})); }
   }
   if (L.ntm) o.push('<text x="'+f(sx(e[1])-0.1)+'" y="'+f(sy(e[2])-0.1)+'" text-anchor="end" font-size="'+f(3.4*PT)+'" font-weight="700" fill="#d35400">⚠ Narancs jelölés: NOTAM szerinti nyitvatartás / kézi NOTAM-jegyzet – NEM megbízható adat, a hatályos NOTAM/AIP az irányadó</text>');
@@ -3201,7 +3202,7 @@ function render(){
     o.push('<rect x="'+f(x0)+'" y="'+f(yTop)+'" width="'+f(bw)+'" height="'+f(bh)+'" fill="#fff" stroke="'+c+'" stroke-width="'+f(1*PT)+'"/>');
     o.push('<rect x="'+f(x0)+'" y="'+f(yTop)+'" width="'+f(bw)+'" height="'+f(hh)+'" fill="'+c+'" fill-opacity=".16"/>');
     var nts = L.ntm ? ntAct(p.name) : [];
-    if (nts.length) { var nf = Math.max(4.2*PT*BF, 5.4*PT), nl = nts.some(function(z){ return !z.b; }) ? '⚠ NOTAM – nem megbízható' : '⚠ Nyitvatartás: NOTAM szerint', nw = nl.length*0.56*nf;
+    if (nts.length) { var nf = Math.max(4.2*PT*BF, 5.4*PT), nl = nts.some(function(z){ return !z.b; }) ? '⚠ NOTAM – nem megbízható' : ((nts.filter(function(z){ return z.lab; })[0] || {}).lab || '⚠ Nyitvatartás: NOTAM szerint'), nw = nl.length*0.56*nf;
       o.push('<g class="ntm"><title>'+esc(nts.map(ntTxt).join('\n'))+'</title><rect x="'+f(x0-0.02)+'" y="'+f(yTop-0.02)+'" width="'+f(bw+0.04)+'" height="'+f(bh+0.04)+'" fill="none" stroke="#e67e22" stroke-width="'+f(1.6*PT)+'" stroke-dasharray="'+f(3*PT)+' '+f(2*PT)+'"/><rect x="'+f(x0)+'" y="'+f(yTop-nf*1.4)+'" width="'+f(nw)+'" height="'+f(nf*1.4)+'" fill="#e67e22"/><text x="'+f(x0+nf*0.2)+'" y="'+f(yTop-nf*0.4)+'" font-size="'+f(nf)+'" font-weight="700" fill="#fff">'+nl+'</text></g>'); }
     o.push('<line x1="'+f(x0)+'" x2="'+f(x0+bw)+'" y1="'+f(yTop+hh)+'" y2="'+f(yTop+hh)+'" stroke="'+c+'" stroke-width="'+f(0.8*PT)+'"/>');
     o.push('<text x="'+f(x0+0.025*KK)+'" y="'+f(yTop+hh/2+5.8*PT*BF*0.36)+'" font-size="'+f(5.8*PT*BF)+'" font-weight="800">'+esc(p.name)+'</text>');
