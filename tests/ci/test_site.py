@@ -820,7 +820,10 @@ def test_common_symbol_game(browser):
     pg, errs = open_page(browser)
     ok = pg.evaluate("""() => { const t = n => { const D = window.__fcDeck(n); for (let i = 0; i < D.length; i++) for (let j = i + 1; j < D.length; j++) if (D[i].filter(x => D[j].includes(x)).length !== 1) return false; return D.length === n*n+n+1; }; return t(5) && t(7); }""")
     assert ok
-    pg.evaluate("window.__fcOpen()")
+    pg.evaluate("window.__fic.openQuiz()")
+    pg.wait_for_timeout(300)
+    pg.click('#qzFc')
+    pg.wait_for_timeout(300)
     pg.click('#fcs')
     pg.wait_for_timeout(300)
     labels = pg.eval_on_selector_all('.fcs', 'els => els.map(e => e.textContent)')
