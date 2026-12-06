@@ -588,11 +588,12 @@ var LAYERS = [
   ['aslab','Légtércímkék (név, osztály, magasság)',true],['ptlab','Pontnevek a térképen + vezetővonalak',true],['mark','Pontjelek',true],['ntm','⚠ NOTAM-jegyzetek (kézi, NEM megbízható adat)',true],['boxes','Dobozok',true]
 ];
 AS_GROUPS.forEach(function(g){ LAYERS.push(['as_'+g[0], g[1], true]); });
+LAYERS.push(['roRt', 'Román határmenti útvonalak (RNAV 5, ±5 NM) – AIP Romania ENR 3.2', true]);
 LAYERS.push(['trf', '✈ Élő forgalom – ADS-B + FLARM (nem hivatalos, késleltetett)', false]);
 var LGROUPS = [
   ['base','Alaptérkép', ['countries','hufir','grid','scale','terrain','water','roads','rail']],
   ['places','Települések', ['towns','townlab','vill','villlab']],
-  ['airsp','Légterek és határok', ['bfis','fis','lesmo','as_*']],
+  ['airsp','Légterek és határok', ['bfis','fis','lesmo','roRt','as_*']],
   ['aero','Repterek és futópályák', ['aptT','apt','aptS','aptN','msa','proc','rwy','adf','reg']],
   ['nav','Navigációs és megfigyelő rendszerek', ['ama','vor','rad','radR','radio','wpEX','wpAD','wpI','wpN','wpV','wpT']],
   ['spec','Korlátozott / veszélyes / védett területek', ['spP','spR','spD','spB','spT','spZ','spBuf']],
@@ -1243,16 +1244,22 @@ function infoAt0(pt){
   if (lesHit) h += '<div class="ih" style="margin-top:4px"><span style="color:'+D.col.Austria+'">■</span> <b>LESMO AREA</b> (Wien ATCC)<br><small>C 5500 ft – FL245 · alatta: BFIC (Budapest Information)<br>AIP HU ENR 2.2</small></div>';
   var REM = { Hungary:{ top:9500, un:'BFIC', src:'AIP Hungary ENR 1.4' },
     Slovakia:{ top:8000, un:'BRATISLAVA INFORMATION 124,300', src:'AIP Slovak Rep. ENR 2.1/ENR 6' },
-    Romania:{ top:10500, un:'București FIR – FIS', src:'AIP Romania / RAD (C: FL105 felett, G: alatta)' } };
+    Romania:{ top:10500, un:'București FIR – FIS', src:'AIP Romania ENR 2.1, ENR 3.2, ENR 6-40 (G: FL105 alatt az útvonalfolyosókon kívül; C: FL105 felett és a folyosókban)' } };
+  if (REM.Romania) REM.Romania.un = roNorth(g) ? 'BUCUREȘTI INFORMATION (ARDEAL) 136,230' : 'BUCUREȘTI INFORMATION (BANAT) 136,385';
+  var roH = st.layers.roRt ? roHit(g) : [];
   var NOREM = { Austria:'Wien FIR', Croatia:'ZAGREB INFORMATION 135,050', Serbia:'Beograd FIR', Slovenia:'Ljubljana FIR', Ukraine:'Lviv FIR' };
   var cty = null; Object.keys(D.countries).forEach(function(k){ if (!cty && D.countries[k].some(function(r){ return pip(pt, r); })) cty = k; });
   if (cty && REM[cty]) { var rm = REM[cty], iv = []; hit.forEach(function(a){ if (!/^[A-EM]$/.test(a.cls || 'M')) return; parseLimits(a.txt).forEach(function(sg){ if (sg.hi > sg.lo) iv.push([sg.lo, Math.min(sg.hi, rm.top)]); }); });
     if (lesHit && cty === 'Hungary') iv.push([5500, rm.top]);
+    if (cty === 'Romania') roH.forEach(function(sg){ iv.push([sg.lo*100, rm.top]); });
     iv = iv.filter(function(v){ return v[0] < rm.top; }).sort(function(a, b){ return a[0]-b[0]; });
     var gaps = [], cur = 0; iv.forEach(function(v){ if (v[0] > cur) gaps.push([cur, v[0]]); cur = Math.max(cur, v[1]); }); if (cur < rm.top) gaps.push([cur, rm.top]);
     var fl = function(v){ return v === 0 ? 'GND' : v + ' ft'; };
     h += '<div style="margin-top:6px"><b>Maradék (nem ellenőrzött) légtér – '+esc(cty === 'Hungary' ? 'Magyarország' : (D.hu_names[cty] || cty))+':</b></div>' + (gaps.length ? gaps.map(function(q){ return '<div class="ih"><span style="color:#b9770e">■</span> <b>'+esc(rm.un)+'</b> · G osztály<br><small>'+fl(q[0])+' – '+fl(q[1])+'</small></div>'; }).join('') : '<div class="ih"><small>Nincs: a kiválasztott rétegekkel GND–'+rm.top+' ft teljesen le van fedve.</small></div>') + '<div class="ih"><small>Forrás: '+esc(rm.src)+'</small></div>'; }
   else if (cty && NOREM[cty]) h += '<div style="margin-top:6px"><b>Maradék légtér – '+esc(cty === 'Hungary' ? 'Magyarország' : (D.hu_names[cty] || cty))+':</b></div><div class="ih"><small>'+esc(NOREM[cty])+' – a hivatalos AIP-határok (ENR 2.1) még nincsenek betöltve, ezért nem írom ki.</small></div>';
+  if (roH.length) { var rsec = roNorth(g) ? 'NAPOC' : 'BUDOP', rsF = rsec === 'NAPOC' ? '127,075' : '130,230', seen = {}; h += '<div style="margin-top:6px"><b>Román útvonalfolyosó (±5 NM) ezen a ponton:</b></div>';
+    roH.sort(function(a, b){ return a.lo-b.lo; }).forEach(function(sg){ var kk = sg.r+sg.a+sg.b; if (seen[kk]) return; seen[kk] = 1; h += '<div class="ih"><span style="color:#1a5276">■</span> <b>'+esc(sg.r+' '+sg.a+'–'+sg.b)+'</b> · C osztály<br><small>FL'+sg.lo+' – FL105 (felette FL175-ig a szektor folytatódik) · BUCUREȘTI RADAR ('+rsec+') '+rsF+'</small></div>'; });
+    h += '<div><small style="color:#7f8c8d">Forrás: AIP Romania ENR 3.2 és ENR 2.1 (AIRAC 2026-11-26). A szektor több frekvenciát is közzétesz; a ténylegesen használt a szektorbeosztástól függ.</small></div>'; }
   if (HS) { var hh = HS.filter(function(q){ return spOn(q) && pip(pt, spM(q)); }); if (hh.length) { h += '<div style="margin-top:4px"><b>Korlátozott / veszélyes / védett terület:</b></div>'; hh.forEach(function(q){ h += '<div class="ih"><span style="color:'+SPST[q.t][3]+'">■</span> <b>'+esc(q.id+' '+q.raw)+'</b><br><small>'+esc(q.lo+' – '+q.up)+(q.rem ? '<br>'+esc(q.rem) : '')+'</small></div>'; }); } }
   if (AP && RWD) AP.forEach(function(q){ var rd = RWD[q.i]; if (!rd || hav(g, { lat:q.y, lon:q.x }) > 3) return;
     h += '<div style="margin-top:6px"><b>✈ '+esc(q.i+' – '+q.n)+'</b>'+(rd.e != null ? ' · '+rd.e+' m ('+Math.round(rd.e/0.3048)+' ft)' : '')+'</div>';
@@ -1450,8 +1457,8 @@ function infoPop(html, ev){
 }
 var PRESETS = {
   tan: { on:['countries','hufir','aslab','ptlab','mark','boxes','grid','scale','as_HU'] },
-  okt: { on:['countries','hufir','aslab','ptlab','mark','boxes','grid','scale','fis','lesmo','vor','aptT','apt','as_ALL'] },
-  mind:{ on:['countries','hufir','aslab','ptlab','mark','boxes','grid','scale','fis','lesmo','vor','aptT','apt','aptS','aptN','rail','water','roads','as_ALL'] }
+  okt: { on:['countries','hufir','aslab','ptlab','mark','boxes','grid','scale','fis','lesmo','roRt','vor','aptT','apt','as_ALL'] },
+  mind:{ on:['countries','hufir','aslab','ptlab','mark','boxes','grid','scale','fis','lesmo','roRt','vor','aptT','apt','aptS','aptN','rail','water','roads','as_ALL'] }
 };
 function syncLayerUi(){ document.querySelectorAll('[data-g]').forEach(function(i){ var g = i.getAttribute('data-g'); i.checked = !LGOFF[g]; var d = i.closest('details'); if (d) d.classList.toggle('goff', !!LGOFF[g]); }); document.querySelectorAll('[data-l]').forEach(function(i){ i.checked = !!LCHK[i.getAttribute('data-l')]; }); }
 function setCountriesOn(cn){ if (!cn) return; Object.keys(st.countries).forEach(function(k){ st.countries[k] = cn === 'all' || cn.indexOf(k) >= 0; }); [].forEach.call(document.querySelectorAll('#cntry input'), function(i){ var k = i.getAttribute('data-k'); if (k) i.checked = !!st.countries[k]; }); }
@@ -1617,7 +1624,7 @@ function rtCompute(){
 function rtAt(arr, i, l){ var e = RT.data.el ? RT.data.el[i] : null; return l.agl ? (e || 0)+l.v : l.v; }
 function rtAeroKey(n){ var m = /^(?:M?TMA|M?CTR|CTA)\s+(\S+)/i.exec(n) || /^(.+?)\s+(?:M?TMA|M?CTR|TIZ\d*|CTA)\b/i.exec(n); return m ? m[1].toUpperCase() : n.toUpperCase(); }
 var FICN = { Austria:['WIEN INFORMATION','118,525 / 124,400'], Romania:['BUCUREȘTI FIS','136,385 / 136,230'], Serbia:['BEOGRAD FIC',''], Croatia:['ZAGREB INFORMATION','135,050'], Slovenia:['LJUBLJANA INFORMATION','118,480'] };
-function ficLab(c, p){ if (c === 'Austria') return p.y > 47.2 ? 'WIEN INFORMATION (TFI) 118,525' : 'WIEN INFORMATION (FIC SOUTH) 124,400'; if (c === 'Romania') return p.y > 46.8 ? 'BUCUREȘTI FIS (NAPOC) 136,230' : 'BUCUREȘTI FIS (BUDMO) 136,385'; return FICN[c][0]+(FICN[c][1] ? ' '+FICN[c][1] : ''); }
+function ficLab(c, p){ if (c === 'Austria') return p.y > 47.2 ? 'WIEN INFORMATION (TFI) 118,525' : 'WIEN INFORMATION (FIC SOUTH) 124,400'; if (c === 'Romania') return roNorth({ lat:p.y, lon:p.x != null ? p.x/D.KX : 21.9 }) ? 'BUCUREȘTI INFORMATION (ARDEAL) 136,230' : 'BUCUREȘTI INFORMATION (BANAT) 136,385'; return FICN[c][0]+(FICN[c][1] ? ' '+FICN[c][1] : ''); }
 var BFISF = { 'WEST':'125,500', 'NORTH':'119,350', 'NORTH-EAST':'134,855 CH', 'EAST':'133,000' }, BFISA = { 'WEST':'W', 'NORTH':'N', 'NORTH-EAST':'NE', 'EAST':'E' };
 var BFISC = { 'WEST':'#d35400', 'NORTH':'#3d5afe', 'NORTH-EAST':'#1e8449', 'EAST':'#9a7d0a' }, BFISL = { 'WEST':[17.45, 46.55], 'NORTH':[18.4, 47.42], 'NORTH-EAST':[19.75, 47.3], 'EAST':[20.95, 47.05] };
 function rtBfis(p){ if (!D.bfis) return null; for (var k in D.bfis) if (pip(p, D.bfis[k])) return k; return null; }
@@ -2899,6 +2906,39 @@ function prcUI(){ var b = document.getElementById('prcB'); if (!b || !PROC) retu
   [].forEach.call(b.querySelectorAll('.prcC'), function(c){ c.onchange = function(){ PRSEL[c.getAttribute('data-k')] = c.checked ? 1 : 0; try { localStorage.setItem('ficProcSel', JSON.stringify(PRSEL)); } catch(e){} if (c.checked && !st.layers.proc) { var lc = document.querySelector('input[data-l=proc]'); if (lc) lc.click(); } else render(); try { rebuild3D(); } catch(e){} }; });
   [].forEach.call(b.querySelectorAll('.prcZ'), function(z){ z.onclick = function(){ var A = PROC[z.getAttribute('data-ic')], xs = [], ys = []; Object.keys(A.pts).forEach(function(n){ xs.push(A.pts[n][1]*D.KX); ys.push(A.pts[n][0]); }); if (!st.layers.proc) { var lc = document.querySelector('input[data-l=proc]'); if (lc) lc.click(); }
     var x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs), y0 = sy(Math.max.apply(0, ys)), y1 = sy(Math.min.apply(0, ys)), pad = 0.12; window.__setView([x0-pad, y0-pad, x1-x0+2*pad, y1-y0+2*pad]); }; }); }
+
+/* Román határmenti RNAV 5 útvonalak – AIP Romania ENR 3.2 (AIRAC 2026-11-26). Folyosó ±5 NM, felső határ FL105, C osztály,
+   egység: București Radar (BUDOP 1 / NAPOC 1 szektor: alsó határ = az útvonal alsó határa, felső FL175 – ENR 2.1). */
+var ROWP = { ARCAZ:'463320N0212726E', AGMEL:'464126N0213416E', TUVNU:'464836N0214024E', ORA:'470601N0215527E', RULES:'471146N0220411E', URNEQ:'471420N0220807E',
+  ROMAG:'472522N0222507E', TISAD:'473159N0223522E', SAT:'474339N0225338E', RUMUK:'480136N0232036E', REPTO:'473811N0240000E', BUZZE:'473851N0234737E', BMR:'474016N0232045E',
+  SOMET:'474140N0230939E', KARIL:'474738N0222632E', ANAVU:'471539N0231921E', JIBOU:'472929N0230730E', OKLIV:'471618N0233121E', FABZO:'472612N0232659E', VELSE:'475150N0232040E',
+  TIDGA:'462339N0230347E', BUKAN:'463154N0225330E', CONWI:'464345N0223345E', LATCU:'465001N0222256E', RUPUG:'465433N0221511E', BUDOP:'464115N0212948E', ELROM:'464431N0230155E',
+  BADOR:'473425N0220629E', NOPTI:'461855N0215947E', EVRIK:'462107N0221432E', BUXLE:'462750N0221143E', GANNA:'464207N0220541E', BAVMA:'464654N0220338E', NARKA:'471454N0215136E',
+  ATSOS:'465945N0225115E', OBARA:'470153N0224259E', ORXIK:'470907N0221443E', LARMU:'471501N0230809E' };
+/* [jelölés, [pont, alsó FL a következő pontig, pont, ...]] */
+var RORT = [
+  ['M423', ['ARCAZ',55,'AGMEL',55,'TUVNU',55,'ORA',55,'RULES',55,'URNEQ',45,'ROMAG',45,'TISAD',55,'SAT',55,'RUMUK']],
+  ['T33', ['REPTO',55,'BUZZE',55,'BMR',55,'SOMET',55,'SAT',55,'KARIL']],
+  ['T90', ['ANAVU',55,'JIBOU',55,'SAT']],
+  ['T995', ['OKLIV',55,'FABZO',55,'BMR',55,'VELSE',55,'RUMUK']],
+  ['Y559', ['TIDGA',95,'BUKAN',85,'CONWI',85,'LATCU',45,'RUPUG',55,'ORA']],
+  ['Y572', ['BUDOP',95,'AGMEL',85,'CONWI',85,'ELROM']],
+  ['Z921', ['URNEQ',45,'BADOR']],
+  ['Z932', ['ROMAG',95,'BADOR']],
+  ['Z939', ['NOPTI',85,'EVRIK',85,'BUKAN',85,'ELROM']],
+  ['Z941', ['ATSOS',75,'OBARA',75,'ORXIK',55,'RULES',55,'NARKA']],
+  ['Z942', ['EVRIK',85,'BUXLE',85,'GANNA',45,'BAVMA',55,'ORA',55,'NARKA']],
+  ['Z945', ['EVRIK',85,'TIDGA']],
+  ['Z948', ['LARMU',85,'KARIL']],
+  ['Z949', ['TISAD',55,'KARIL']]
+];
+function roLL(c){ return { lat:+c.slice(0,2) + c.slice(2,4)/60 + c.slice(4,6)/3600, lon:+c.slice(7,10) + c.slice(10,12)/60 + c.slice(12,14)/3600 }; }
+var ROSEG = null;
+function roSegs(){ if (ROSEG) return ROSEG; ROSEG = []; RORT.forEach(function(r){ var s = r[1]; for (var i = 0; i + 2 < s.length; i += 2) ROSEG.push({ r:r[0], a:s[i], b:s[i+2], lo:s[i+1], A:roLL(ROWP[s[i]]), B:roLL(ROWP[s[i+2]]) }); }); return ROSEG; }
+function roDist(g, sg){ var k = Math.cos(g.lat*Math.PI/180)*60, ax = (sg.A.lon-g.lon)*k, ay = (sg.A.lat-g.lat)*60, bx = (sg.B.lon-g.lon)*k, by = (sg.B.lat-g.lat)*60, dx = bx-ax, dy = by-ay, t = Math.max(0, Math.min(1, -(ax*dx+ay*dy)/(dx*dx+dy*dy))); return Math.hypot(ax+t*dx, ay+t*dy); }
+/* BUDOP 1 / NAPOC 1 határa a magyar határtól: 471718N 0215310E – 465117N 0225413E (ENR 2.1); a FIS Banat/Ardeal határa az ENR 6-40 térkép szerint ugyanitt fut. */
+function roNorth(g){ var a = { lat:47.28833, lon:21.88611 }, b = { lat:46.85472, lon:22.90361 }; return (b.lon-a.lon)*(g.lat-a.lat) - (b.lat-a.lat)*(g.lon-a.lon) > 0; }
+function roHit(g){ return roSegs().filter(function(sg){ return roDist(g, sg) <= 5; }); }
 function render(){
   if (RT.on && RT.pts.length > 1) { var sg = rtSig(); if (sg !== RTSIG) { RTSIG = sg; setTimeout(function(){ if (RT.on) { rtCompute(); rtDraw(); } }, 0); } }
   var svg = document.getElementById('map');
@@ -2945,6 +2985,15 @@ function render(){
     o.push('<path d="'+pathOf([a.poly])+'" fill="'+a.col+'" fill-opacity=".22" stroke="'+a.col+'" stroke-width="'+f(0.7*PT)+'"/>');
     labs.push(a);
   });
+  if (L.roRt) { var rc = '#1a5276', rcor = [], rcl = [], rlb = [], rwp = {};
+    roSegs().forEach(function(sg){ var k = Math.cos((sg.A.lat+sg.B.lat)/2*Math.PI/180), ax = sg.A.lon*D.KX, ay = sy(sg.A.lat), bx = sg.B.lon*D.KX, by = sy(sg.B.lat), dx = (bx-ax)/D.KX*k, dy = -(by-ay), ln = Math.hypot(dx, dy) || 1, w = 5/60, nx = -dy/ln*w, ny = dx/ln*w, px = nx*D.KX/k, py = -ny;
+      rcor.push('M'+f(ax+px)+','+f(ay+py)+'L'+f(bx+px)+','+f(by+py)+'L'+f(bx-px)+','+f(by-py)+'L'+f(ax-px)+','+f(ay-py)+'Z');
+      rcl.push('M'+f(ax)+','+f(ay)+'L'+f(bx)+','+f(by)); rwp[sg.a] = [ax, ay]; rwp[sg.b] = [bx, by];
+      var ang = Math.atan2(by-ay, bx-ax)*180/Math.PI; if (ang > 90) ang -= 180; if (ang < -90) ang += 180;
+      rlb.push('<text transform="translate('+f((ax+bx)/2)+','+f((ay+by)/2 - 0.6*PT)+') rotate('+f(ang)+')" text-anchor="middle" font-size="'+f(2.6*PT*st.townFs)+'" font-weight="700" fill="'+rc+'" stroke="#fff" stroke-width="'+f(0.7*PT)+'" paint-order="stroke">'+esc(sg.r+' FL'+sg.lo+'–FL105')+'</text>'); });
+    o.push('<g class="rort" pointer-events="none"><path d="'+rcor.join('')+'" fill="'+rc+'" fill-opacity=".05" stroke="'+rc+'" stroke-opacity=".35" stroke-width="'+f(0.3*PT)+'"/><path d="'+rcl.join('')+'" fill="none" stroke="'+rc+'" stroke-width="'+f(0.7*PT)+'" stroke-dasharray="'+f(3*PT)+' '+f(1.5*PT)+'"/>');
+    Object.keys(rwp).forEach(function(n){ var q = rwp[n], r0 = 1.1*PT; o.push('<path d="M'+f(q[0])+','+f(q[1]-r0)+'L'+f(q[0]+r0)+','+f(q[1]+r0*0.7)+'L'+f(q[0]-r0)+','+f(q[1]+r0*0.7)+'Z" fill="#fff" stroke="'+rc+'" stroke-width="'+f(0.4*PT)+'"/><text x="'+f(q[0]+1.4*PT)+'" y="'+f(q[1]-1*PT)+'" font-size="'+f(2.3*PT*st.townFs)+'" fill="'+rc+'" stroke="#fff" stroke-width="'+f(0.6*PT)+'" paint-order="stroke">'+esc(n)+'</text>'); });
+    o.push(rlb.join('')+'</g>'); }
   if (L.roads && G2) G2.roads.forEach(function(r){ o.push('<path d="M'+r.p.map(function(q){return f(sx(q[0]))+','+f(sy(q[1]));}).join('L')+'" fill="none" stroke="#cb4335" stroke-width="'+f(0.9*PT)+'" stroke-linejoin="round" opacity=".85"/>'); });
   if (L.rail && RW) { var rd = ''; RW.forEach(function(l){ rd += 'M' + l.map(function(q){ return f(q[0]*D.KX)+','+f(sy(q[1])); }).join('L'); });
     o.push('<path d="'+rd+'" fill="none" stroke="#5d4037" stroke-width="'+f(0.8*PT)+'" stroke-dasharray="'+f(3*PT)+' '+f(1.6*PT)+'" opacity=".85"/>'); }

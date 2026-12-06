@@ -805,4 +805,12 @@ def test_instructor_role_admin_only(browser):
     assert 'Oktatói eszközök' in pg.inner_text('#tanHost')
     pg.evaluate("window.__tan.welcome(true)")
     assert pg.evaluate(roles) == ['tanulo', 'fic', 'oktato']
+
+def test_romanian_routes_layer_and_boxes(browser):
+    pg, errs = open_page(browser)
+    assert pg.evaluate("document.querySelector('#map .rort') !== null")  # alapból bekapcsolva
+    h = re.sub('<[^>]+>', ' ', pg.evaluate("window.__infoAt(46.6875, 21.4967)"))  # BUDOP
+    assert 'M423' in h and 'FL55' in h and 'BUDOP' in h
+    h = re.sub('<[^>]+>', ' ', pg.evaluate("window.__infoAt(47.3442, 21.9233)"))  # IZDUW: folyosón kívül
+    assert 'Román útvonalfolyosó' not in h and 'ARDEAL' in h
     assert not errs, errs
