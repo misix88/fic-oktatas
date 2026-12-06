@@ -80,7 +80,7 @@ var L = [
  { id:'rte', lvl:'Haladó', min:20, t:'Útvonal és hívási sorrend', goal:'Egy útvonalhoz összeállítod, kiket és milyen sorrendben kell hívni.',
    pts:[
     ['Az Útvonal eszközben a repülési terv 15. mezőjét lehet beírni; a program kiszámolja a magassági profilt és az érintett egységeket.', APP],
-    ['Az Oktatás fül gyakorló feladataiban a megoldás rejtve van: te állítod össze a hívási sorrendet, utána ellenőrzöd és lejátszod.', APP],
+    ['A Gyakorlás fül feladataiban a megoldás rejtve van: te állítod össze a hívási sorrendet, utána ellenőrzöd és lejátszod.', APP],
     ['A megoldást a térkép szabályaiból számolja a program. Műveleti helyzetben a hatályos előírások az irányadók.', APP]
    ],
    act:[['✈️ Útvonaltervező', 'tab:route'], ['🎓 Gyakorló feladatok', 'tab:edu']],
@@ -189,7 +189,7 @@ function draw(){ var h = document.getElementById('tanHost'); if (!h) return; sty
  var x = '<div class="tn-card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><span>'+(r ? r.ic+' <b>'+esc(r.t)+'</b>' : '<b>Nincs kiválasztott szerep</b>')+'</span><button class="tn-sec" data-x="role">Szerepváltás</button></div>'
   + '<div class="tn-bar" role="progressbar" aria-valuemin="0" aria-valuemax="'+o.length+'" aria-valuenow="'+done+'"><i style="width:'+Math.round(100*done/o.length)+'%"></i></div><small style="color:var(--tm)">'+done+' / '+o.length+' lecke kész</small></div>';
  x += nx ? '<button class="tn-pri" data-l="'+nx.id+'">▶ Következő: '+esc(nx.t)+'</button>' : '<div class="tn-card">🎉 Minden leckét teljesítettél. Ismételj a kvízekkel vagy a forgalmi tájékoztatás gyakorlóval.</div>';
- if (rk === 'oktato') x += '<div class="tn-card"><b>Oktatói eszközök</b><div style="margin-top:4px"><button class="tn-sec" data-a="tab:edu">🎓 Feladatok és oktatói csomag</button><button class="tn-sec" data-a="tab:print">🖨️ Nyomtatható üres lap</button><button class="tn-sec" data-a="quiz:all">🎲 Vegyes kvíz</button></div></div>';
+ if (rk === 'oktato') x += '<div class="tn-card"><b>Oktatói eszközök</b><div style="margin-top:4px"><button class="tn-sec" data-a="tab:edu">🎓 Gyakorlás: feladatok, oktatói csomag</button><button class="tn-sec" data-a="tab:print">🖨️ Nyomtatható üres lap</button><button class="tn-sec" data-a="quiz:all">🎲 Vegyes kvíz</button></div></div>';
  if (rk === 'fic') x += '<div class="tn-card"><b>Gyors elérés</b><div style="margin-top:4px"><button class="tn-sec" data-a="tab:sec">🧭 Szektor</button><button class="tn-sec" data-a="ti">📡 Forgalmi tájékoztatás</button><button class="tn-sec" data-a="quiz:all">🎲 Vegyes kvíz</button></div></div>';
  x += '<h3>Leckék</h3>' + o.map(function(l, i){ return '<button class="tn-l'+(p[l.id] ? ' ok' : '')+'" data-l="'+l.id+'"><span class="n">'+(p[l.id] ? '✓' : (i+1))+'</span><span><b>'+esc(l.t)+'</b><small><span class="tn-chip">'+esc(l.lvl)+'</span>'+l.min+' perc · '+esc(l.goal)+'</small></span></button>'; }).join('');
  x += '<div class="note" style="margin-top:10px;font-size:12px">A haladás csak ebben a böngészőben tárolódik. <a href="#" data-x="reset">Haladás törlése</a></div>';
