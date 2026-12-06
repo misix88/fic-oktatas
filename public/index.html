@@ -15,6 +15,7 @@ window.__bootErr=show;})();
 <style id="pagestyle">@page { size: 420mm 297mm; margin: 0 }
 </style>
 <style>
+body:not(.adm-on) .adm-only{display:none!important}body.adm-on .adm-off{display:none!important}
 :root { --ink:#1b2631; --mut:#566573; --line:#d5d8dc; --acc:#1f618d; }
 * { box-sizing: border-box; }
 html, body { margin:0; background:#e5e8ec; color:var(--ink); font-family: -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
@@ -349,7 +350,7 @@ details.asg > summary { list-style:none; display:flex; align-items:center; gap:7
   <div id="info"></div>
 
   <h2>Előbeállítás</h2>
-  <button id="pG" title="A program gyári alapbeállítása – ez jön be induláskor, ha nincs saját alapértelmezett mentve">Gyári alap</button> <button id="pT">Tanuló</button> <button id="pO">Oktató</button> <button id="pM" title="Az összes réteg, az összes ország, az összes TRA/korlátozott terület bekapcsolva">Minden réteg</button> <button id="pE" title="Minden réteg kikapcsolása – utána csak azt kapcsolod be, amit látni szeretnél">Üres (mind ki)</button>
+  <button id="pG" title="A program gyári alapbeállítása – ez jön be induláskor, ha nincs saját alapértelmezett mentve">Gyári alap</button> <button id="pT">Tanuló</button> <button id="pO" class="adm-only" title="Oktatói előbeállítás (csak admin módban)">Oktató</button> <button id="pM" title="Az összes réteg, az összes ország, az összes TRA/korlátozott terület bekapcsolva">Minden réteg</button> <button id="pE" title="Minden réteg kikapcsolása – utána csak azt kapcsolod be, amit látni szeretnél">Üres (mind ki)</button>
   <div style="margin-top:6px"><button id="pDS" title="A jelenlegi réteg-kapcsolókat menti – a közös mentéssel mindenkinek elérhető; induláskor a gyári alap jön be">Jelenlegi mentése</button> <button id="pDL" title="Az elmentett alapértelmezett rétegek betöltése">Mentett betöltése</button> <button id="pDX" title="Az elmentett alapértelmezett törlése">Törlés</button></div>
   <div style="margin-top:6px;display:none">Megjelenés: <select id="thSel"><option value="">Klasszikus</option><option value="th-modern">Modern</option><option value="th-dark">Sötét</option><option value="th-chart">Térkép (aeronautical chart)</option><option value="th-hc">Nagy kontraszt</option></select></div>
 
@@ -1980,7 +1981,7 @@ function qzHostDraw(){
   h.querySelector('#qzGo').onclick = function(){ var v = h.querySelector('#qzName').value.trim().slice(0, 20); QN.name = v; try { localStorage.setItem('ficQuizName', v); } catch(e){} openQuiz(); };
   h.querySelector('#qzT').onchange = function(){ h.setAttribute('data-t', this.value); h.querySelector('#qzB').innerHTML = scBoard(this.value, 10); };
 }
-function admLockUi(){ if (window.__navRefresh) window.__navRefresh(); var b = document.getElementById('admLock'); if (!b) return; b.style.display = ''; b.textContent = ADM.on ? '🔓 Admin' : '🔒 Admin'; b.title = ADM.on ? 'Kilépés az admin módból' : 'Belépés admin kóddal'; }
+function admLockUi(){ document.body.classList.toggle('adm-on', !!ADM.on); try { window.dispatchEvent(new Event('fic-adm')); } catch(e){} if (window.__navRefresh) window.__navRefresh(); var b = document.getElementById('admLock'); if (!b) return; b.style.display = ''; b.textContent = ADM.on ? '🔓 Admin' : '🔒 Admin'; b.title = ADM.on ? 'Kilépés az admin módból' : 'Belépés admin kóddal'; }
 function admAsk(then){
   if (document.getElementById('admModal')) return; var m = document.createElement('div'); m.id = 'admModal';
   m.style.cssText = 'position:fixed;left:0;top:0;right:0;bottom:0;background:rgba(0,0,0,.45);z-index:99999;display:flex;align-items:center;justify-content:center;padding:16px';
@@ -3606,18 +3607,18 @@ function eduDraw(){ var h = document.getElementById('eduHost'); if (!h) return; 
   o += '</div></details>';
   // saját feladat
   var cu = eduCustom();
-  o += '<details class="sec" data-k="edu2"><summary>Saját feladat mentése (oktató)</summary><div class="secb"><div class="note" style="margin-top:0">Az <b>Útvonal</b> fülön összeállított aktuális útvonalat (Item 15 szöveg, légijármű) menti feladatként. A megoldást a rendszer mindig az aktuális szabályokból számolja.</div>'
+  o += '<details class="sec adm-only" data-k="edu2"><summary>Saját feladat mentése (oktató)</summary><div class="secb"><div class="note" style="margin-top:0">Az <b>Útvonal</b> fülön összeállított aktuális útvonalat (Item 15 szöveg, légijármű) menti feladatként. A megoldást a rendszer mindig az aktuális szabályokból számolja.</div>'
     +'<input type="text" id="edT" placeholder="Feladat címe" style="margin:3px 0"><textarea id="edD" placeholder="Leírás a növendéknek (helyzet, kérdés)" style="height:54px;font-family:inherit;font-size:12px"></textarea>'
     +'<div class="row"><select id="edL"><option>Kezdő</option><option>Haladó</option></select><input type="text" id="edC" placeholder="Hívójel (pl. HA-SKA)" style="flex:1"><button id="edSave" class="pri">Mentés</button></div><div class="note" id="edMsg"></div>'
     +(cu.length ? '<div style="margin-top:4px">'+cu.map(function(x){ return '<div style="display:flex;justify-content:space-between;gap:6px;font-size:12px;padding:2px 0;border-bottom:1px solid var(--pb)"><span>'+eduEsc(x.t)+' <code style="font-size:10.5px">'+eduEsc(x.tx)+'</code></span><a class="edDel" data-id="'+eduEsc(x.id)+'" style="cursor:pointer;color:#b71c1c">törlés</a></div>'; }).join('')+'</div>' : '')
     +'</div></details>';
   // csomag
-  o += '<details class="sec" data-k="edu3"><summary>Oktatói csomag (megosztás)</summary><div class="secb"><div class="note" style="margin-top:0">A csomag a kiválasztott nézetet, rétegeket, témát, a saját feladatokat, egy útvonalat és az oktatói jegyzetet viszi át a növendékhez. A növendék a kódot beillesztve vagy a fájlt betöltve pontosan ezt kapja.</div>'
+  o += '<details class="sec" data-k="edu3"><summary><span class="adm-only">Oktatói csomag (megosztás)</span><span class="adm-off">Csomag betöltése</span></summary><div class="secb"><div class="adm-only"><div class="note" style="margin-top:0">A csomag a kiválasztott nézetet, rétegeket, témát, a saját feladatokat, egy útvonalat és az oktatói jegyzetet viszi át a növendékhez. A növendék a kódot beillesztve vagy a fájlt betöltve pontosan ezt kapja.</div>'
     +'<input type="text" id="pkT" placeholder="Csomag címe (pl. 3. óra – Szeged és Arad)" style="margin:3px 0"><textarea id="pkN" placeholder="Oktatói jegyzet / feladatleírás" style="height:60px;font-family:inherit;font-size:12px"></textarea>'
     +'<label><input type="checkbox" id="pkV" checked> aktuális nézet, rétegek és téma</label><label><input type="checkbox" id="pkS" checked> saját feladatok ('+cu.length+')</label><label><input type="checkbox" id="pkR"'+(RT.pts.length > 1 ? ' checked' : ' disabled')+'> aktuális útvonal</label>'
     +'<div class="row"><button id="pkMake" class="pri">Csomag készítése</button></div><textarea id="pkOut" readonly placeholder="Itt jelenik meg a kód" style="height:54px"></textarea>'
-    +'<div class="row"><button id="pkCopy">Kód másolása</button><button id="pkFile">Letöltés (.json)</button><button id="pkLink">Link (offline fájlhoz)</button></div><div class="note" id="pkMsg"></div>'
-    +'<div style="margin-top:8px;font-weight:600;font-size:12px">Csomag betöltése (növendék)</div><textarea id="pkIn" placeholder="Illeszd be a kapott kódot vagy linket" style="height:44px"></textarea><div class="row"><button id="pkLoad" class="pri">Betöltés</button><label style="font-size:12px">vagy fájl: <input type="file" id="pkF" accept=".json,application/json" style="font-size:11px;max-width:160px"></label></div><div class="note" id="pkMsg2"></div>'
+    +'<div class="row"><button id="pkCopy">Kód másolása</button><button id="pkFile">Letöltés (.json)</button><button id="pkLink">Link (offline fájlhoz)</button></div><div class="note" id="pkMsg"></div></div>'
+    +'<div class="adm-only" style="margin-top:8px;font-weight:600;font-size:12px">Csomag betöltése (növendék)</div><div class="note adm-off" style="margin-top:0">Az oktatótól kapott kódot vagy fájlt itt töltheted be.</div><textarea id="pkIn" placeholder="Illeszd be a kapott kódot vagy linket" style="height:44px"></textarea><div class="row"><button id="pkLoad" class="pri">Betöltés</button><label style="font-size:12px">vagy fájl: <input type="file" id="pkF" accept=".json,application/json" style="font-size:11px;max-width:160px"></label></div><div class="note" id="pkMsg2"></div>'
     +'</div></details>';
   h.innerHTML = o;
   h.querySelectorAll('details.sec').forEach(function(d){ var k = 'ficSec:'+d.getAttribute('data-k'), v = lsGet(k); if (v !== null && v !== undefined) d.open = v === '1'; d.addEventListener('toggle', function(){ lsSet(k, d.open ? '1' : '0'); }); });

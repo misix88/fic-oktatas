@@ -112,14 +112,17 @@ var L = [
 var ROLES = {
  tanulo: { t:'Tanulok', ic:'🎓', d:'Kezdő vagyok, lépésről lépésre haladnék.', preset:'tan', start:'tan', path:['fis','air','vfr','nb','ad','rte','ti','typ'] },
  fic:    { t:'Gyakorló FIC vagyok', ic:'🧭', d:'Ismétlés, gyors keresés, gyakorlás.', preset:'', start:'', path:['nb','vfr','ti','rte','typ','air','fis','ad'] },
- oktato: { t:'Oktató vagyok', ic:'👩‍🏫', d:'Feladatok, nyomtatható lapok, oktatói csomag.', preset:'okt', start:'tan', path:['fis','air','vfr','nb','ad','rte','ti','typ'] }
+ oktato: { t:'Oktató vagyok', ic:'👩‍🏫', d:'Feladatok, nyomtatható lapok, oktatói csomag.', adm:1, preset:'okt', start:'tan', path:['fis','air','vfr','nb','ad','rte','ti','typ'] }
 };
 
 /* --- tárolás --- */
 function lg(k){ try { return JSON.parse(localStorage.getItem(k) || 'null'); } catch(e){ return null; } }
 function ls(k, v){ try { localStorage.setItem(k, JSON.stringify(v)); } catch(e){} }
 function prog(){ return lg('ficTan') || {}; }
-function role(){ var r = lg('ficRole'); return ROLES[r] ? r : ''; }
+/* az oktatói szerep csak admin módban választható és érvényes; enélkül tanulóként viselkedik */
+function admOn(){ return !!(window.__admOn && window.__admOn()); }
+function role(){ var r = lg('ficRole'); if (!ROLES[r]) return ''; return ROLES[r].adm && !admOn() ? 'tanulo' : r; }
+function roleKeys(){ return Object.keys(ROLES).filter(function(k){ return !ROLES[k].adm || admOn(); }); }
 function esc(s){ return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;'); }
 function byId(id){ for (var i = 0; i < L.length; i++) if (L[i].id === id) return L[i]; return null; }
 function ordered(){ var r = ROLES[role()] || ROLES.tanulo; return r.path.map(byId).filter(Boolean); }
@@ -169,11 +172,11 @@ function welcome(force){
   + (ds.airac ? '<br>Adatállapot: AIRAC '+esc(ds.airac)+(ds.next ? ', következő kiadás: '+esc(ds.next) : '')+'.' : '') + '</div>'
   + '<label style="display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:4px 0 10px;cursor:pointer"><input type="checkbox" id="tanAcc"'+(accepted ? ' checked' : '')+' style="margin-top:3px"> Tudomásul veszem, hogy oktatási segédletet használok, műveleti célra nem.</label>'
   + '<div style="font-weight:700;margin:4px 0 2px">Mivel kezdenéd?</div>'
-  + Object.keys(ROLES).map(function(k){ var r = ROLES[k]; return '<button class="rl" data-r="'+k+'"'+(accepted ? '' : ' disabled')+'><span class="i">'+r.ic+'</span><span><b>'+esc(r.t)+'</b><small>'+esc(r.d)+'</small></span></button>'; }).join('')
+  + roleKeys().map(function(k){ var r = ROLES[k]; return '<button class="rl" data-r="'+k+'"'+(accepted ? '' : ' disabled')+'><span class="i">'+r.ic+'</span><span><b>'+esc(r.t)+'</b><small>'+esc(r.d)+'</small></span></button>'; }).join('')
   + '<div style="font-size:12px;color:var(--tm,#566573);margin-top:8px">A szerepet később a Tananyag fülön módosíthatod. A választás csak ebben a böngészőben tárolódik.</div></div>';
  document.body.appendChild(m);
  var cb = m.querySelector('#tanAcc'); cb.onchange = function(){ m.querySelectorAll('.rl').forEach(function(b){ b.disabled = !cb.checked; }); };
- m.querySelectorAll('.rl').forEach(function(b){ b.onclick = function(){ if (!cb.checked) return; var k = b.getAttribute('data-r'), r = ROLES[k];
+ m.querySelectorAll('.rl').forEach(function(b){ b.onclick = function(){ if (!cb.checked) return; var k = b.getAttribute('data-r'), r = ROLES[k]; if (!r || (r.adm && !admOn())) return;
   ls('ficNotice', NOTICE_V); ls('ficRole', k); m.remove();
   if (r.preset && F().applyPreset) { try { F().applyPreset(r.preset); } catch(e){} }
   if (r.start && window.__showTabN) window.__showTabN(r.start); else if (window.__showTab) window.__showTab(-1);
@@ -228,6 +231,7 @@ function bindLesson(h, l){
 
 /* --- indítás --- */
 window.__tan = { draw:draw, welcome:welcome, lessons:L, roles:ROLES, open:function(id){ cur = byId(id); if (window.__showTabN) window.__showTabN('tan'); draw(); } };
+window.addEventListener('fic-adm', function(){ if (!cur) draw(); });
 function boot(){ style(); draw(); if (!/[?&]nowelcome\b/.test(location.search)) welcome(false); }
 if (document.readyState === 'complete') setTimeout(boot, 0); else window.addEventListener('load', function(){ setTimeout(boot, 50); });
 })();
