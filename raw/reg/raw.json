@@ -1,0 +1,13715 @@
+[
+{
+"sec": "Nemzetközi kereskedelmi repülőterek",
+"page": 0,
+"top": 175.10933265000006,
+"name": [
+"Budapest Liszt Ferenc",
+"Nemzetközi Repülőtér"
+],
+"name_t": [
+168.5,
+181.6
+],
+"icao": [
+"nemzetközi",
+"LHBP"
+],
+"icao_t": [
+168.5,
+175.1
+],
+"cat": [
+"kereskedelmi",
+"repülőtér"
+],
+"cat_t": [
+168.5,
+181.6
+],
+"rwy": [
+"13L-31R 3707x45m",
+"13R-31L 3009x45m"
+],
+"rwy_t": [
+168.5,
+181.6
+],
+"no": [
+"1"
+],
+"no_t": [
+175.1
+],
+"town": [
+"Budapest"
+],
+"town_t": [
+175.1
+],
+"n": [
+"47°26'21.58\""
+],
+"n_t": [
+175.1
+],
+"e": [
+"19°15'42.51\""
+],
+"e_t": [
+175.1
+],
+"op": [
+"Budapest Airport ZRt."
+],
+"op_t": [
+175.1
+],
+"addr": [
+"1185 Budapest, BUD Nemzetközi Repülőtér"
+],
+"addr_t": [
+175.1
+],
+"tel": [
+"+36 1/296-7421"
+],
+"tel_t": [
+175.1
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+175.1
+],
+"elev": [
+"151"
+],
+"elev_t": [
+175.1
+],
+"freq": [
+"AD 2.18"
+],
+"freq_t": [
+175.1
+],
+"web": [
+"www.bud.hu"
+],
+"web_t": [
+175.1
+]
+},
+{
+"sec": "Nemzetközi kereskedelmi repülőterek",
+"page": 0,
+"top": 221.54933115000006,
+"freq": [
+"125,910",
+"(fenntartott",
+"csatorna)"
+],
+"freq_t": [
+208.5,
+221.5,
+234.6
+],
+"name": [
+"Debrecen Nemzetközi",
+"Repülőtér"
+],
+"name_t": [
+215.1,
+228.1
+],
+"icao": [
+"nemzetközi",
+"LHDC"
+],
+"icao_t": [
+215.1,
+221.5
+],
+"cat": [
+"kereskedelmi",
+"repülőtér"
+],
+"cat_t": [
+215.1,
+228.1
+],
+"op": [
+"Debrecen International Airport",
+"Kft."
+],
+"op_t": [
+215.1,
+228.1
+],
+"tel": [
+"+36 52/500-547",
+"+36 30/418-9725"
+],
+"tel_t": [
+215.1,
+228.1
+],
+"no": [
+"2"
+],
+"no_t": [
+221.5
+],
+"town": [
+"Debrecen"
+],
+"town_t": [
+221.5
+],
+"n": [
+"47°29'20\""
+],
+"n_t": [
+221.5
+],
+"e": [
+"21°36'55\""
+],
+"e_t": [
+221.5
+],
+"addr": [
+"4030 Debrecen, Repülőtéri út 12."
+],
+"addr_t": [
+221.5
+],
+"rwy": [
+"04R-22L 2500x40m"
+],
+"rwy_t": [
+221.5
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+221.5
+],
+"elev": [
+"110 132,965"
+],
+"elev_t": [
+221.5
+],
+"web": [
+"www.debrecenairport.com"
+],
+"web_t": [
+221.5
+]
+},
+{
+"sec": "Nemzetközi kereskedelmi repülőterek",
+"page": 0,
+"top": 268.1093439,
+"icao": [
+"nemzetközi",
+"LHSM"
+],
+"icao_t": [
+261.5,
+268.1
+],
+"cat": [
+"kereskedelmi",
+"repülőtér"
+],
+"cat_t": [
+261.5,
+274.6
+],
+"no": [
+"3"
+],
+"no_t": [
+268.1
+],
+"name": [
+"Hévíz-Balaton Repülőtér"
+],
+"name_t": [
+268.1
+],
+"town": [
+"Hévíz"
+],
+"town_t": [
+268.1
+],
+"n": [
+"46°41'11\""
+],
+"n_t": [
+268.1
+],
+"e": [
+"17°09'33\""
+],
+"e_t": [
+268.1
+],
+"op": [
+"Héviz-Balaton Airport Kft."
+],
+"op_t": [
+268.1
+],
+"addr": [
+"8380 Hévíz, Kossuth L. u. 1."
+],
+"addr_t": [
+268.1
+],
+"tel": [
+"+36 83/200-300"
+],
+"tel_t": [
+268.1
+],
+"rwy": [
+"16-34 2500x60m"
+],
+"rwy_t": [
+268.1
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+268.1
+],
+"elev": [
+"124"
+],
+"elev_t": [
+268.1
+],
+"freq": [
+"134,585"
+],
+"freq_t": [
+268.1
+],
+"web": [
+"www.hevizairport.com"
+],
+"web_t": [
+268.1
+]
+},
+{
+"sec": "Kereskedelmi repülőterek",
+"page": 0,
+"top": 374.7893364,
+"icao": [
+"kód",
+"LHPR kereskedelmi"
+],
+"icao_t": [
+348.0,
+374.8
+],
+"n": [
+"ARP N",
+"47°37'37.56\""
+],
+"n_t": [
+348.0,
+374.8
+],
+"e": [
+"ARP E",
+"17°48'30.07\""
+],
+"e_t": [
+348.0,
+374.8
+],
+"rwy": [
+"azonosító",
+"11-29 2030x30m"
+],
+"rwy_t": [
+348.0,
+374.8
+],
+"size": [
+"mérete"
+],
+"size_t": [
+348.0
+],
+"surf": [
+"felülete",
+"aszfalt"
+],
+"surf_t": [
+348.0,
+374.8
+],
+"freq": [
+"[MHz]",
+"129,910"
+],
+"freq_t": [
+348.0,
+374.8
+],
+"elev": [
+"Elev/m",
+"129"
+],
+"elev_t": [
+354.0,
+374.8
+],
+"no": [
+"1"
+],
+"no_t": [
+374.8
+],
+"name": [
+"Győr-Pér Repülőtér"
+],
+"name_t": [
+374.8
+],
+"cat": [
+"repülőtér"
+],
+"cat_t": [
+374.8
+],
+"town": [
+"Pér"
+],
+"town_t": [
+374.8
+],
+"op": [
+"Győr-Pér Repülőtér Kft."
+],
+"op_t": [
+374.8
+],
+"addr": [
+"9099 Pér, Repülőtér"
+],
+"addr_t": [
+374.8
+],
+"tel": [
+"+36 96/559-200"
+],
+"tel_t": [
+374.8
+],
+"web": [
+"www.lhpr.hu/kezdolap"
+],
+"web_t": [
+374.8
+]
+},
+{
+"sec": "Kereskedelmi repülőterek",
+"page": 0,
+"top": 405.0293424,
+"op": [
+"Pécs-Pogányi Repülőteret",
+"Működtető Kft."
+],
+"op_t": [
+398.4,
+411.5
+],
+"no": [
+"2"
+],
+"no_t": [
+405.0
+],
+"name": [
+"Pécs-Pogányi Repülőtér"
+],
+"name_t": [
+405.0
+],
+"icao": [
+"LHPP kereskedelmi"
+],
+"icao_t": [
+405.0
+],
+"cat": [
+"repülőtér"
+],
+"cat_t": [
+405.0
+],
+"town": [
+"Pogány"
+],
+"town_t": [
+405.0
+],
+"n": [
+"45°59'21\""
+],
+"n_t": [
+405.0
+],
+"e": [
+"18°14'32\""
+],
+"e_t": [
+405.0
+],
+"addr": [
+"7666 Pogány, Repülőtér 08/9. hrsz."
+],
+"addr_t": [
+405.0
+],
+"tel": [
+"+36 72/526-140"
+],
+"tel_t": [
+405.0
+],
+"rwy": [
+"15-33 1500x30m"
+],
+"rwy_t": [
+405.0
+],
+"surf": [
+"aszfalt"
+],
+"surf_t": [
+405.0
+],
+"elev": [
+"198"
+],
+"elev_t": [
+405.0
+],
+"freq": [
+"126,915"
+],
+"freq_t": [
+405.0
+],
+"web": [
+"www.airportpecs.hu"
+],
+"web_t": [
+405.0
+]
+},
+{
+"sec": "Üzleti célú repülőterek",
+"page": 0,
+"top": 519.86933865,
+"icao": [
+"kód",
+"LHNY Üzleti"
+],
+"icao_t": [
+484.9,
+519.9
+],
+"n": [
+"ARP N",
+"47°58'46\""
+],
+"n_t": [
+484.9,
+519.9
+],
+"e": [
+"ARP E",
+"021°41'32\""
+],
+"e_t": [
+484.9,
+519.9
+],
+"rwy": [
+"azonosító",
+"18R-36L 1000x20m",
+"18L-36R 1000x150m"
+],
+"rwy_t": [
+484.9,
+513.3,
+526.3
+],
+"size": [
+"mérete"
+],
+"size_t": [
+484.9
+],
+"surf": [
+"felülete",
+"aszfalt",
+"fű"
+],
+"surf_t": [
+484.9,
+513.3,
+526.3
+],
+"freq": [
+"[MHz]",
+"119,410"
+],
+"freq_t": [
+484.9,
+519.9
+],
+"elev": [
+"Elev/m",
+"103"
+],
+"elev_t": [
+490.9,
+519.9
+],
+"tel": [
+"+36 42/430-138",
+"+36 30/527-6276"
+],
+"tel_t": [
+513.3,
+526.3
+],
+"no": [
+"1"
+],
+"no_t": [
+519.9
+],
+"name": [
+"Nyíregyháza Repülőtér"
+],
+"name_t": [
+519.9
+],
+"cat": [
+"célú repülőtér"
+],
+"cat_t": [
+519.9
+],
+"town": [
+"Nyíregyháza"
+],
+"town_t": [
+519.9
+],
+"op": [
+"Tréner Kft."
+],
+"op_t": [
+519.9
+],
+"addr": [
+"4400 Nyíregyháza, Repülőtéri út 1."
+],
+"addr_t": [
+519.9
+],
+"web": [
+"www.trenerkft.hu"
+],
+"web_t": [
+519.9
+]
+},
+{
+"sec": "Üzleti célú repülőterek",
+"page": 0,
+"top": 558.1493221500001,
+"op": [
+"Békés Airport Repülőtér",
+"Működtető és Fejlesztő Kft."
+],
+"op_t": [
+551.5,
+564.6
+],
+"tel": [
+"+36 66/547-240",
+"+36 30/322-8881"
+],
+"tel_t": [
+551.5,
+564.6
+],
+"rwy": [
+"17L-35R 1300x30m",
+"17R-35L 790x40m"
+],
+"rwy_t": [
+551.5,
+564.6
+],
+"surf": [
+"aszfalt",
+"fű"
+],
+"surf_t": [
+551.5,
+564.6
+],
+"no": [
+"2"
+],
+"no_t": [
+558.1
+],
+"name": [
+"Békéscsaba Repülőtér"
+],
+"name_t": [
+558.1
+],
+"icao": [
+"LHBC"
+],
+"icao_t": [
+558.1
+],
+"cat": [
+"IV.*"
+],
+"cat_t": [
+558.1
+],
+"town": [
+"Békéscsaba"
+],
+"town_t": [
+558.1
+],
+"n": [
+"46°41'00\""
+],
+"n_t": [
+558.1
+],
+"e": [
+"21°09'45\""
+],
+"e_t": [
+558.1
+],
+"addr": [
+"5600 Békéscsaba, Repülőtér 0296/8/A hrsz."
+],
+"addr_t": [
+558.1
+],
+"elev": [
+"87"
+],
+"elev_t": [
+558.1
+],
+"freq": [
+"123,260"
+],
+"freq_t": [
+558.1
+],
+"web": [
+"www.bekesairport.hu"
+],
+"web_t": [
+558.1
+]
+},
+{
+"sec": "Üzleti célú repülőterek",
+"page": 0,
+"top": 604.58935515,
+"op": [
+"Szent-Györgyi Albert Klinikai",
+"Központ"
+],
+"op_t": [
+598.1,
+611.2
+],
+"rwy": [
+"16R-34L 1186x30m",
+"16L-34R 1157x90m"
+],
+"rwy_t": [
+598.1,
+611.2
+],
+"surf": [
+"aszfalt",
+"fű"
+],
+"surf_t": [
+598.1,
+611.2
+],
+"freq": [
+"122,810",
+"csatorna)"
+],
+"freq_t": [
+598.1,
+611.2
+],
+"no": [
+"3"
+],
+"no_t": [
+604.6
+],
+"name": [
+"Szeged Repülőtér"
+],
+"name_t": [
+604.6
+],
+"icao": [
+"LHUD"
+],
+"icao_t": [
+604.6
+],
+"cat": [
+"II.*"
+],
+"cat_t": [
+604.6
+],
+"town": [
+"Szeged"
+],
+"town_t": [
+604.6
+],
+"n": [
+"46°15'03\""
+],
+"n_t": [
+604.6
+],
+"e": [
+"20°05'21\""
+],
+"e_t": [
+604.6
+],
+"addr": [
+"6720 Szeged, Zrínyi u. 4-8."
+],
+"addr_t": [
+604.6
+],
+"tel": [
+"+36 62/592-250"
+],
+"tel_t": [
+604.6
+],
+"elev": [
+"82",
+"128,810 (tartalék"
+],
+"elev_t": [
+604.6,
+611.2
+],
+"web": [
+"www.airportszeged.hu"
+],
+"web_t": [
+604.6
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 0,
+"top": 727.7093348999999,
+"icao": [
+"kód",
+"polgári",
+"LHSI"
+],
+"icao_t": [
+692.8,
+721.1,
+727.7
+],
+"n": [
+"ARP N",
+"47°14'04\""
+],
+"n_t": [
+692.8,
+727.7
+],
+"e": [
+"ARP E",
+"17°01'38\""
+],
+"e_t": [
+692.8,
+727.7
+],
+"rwy": [
+"azonosító",
+"15-33 296x20m"
+],
+"rwy_t": [
+692.8,
+727.7
+],
+"size": [
+"mérete"
+],
+"size_t": [
+692.8
+],
+"surf": [
+"felülete",
+"fű"
+],
+"surf_t": [
+692.8,
+727.7
+],
+"freq": [
+"[MHz]",
+"NIL"
+],
+"freq_t": [
+692.8,
+727.7
+],
+"elev": [
+"Elev/m",
+"140"
+],
+"elev_t": [
+698.8,
+727.7
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+721.1,
+734.2
+],
+"op": [
+"ASA - Aviation Services Agency",
+"Kft."
+],
+"op_t": [
+721.1,
+734.2
+],
+"tel": [
+"+36 30/500-5608",
+"+36 30/579-0491"
+],
+"tel_t": [
+721.1,
+734.2
+],
+"no": [
+"1"
+],
+"no_t": [
+727.7
+],
+"name": [
+"Almásy Airfield -Sitke"
+],
+"name_t": [
+727.7
+],
+"town": [
+"Sitke"
+],
+"town_t": [
+727.7
+],
+"addr": [
+"9671 Sitke, hrsz. 08/14"
+],
+"addr_t": [
+727.7
+],
+"web": [
+"lhsi.hu"
+],
+"web_t": [
+727.7
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 0,
+"top": 765.98936415,
+"icao": [
+"polgári",
+"LHAK"
+],
+"icao_t": [
+759.4,
+766.0
+],
+"cat": [
+"célú speciális",
+"Gyöngyöshalász",
+"repülőtér"
+],
+"cat_t": [
+759.4,
+766.0,
+772.5
+],
+"tel": [
+"+36 30/935-2045",
+"+36 30/228-3884"
+],
+"tel_t": [
+759.4,
+772.5
+],
+"rwy": [
+"13-31 444x40m",
+"02-20 698x40m"
+],
+"rwy_t": [
+759.4,
+772.5
+],
+"surf": [
+"fű",
+"fű"
+],
+"surf_t": [
+759.4,
+772.5
+],
+"no": [
+"2"
+],
+"no_t": [
+766.0
+],
+"name": [
+"Atkár-Gyöngyöshalász"
+],
+"name_t": [
+766.0
+],
+"n": [
+"47°43'17\""
+],
+"n_t": [
+766.0
+],
+"e": [
+"19°54'13\""
+],
+"e_t": [
+766.0
+],
+"op": [
+"Molnár Csaba"
+],
+"op_t": [
+766.0
+],
+"addr": [
+"3231 Gyöngyössolymos, Kiss Ignác út 19."
+],
+"addr_t": [
+766.0
+],
+"elev": [
+"111"
+],
+"elev_t": [
+766.0
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+766.0
+],
+"web": [
+"encspuszta@gmail.com"
+],
+"web_t": [
+766.0
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 0,
+"top": 804.2693019000001,
+"icao": [
+"polgári",
+"-"
+],
+"icao_t": [
+797.7,
+804.3
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+797.7,
+810.7
+],
+"no": [
+"3"
+],
+"no_t": [
+804.3
+],
+"name": [
+"Baja repülőtér"
+],
+"name_t": [
+804.3
+],
+"town": [
+"Baja"
+],
+"town_t": [
+804.3
+],
+"n": [
+"46°08'54.04\""
+],
+"n_t": [
+804.3
+],
+"e": [
+"19°02'29.71\""
+],
+"e_t": [
+804.3
+],
+"op": [
+"Dr. Rapcsak Gábor"
+],
+"op_t": [
+804.3
+],
+"addr": [
+"6500 Baja, Ady Endre u. 2-4."
+],
+"addr_t": [
+804.3
+],
+"tel": [
+"+36 30/525-0555"
+],
+"tel_t": [
+804.3
+],
+"rwy": [
+"16-34 600x20m"
+],
+"rwy_t": [
+804.3
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+804.3
+],
+"elev": [
+"117,5"
+],
+"elev_t": [
+804.3
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+804.3
+],
+"web": [
+"rapcsakg@gmail.com"
+],
+"web_t": [
+804.3
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 0,
+"top": 842.54933115,
+"icao": [
+"polgári",
+"-"
+],
+"icao_t": [
+835.9,
+842.5
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+835.9,
+849.0
+],
+"web": [
+"www.bognair.hu",
+"bognair.tapolca@gmail.com"
+],
+"web_t": [
+835.9,
+849.0
+],
+"no": [
+"4"
+],
+"no_t": [
+842.5
+],
+"name": [
+"Balatonederics Repülőtér"
+],
+"name_t": [
+842.5
+],
+"town": [
+"Balatonederics"
+],
+"town_t": [
+842.5
+],
+"n": [
+"46°47'07.4\""
+],
+"n_t": [
+842.5
+],
+"e": [
+"17°22'44.5\""
+],
+"e_t": [
+842.5
+],
+"op": [
+"Bognár István"
+],
+"op_t": [
+842.5
+],
+"addr": [
+"8300 Tapolca, Csokonai u. 6."
+],
+"addr_t": [
+842.5
+],
+"tel": [
+"+36 20/777-9196"
+],
+"tel_t": [
+842.5
+],
+"rwy": [
+"02-20 355x20m"
+],
+"rwy_t": [
+842.5
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+842.5
+],
+"elev": [
+"111"
+],
+"elev_t": [
+842.5
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+842.5
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 0,
+"top": 880.8293604,
+"icao": [
+"polgári",
+"LHBR"
+],
+"icao_t": [
+874.2,
+880.8
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+874.2,
+887.3
+],
+"tel": [
+"+36 70/197-8000",
+"+36 30/942-8972"
+],
+"tel_t": [
+874.2,
+887.3
+],
+"no": [
+"5"
+],
+"no_t": [
+880.8
+],
+"name": [
+"Balatonfőkajár repülőtér"
+],
+"name_t": [
+880.8
+],
+"town": [
+"Balatonfőkajár"
+],
+"town_t": [
+880.8
+],
+"n": [
+"47°00'16\""
+],
+"n_t": [
+880.8
+],
+"e": [
+"18°12'45\""
+],
+"e_t": [
+880.8
+],
+"op": [
+"Forgószárny Kft."
+],
+"op_t": [
+880.8
+],
+"addr": [
+"2092 Budakeszi, Avar u. 28-30."
+],
+"addr_t": [
+880.8
+],
+"rwy": [
+"15-33 700x26m"
+],
+"rwy_t": [
+880.8
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+880.8
+],
+"elev": [
+"108"
+],
+"elev_t": [
+880.8
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+880.8
+],
+"web": [
+"info@heliforce.hu"
+],
+"web_t": [
+880.8
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 0,
+"top": 919.1092981500001,
+"icao": [
+"polgári",
+"LHBK"
+],
+"icao_t": [
+912.5,
+919.1
+],
+"cat": [
+"célú speciális",
+"Balatonkeresztúr",
+"repülőtér"
+],
+"cat_t": [
+912.5,
+919.1,
+925.6
+],
+"tel": [
+"+36 20/269-1162",
+"+36 70/451-6446"
+],
+"tel_t": [
+912.5,
+925.6
+],
+"web": [
+"www.balatonflugplatz.com",
+"office@minorits.hu"
+],
+"web_t": [
+912.5,
+925.6
+],
+"no": [
+"6"
+],
+"no_t": [
+919.1
+],
+"name": [
+"Balatonkeresztúr repülőtér"
+],
+"name_t": [
+919.1
+],
+"n": [
+"46°41'45.1\""
+],
+"n_t": [
+919.1
+],
+"e": [
+"17°23'39\""
+],
+"e_t": [
+919.1
+],
+"op": [
+"Minorits Gépgyártó Kft."
+],
+"op_t": [
+919.1
+],
+"addr": [
+"7453 Mernye, Petőfi S. u. 50/c."
+],
+"addr_t": [
+919.1
+],
+"rwy": [
+"13-31 710x50m"
+],
+"rwy_t": [
+919.1
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+919.1
+],
+"elev": [
+"102"
+],
+"elev_t": [
+919.1
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+919.1
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 0,
+"top": 957.3893274,
+"icao": [
+"polgári",
+"-"
+],
+"icao_t": [
+950.8,
+957.4
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+950.8,
+963.9
+],
+"no": [
+"7"
+],
+"no_t": [
+957.4
+],
+"name": [
+"Balatonlelle repülőtér"
+],
+"name_t": [
+957.4
+],
+"town": [
+"Balatonlelle"
+],
+"town_t": [
+957.4
+],
+"n": [
+"46°45'41\""
+],
+"n_t": [
+957.4
+],
+"e": [
+"017°41'22\""
+],
+"e_t": [
+957.4
+],
+"op": [
+"Lonkai József"
+],
+"op_t": [
+957.4
+],
+"addr": [
+"8638 Balatonlelle, Gárdonyi u. 14."
+],
+"addr_t": [
+957.4
+],
+"tel": [
+"+36 20/326-2423"
+],
+"tel_t": [
+957.4
+],
+"rwy": [
+"16-34 200x20m"
+],
+"rwy_t": [
+957.4
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+957.4
+],
+"elev": [
+"122"
+],
+"elev_t": [
+957.4
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+957.4
+],
+"web": [
+"lonkaianiko@gmail.com"
+],
+"web_t": [
+957.4
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 0,
+"top": 995.66935665,
+"icao": [
+"polgári",
+"LHBL"
+],
+"icao_t": [
+989.1,
+995.7
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+989.1,
+1002.1
+],
+"no": [
+"8"
+],
+"no_t": [
+995.7
+],
+"name": [
+"Ballószög Repülőtér"
+],
+"name_t": [
+995.7
+],
+"town": [
+"Ballószög"
+],
+"town_t": [
+995.7
+],
+"n": [
+"46°51'36\""
+],
+"n_t": [
+995.7
+],
+"e": [
+"19°33'31\""
+],
+"e_t": [
+995.7
+],
+"op": [
+"Faragó Gyula"
+],
+"op_t": [
+995.7
+],
+"addr": [
+"6035 Ballószög, II. körzet 36."
+],
+"addr_t": [
+995.7
+],
+"tel": [
+"+36 30/269-0287"
+],
+"tel_t": [
+995.7
+],
+"rwy": [
+"14-32 400x28m"
+],
+"rwy_t": [
+995.7
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+995.7
+],
+"elev": [
+"119"
+],
+"elev_t": [
+995.7
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+995.7
+],
+"web": [
+"postmaster@faragoszervizkft.t-online.hu"
+],
+"web_t": [
+995.7
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 0,
+"top": 1033.9492944,
+"icao": [
+"polgári",
+"LHBT"
+],
+"icao_t": [
+1027.3,
+1033.9
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+1027.3,
+1040.4
+],
+"no": [
+"9"
+],
+"no_t": [
+1033.9
+],
+"name": [
+"Bátonyterenye"
+],
+"name_t": [
+1033.9
+],
+"town": [
+"Bátonyterenye"
+],
+"town_t": [
+1033.9
+],
+"n": [
+"48°01'26\""
+],
+"n_t": [
+1033.9
+],
+"e": [
+"19°48'33\""
+],
+"e_t": [
+1033.9
+],
+"op": [
+"Cserhát Repülőklub"
+],
+"op_t": [
+1033.9
+],
+"addr": [
+"3070 Bátonyterenye, Iskola út 1."
+],
+"addr_t": [
+1033.9
+],
+"tel": [
+"+36 20/310-7732"
+],
+"tel_t": [
+1033.9
+],
+"rwy": [
+"11-29 725x30m"
+],
+"rwy_t": [
+1033.9
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+1033.9
+],
+"elev": [
+"265"
+],
+"elev_t": [
+1033.9
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+1033.9
+],
+"web": [
+"heinbela@gmail.com"
+],
+"web_t": [
+1033.9
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 0,
+"top": 1072.22932365,
+"icao": [
+"polgári",
+"LHBH"
+],
+"icao_t": [
+1065.6,
+1072.2
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+1065.6,
+1078.7
+],
+"no": [
+"10"
+],
+"no_t": [
+1072.2
+],
+"name": [
+"Becsehely repülőtér"
+],
+"name_t": [
+1072.2
+],
+"town": [
+"Becsehely"
+],
+"town_t": [
+1072.2
+],
+"n": [
+"46°25'53\""
+],
+"n_t": [
+1072.2
+],
+"e": [
+"16°46'44\""
+],
+"e_t": [
+1072.2
+],
+"op": [
+"Kanizsa Repülőklub SE"
+],
+"op_t": [
+1072.2
+],
+"addr": [
+"8866 Becsehely, Jókai u. 20."
+],
+"addr_t": [
+1072.2
+],
+"tel": [
+"+36 20/777-9009"
+],
+"tel_t": [
+1072.2
+],
+"rwy": [
+"18-36 500x30m"
+],
+"rwy_t": [
+1072.2
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+1072.2
+],
+"elev": [
+"143"
+],
+"elev_t": [
+1072.2
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+1072.2
+],
+"web": [
+"ferinc@t-online.hu"
+],
+"web_t": [
+1072.2
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 0,
+"top": 1110.5093528999998,
+"icao": [
+"polgári",
+"LHBI"
+],
+"icao_t": [
+1103.9,
+1110.5
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+1103.9,
+1117.0
+],
+"web": [
+"www.biharairport.hu",
+"bognar.zoltan@biharairport.hu"
+],
+"web_t": [
+1103.9,
+1117.0
+],
+"no": [
+"11"
+],
+"no_t": [
+1110.5
+],
+"name": [
+"Bihar-Airport"
+],
+"name_t": [
+1110.5
+],
+"town": [
+"Biharkeresztes"
+],
+"town_t": [
+1110.5
+],
+"n": [
+"47°08'15.52\""
+],
+"n_t": [
+1110.5
+],
+"e": [
+"21°40'31.82\""
+],
+"e_t": [
+1110.5
+],
+"op": [
+"Bihar Airport Kft."
+],
+"op_t": [
+1110.5
+],
+"addr": [
+"4110 Biharkeresztes, Fekete tanya 1."
+],
+"addr_t": [
+1110.5
+],
+"tel": [
+"+36 70/385-6786"
+],
+"tel_t": [
+1110.5
+],
+"rwy": [
+"03-21 860x18m"
+],
+"rwy_t": [
+1110.5
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+1110.5
+],
+"elev": [
+"94"
+],
+"elev_t": [
+1110.5
+],
+"freq": [
+"118,410"
+],
+"freq_t": [
+1110.5
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 69.74933564999992,
+"icao": [
+"polgári",
+"LHFC"
+],
+"icao_t": [
+63.1,
+69.7
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+63.1,
+76.2
+],
+"rwy": [
+"12L-30R",
+"12R-30L 350x20m"
+],
+"rwy_t": [
+63.1,
+76.2
+],
+"size": [
+"350x8m"
+],
+"size_t": [
+63.1
+],
+"surf": [
+"aszfalt",
+"fű"
+],
+"surf_t": [
+63.1,
+76.2
+],
+"web": [
+"www.besenyeipeter.hu",
+"besenyei@besenyeipeter.hu"
+],
+"web_t": [
+63.1,
+76.2
+],
+"no": [
+"12"
+],
+"no_t": [
+69.7
+],
+"name": [
+"Bodmér-Felcsút Repülőtér"
+],
+"name_t": [
+69.7
+],
+"town": [
+"Felcsút"
+],
+"town_t": [
+69.7
+],
+"n": [
+"47°26'44\""
+],
+"n_t": [
+69.7
+],
+"e": [
+"18°33'17\""
+],
+"e_t": [
+69.7
+],
+"op": [
+"Besenyei Péter"
+],
+"op_t": [
+69.7
+],
+"addr": [
+"8086 Felcsút, Tó u. 1."
+],
+"addr_t": [
+69.7
+],
+"tel": [
+"+36 30/941-4202"
+],
+"tel_t": [
+69.7
+],
+"elev": [
+"150"
+],
+"elev_t": [
+69.7
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+69.7
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 108.02933114999996,
+"icao": [
+"polgári",
+"LHBY"
+],
+"icao_t": [
+101.4,
+108.0
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+101.4,
+114.5
+],
+"tel": [
+"+36 70/886-1261",
+"+36 20/326-6455"
+],
+"tel_t": [
+101.4,
+114.5
+],
+"web": [
+"www.flyby.hu",
+"info@flyby.hu"
+],
+"web_t": [
+101.4,
+114.5
+],
+"no": [
+"13"
+],
+"no_t": [
+108.0
+],
+"name": [
+"Bőny Repülőtér"
+],
+"name_t": [
+108.0
+],
+"town": [
+"Bőny"
+],
+"town_t": [
+108.0
+],
+"n": [
+"47°40'02\""
+],
+"n_t": [
+108.0
+],
+"e": [
+"017°47'05\""
+],
+"e_t": [
+108.0
+],
+"op": [
+"Flyby-Aero Kft."
+],
+"op_t": [
+108.0
+],
+"addr": [
+"2040 Budaörs, Király u.26/1"
+],
+"addr_t": [
+108.0
+],
+"rwy": [
+"12-30 650x60m"
+],
+"rwy_t": [
+108.0
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+108.0
+],
+"elev": [
+"145"
+],
+"elev_t": [
+108.0
+],
+"freq": [
+"129,910"
+],
+"freq_t": [
+108.0
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 146.30933714999992,
+"icao": [
+"polgári",
+"LHBD"
+],
+"icao_t": [
+139.7,
+146.3
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+139.7,
+152.8
+],
+"web": [
+"www.albatroszre.hu",
+"sziladydezso@gmail.com"
+],
+"web_t": [
+139.7,
+152.8
+],
+"no": [
+"14"
+],
+"no_t": [
+146.3
+],
+"name": [
+"Börgönd Repülőtér"
+],
+"name_t": [
+146.3
+],
+"town": [
+"Székesfehérvár"
+],
+"town_t": [
+146.3
+],
+"n": [
+"47°07'29\""
+],
+"n_t": [
+146.3
+],
+"e": [
+"18°29'56\""
+],
+"e_t": [
+146.3
+],
+"op": [
+"Albatrosz Repülő Egyesület"
+],
+"op_t": [
+146.3
+],
+"addr": [
+"8000 Székesfehérvár, Radványi u. 6."
+],
+"addr_t": [
+146.3
+],
+"tel": [
+"+36 30/959-8897"
+],
+"tel_t": [
+146.3
+],
+"rwy": [
+"01-19 1200x50m"
+],
+"rwy_t": [
+146.3
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+146.3
+],
+"elev": [
+"119"
+],
+"elev_t": [
+146.3
+],
+"freq": [
+"119,560"
+],
+"freq_t": [
+146.3
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 184.58933190000005,
+"icao": [
+"polgári",
+"LHBS"
+],
+"icao_t": [
+178.0,
+184.6
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+178.0,
+191.1
+],
+"web": [
+"www.budaorsirepuloter.hu",
+"airportmanagement@lhbs.hu"
+],
+"web_t": [
+178.0,
+191.1
+],
+"no": [
+"15"
+],
+"no_t": [
+184.6
+],
+"name": [
+"Budaörs Repülőtér"
+],
+"name_t": [
+184.6
+],
+"town": [
+"Budapest"
+],
+"town_t": [
+184.6
+],
+"n": [
+"47°26'57\""
+],
+"n_t": [
+184.6
+],
+"e": [
+"18°59'09\""
+],
+"e_t": [
+184.6
+],
+"op": [
+"Aeroglobe Kft."
+],
+"op_t": [
+184.6
+],
+"addr": [
+"7530 Kadarkút, Repülőtér 0149/23 hrsz."
+],
+"addr_t": [
+184.6
+],
+"tel": [
+"+36 30/268-2781"
+],
+"tel_t": [
+184.6
+],
+"rwy": [
+"09-27 980x60m"
+],
+"rwy_t": [
+184.6
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+184.6
+],
+"elev": [
+"126"
+],
+"elev_t": [
+184.6
+],
+"freq": [
+"124,510"
+],
+"freq_t": [
+184.6
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 222.86933865000003,
+"icao": [
+"polgári",
+"LHBF"
+],
+"icao_t": [
+216.3,
+222.9
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+216.3,
+229.3
+],
+"no": [
+"16"
+],
+"no_t": [
+222.9
+],
+"name": [
+"Bük-fürdő Repülőtér"
+],
+"name_t": [
+222.9
+],
+"town": [
+"Bő"
+],
+"town_t": [
+222.9
+],
+"n": [
+"47°23'06\""
+],
+"n_t": [
+222.9
+],
+"e": [
+"016°48'09\""
+],
+"e_t": [
+222.9
+],
+"op": [
+"Bodorkós Gellért"
+],
+"op_t": [
+222.9
+],
+"addr": [
+"9721 Gencsapáti, Hunyadi u. 273."
+],
+"addr_t": [
+222.9
+],
+"tel": [
+"+36 20/777-6819"
+],
+"tel_t": [
+222.9
+],
+"rwy": [
+"16-34 600x30m"
+],
+"rwy_t": [
+222.9
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+222.9
+],
+"elev": [
+"166"
+],
+"elev_t": [
+222.9
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+222.9
+],
+"web": [
+"bodorkosgellert@gmail.com"
+],
+"web_t": [
+222.9
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 261.14934465,
+"icao": [
+"polgári",
+"LHCL"
+],
+"icao_t": [
+254.5,
+261.1
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+254.5,
+267.6
+],
+"no": [
+"17"
+],
+"no_t": [
+261.1
+],
+"name": [
+"Cegléd repülőtér"
+],
+"name_t": [
+261.1
+],
+"town": [
+"Cegléd"
+],
+"town_t": [
+261.1
+],
+"n": [
+"47°09'39\""
+],
+"n_t": [
+261.1
+],
+"e": [
+"19°52'43\""
+],
+"e_t": [
+261.1
+],
+"op": [
+"Füle Győző"
+],
+"op_t": [
+261.1
+],
+"addr": [
+"2700 Cegléd, Kishíd utca 7/A."
+],
+"addr_t": [
+261.1
+],
+"tel": [
+"+36 30/943-3231"
+],
+"tel_t": [
+261.1
+],
+"rwy": [
+"15-33 460x40m"
+],
+"rwy_t": [
+261.1
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+261.1
+],
+"elev": [
+"91"
+],
+"elev_t": [
+261.1
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+261.1
+],
+"web": [
+"csotervfule@t-online.hu"
+],
+"web_t": [
+261.1
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 299.42932815000006,
+"name": [
+"Cserszegtomaj-Hévíz",
+"repülőtér"
+],
+"name_t": [
+292.8,
+305.9
+],
+"icao": [
+"polgári",
+"-"
+],
+"icao_t": [
+292.8,
+299.4
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+292.8,
+305.9
+],
+"no": [
+"18"
+],
+"no_t": [
+299.4
+],
+"town": [
+"Cserszegtomaj"
+],
+"town_t": [
+299.4
+],
+"n": [
+"46°48'39\""
+],
+"n_t": [
+299.4
+],
+"e": [
+"17°11'58\""
+],
+"e_t": [
+299.4
+],
+"op": [
+"Hegedűs Károly"
+],
+"op_t": [
+299.4
+],
+"addr": [
+"8380 Hévíz, Zrínyi u. 50."
+],
+"addr_t": [
+299.4
+],
+"tel": [
+"+36 30/854-0498"
+],
+"tel_t": [
+299.4
+],
+"rwy": [
+"17-35 360x30m"
+],
+"rwy_t": [
+299.4
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+299.4
+],
+"elev": [
+"123"
+],
+"elev_t": [
+299.4
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+299.4
+],
+"web": [
+"kariair.alpin@gmail.com"
+],
+"web_t": [
+299.4
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 337.70933490000004,
+"icao": [
+"polgári",
+"-"
+],
+"icao_t": [
+331.1,
+337.7
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+331.1,
+344.2
+],
+"no": [
+"19"
+],
+"no_t": [
+337.7
+],
+"name": [
+"Csikéria repülőtér"
+],
+"name_t": [
+337.7
+],
+"town": [
+"Csikéria"
+],
+"town_t": [
+337.7
+],
+"n": [
+"46°06'48\""
+],
+"n_t": [
+337.7
+],
+"e": [
+"19°29'21\""
+],
+"e_t": [
+337.7
+],
+"op": [
+"Papp Sándor"
+],
+"op_t": [
+337.7
+],
+"addr": [
+"6424 Csikéria, Kossuth L. u. 82/b."
+],
+"addr_t": [
+337.7
+],
+"tel": [
+"+36 30/226-9970"
+],
+"tel_t": [
+337.7
+],
+"rwy": [
+"16-34 200x20m"
+],
+"rwy_t": [
+337.7
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+337.7
+],
+"elev": [
+"123"
+],
+"elev_t": [
+337.7
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+337.7
+],
+"web": [
+"pappsanyi550906@gmail.com"
+],
+"web_t": [
+337.7
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 375.98934165000003,
+"icao": [
+"polgári",
+"LHDA"
+],
+"icao_t": [
+369.4,
+376.0
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+369.4,
+382.5
+],
+"no": [
+"20"
+],
+"no_t": [
+376.0
+],
+"name": [
+"Dáka Repülőtér"
+],
+"name_t": [
+376.0
+],
+"town": [
+"Dáka"
+],
+"town_t": [
+376.0
+],
+"n": [
+"47°16'18\""
+],
+"n_t": [
+376.0
+],
+"e": [
+"17°24'37\""
+],
+"e_t": [
+376.0
+],
+"op": [
+"Vizsi Lajos"
+],
+"op_t": [
+376.0
+],
+"addr": [
+"8500 Pápa, Teleki u. 26."
+],
+"addr_t": [
+376.0
+],
+"tel": [
+"+36 30/258-3942"
+],
+"tel_t": [
+376.0
+],
+"rwy": [
+"16-34 750x30m"
+],
+"rwy_t": [
+376.0
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+376.0
+],
+"elev": [
+"150"
+],
+"elev_t": [
+376.0
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+376.0
+],
+"web": [
+"vizsi.lajos@freemail.hu"
+],
+"web_t": [
+376.0
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 414.26934765,
+"icao": [
+"polgári",
+"-"
+],
+"icao_t": [
+407.7,
+414.3
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+407.7,
+420.7
+],
+"tel": [
+"+36 66/648-310",
+"+36 30/861-3492"
+],
+"tel_t": [
+407.7,
+420.7
+],
+"no": [
+"21"
+],
+"no_t": [
+414.3
+],
+"name": [
+"Dévaványa repülőtér"
+],
+"name_t": [
+414.3
+],
+"town": [
+"Dévaványa"
+],
+"town_t": [
+414.3
+],
+"n": [
+"47°00'40.83\""
+],
+"n_t": [
+414.3
+],
+"e": [
+"20°58'58.94\""
+],
+"e_t": [
+414.3
+],
+"op": [
+"Dévaványai Sportegyesület"
+],
+"op_t": [
+414.3
+],
+"addr": [
+"5510 Dévaványa, Sport u. 7."
+],
+"addr_t": [
+414.3
+],
+"rwy": [
+"11-29 400x20m"
+],
+"rwy_t": [
+414.3
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+414.3
+],
+"elev": [
+"84"
+],
+"elev_t": [
+414.3
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+414.3
+],
+"web": [
+"sportegyesuletdevavanya@gmail.com"
+],
+"web_t": [
+414.3
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 452.54933115000006,
+"icao": [
+"polgári",
+"-"
+],
+"icao_t": [
+445.9,
+452.5
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+445.9,
+459.0
+],
+"web": [
+"https://aeroglobus.hu/",
+"aeroglobus.rse@gmail.com"
+],
+"web_t": [
+445.9,
+459.0
+],
+"no": [
+"22"
+],
+"no_t": [
+452.5
+],
+"name": [
+"Dunabogdány repülőtér"
+],
+"name_t": [
+452.5
+],
+"town": [
+"Dunabogdány"
+],
+"town_t": [
+452.5
+],
+"n": [
+"47°46'26\""
+],
+"n_t": [
+452.5
+],
+"e": [
+"19°03'35\""
+],
+"e_t": [
+452.5
+],
+"op": [
+"Aeroglobus Repülő SE"
+],
+"op_t": [
+452.5
+],
+"addr": [
+"2023 Dunabogdány, Kossuth Lajos u. 3."
+],
+"addr_t": [
+452.5
+],
+"tel": [
+"+36 20/439-0140"
+],
+"tel_t": [
+452.5
+],
+"rwy": [
+"05-23 400x40m"
+],
+"rwy_t": [
+452.5
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+452.5
+],
+"elev": [
+"110"
+],
+"elev_t": [
+452.5
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+452.5
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 490.82931465000013,
+"icao": [
+"polgári",
+"LHDK"
+],
+"icao_t": [
+484.2,
+490.8
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+484.2,
+497.3
+],
+"tel": [
+"+36 20/399-9550",
+"+36 70/327-2475"
+],
+"tel_t": [
+484.2,
+497.3
+],
+"web": [
+"malevrk@malevrk.com",
+"adm.malevrk@gmail.com"
+],
+"web_t": [
+484.2,
+497.3
+],
+"no": [
+"23"
+],
+"no_t": [
+490.8
+],
+"name": [
+"Dunakeszi Repülőtér"
+],
+"name_t": [
+490.8
+],
+"town": [
+"Dunakeszi"
+],
+"town_t": [
+490.8
+],
+"n": [
+"47°37'00\""
+],
+"n_t": [
+490.8
+],
+"e": [
+"19°08'36\""
+],
+"e_t": [
+490.8
+],
+"op": [
+"Malév Repülőklub"
+],
+"op_t": [
+490.8
+],
+"addr": [
+"1143 Budapest, Stefánia út 55."
+],
+"addr_t": [
+490.8
+],
+"rwy": [
+"11-29 790x30m"
+],
+"rwy_t": [
+490.8
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+490.8
+],
+"elev": [
+"126"
+],
+"elev_t": [
+490.8
+],
+"freq": [
+"129,790"
+],
+"freq_t": [
+490.8
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 529.1093439,
+"icao": [
+"polgári",
+"LHDV"
+],
+"icao_t": [
+522.5,
+529.1
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+522.5,
+535.6
+],
+"tel": [
+"+36 70/945-4220",
+"+36 30/200-9457"
+],
+"tel_t": [
+522.5,
+535.6
+],
+"no": [
+"24"
+],
+"no_t": [
+529.1
+],
+"name": [
+"Dunaújváros Repülőtér"
+],
+"name_t": [
+529.1
+],
+"town": [
+"Dunaújváros"
+],
+"town_t": [
+529.1
+],
+"n": [
+"46°53'32.5\""
+],
+"n_t": [
+529.1
+],
+"e": [
+"18°55'02\""
+],
+"e_t": [
+529.1
+],
+"op": [
+"Baracs Repülőtér Kft."
+],
+"op_t": [
+529.1
+],
+"addr": [
+"2426 Baracs, Repülőtér út 1."
+],
+"addr_t": [
+529.1
+],
+"rwy": [
+"14-32 950x30m"
+],
+"rwy_t": [
+529.1
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+529.1
+],
+"elev": [
+"123"
+],
+"elev_t": [
+529.1
+],
+"freq": [
+"118,335"
+],
+"freq_t": [
+529.1
+],
+"web": [
+"baracsrepuloterlhdv@gmail.com"
+],
+"web_t": [
+529.1
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 567.3893274000001,
+"icao": [
+"polgári",
+"LHER"
+],
+"icao_t": [
+560.8,
+567.4
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+560.8,
+573.9
+],
+"tel": [
+"+36 20/316-8108",
+"+36 20/246-4402"
+],
+"tel_t": [
+560.8,
+573.9
+],
+"web": [
+"www.halley.hu",
+"apollorepuloter@gmail.com"
+],
+"web_t": [
+560.8,
+573.9
+],
+"no": [
+"25"
+],
+"no_t": [
+567.4
+],
+"name": [
+"Eger Repülőtér"
+],
+"name_t": [
+567.4
+],
+"town": [
+"Eger"
+],
+"town_t": [
+567.4
+],
+"n": [
+"47°54'08.55\""
+],
+"n_t": [
+567.4
+],
+"e": [
+"20°24'26.50\""
+],
+"e_t": [
+567.4
+],
+"op": [
+"Molnár Éva"
+],
+"op_t": [
+567.4
+],
+"addr": [
+"3300 Eger, Fertőbánya 26854 hrsz."
+],
+"addr_t": [
+567.4
+],
+"rwy": [
+"15-33 700x20m"
+],
+"rwy_t": [
+567.4
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+567.4
+],
+"elev": [
+"224"
+],
+"elev_t": [
+567.4
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+567.4
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 605.66935665,
+"icao": [
+"polgári",
+"LHFH"
+],
+"icao_t": [
+599.1,
+605.7
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+599.1,
+612.1
+],
+"op": [
+"MÁV Sportrepülő Egyesület",
+"Közhasznú Szervezet"
+],
+"op_t": [
+599.1,
+612.1
+],
+"addr": [
+"2092 Budakeszi, repülőtéri ingatlan 075/3",
+"hrsz."
+],
+"addr_t": [
+599.1,
+612.1
+],
+"web": [
+"www.lhfh.hu",
+"info@lhfh.hu"
+],
+"web_t": [
+599.1,
+612.1
+],
+"no": [
+"26"
+],
+"no_t": [
+605.7
+],
+"name": [
+"Farkashegy Repülőtér"
+],
+"name_t": [
+605.7
+],
+"town": [
+"Budakeszi"
+],
+"town_t": [
+605.7
+],
+"n": [
+"47°29'22.32\""
+],
+"n_t": [
+605.7
+],
+"e": [
+"18°54'35.53\""
+],
+"e_t": [
+605.7
+],
+"tel": [
+"+36 70/389-3240"
+],
+"tel_t": [
+605.7
+],
+"rwy": [
+"14-32 1080x200m"
+],
+"rwy_t": [
+605.7
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+605.7
+],
+"elev": [
+"215 125,60833"
+],
+"elev_t": [
+605.7
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 643.94934015,
+"icao": [
+"polgári",
+"LHFM"
+],
+"icao_t": [
+637.3,
+643.9
+],
+"cat": [
+"célú speciális",
+"Fertőszentmiklós",
+"repülőtér"
+],
+"cat_t": [
+637.3,
+643.9,
+650.4
+],
+"tel": [
+"+36 99/544-020",
+"+36 20/942-7777"
+],
+"tel_t": [
+637.3,
+650.4
+],
+"rwy": [
+"15R-33L 985x23m",
+"15L-33R 800x25m"
+],
+"rwy_t": [
+637.3,
+650.4
+],
+"surf": [
+"aszfalt",
+"fű"
+],
+"surf_t": [
+637.3,
+650.4
+],
+"web": [
+"www.lhfm.hu",
+"tothrobi777@gmail.com"
+],
+"web_t": [
+637.3,
+650.4
+],
+"no": [
+"27"
+],
+"no_t": [
+643.9
+],
+"name": [
+"Fertőszentmiklós Repülőtér"
+],
+"name_t": [
+643.9
+],
+"n": [
+"47°35'1.28\""
+],
+"n_t": [
+643.9
+],
+"e": [
+"16°50'41.71\""
+],
+"e_t": [
+643.9
+],
+"op": [
+"Meidl Airport Kft."
+],
+"op_t": [
+643.9
+],
+"addr": [
+"9444 Fertőszentmiklós, Reptéri út 1."
+],
+"addr_t": [
+643.9
+],
+"elev": [
+"134"
+],
+"elev_t": [
+643.9
+],
+"freq": [
+"118,935"
+],
+"freq_t": [
+643.9
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 682.22932365,
+"icao": [
+"polgári",
+"LHJT"
+],
+"icao_t": [
+675.6,
+682.2
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+675.6,
+688.7
+],
+"no": [
+"28"
+],
+"no_t": [
+682.2
+],
+"name": [
+"Földes Repülőtér"
+],
+"name_t": [
+682.2
+],
+"town": [
+"Balatonfüred"
+],
+"town_t": [
+682.2
+],
+"n": [
+"46°58'13\""
+],
+"n_t": [
+682.2
+],
+"e": [
+"17°50'38\""
+],
+"e_t": [
+682.2
+],
+"op": [
+"Dr. Juhász Tamás"
+],
+"op_t": [
+682.2
+],
+"addr": [
+"1125 Budapest, Lelesz u. 10."
+],
+"addr_t": [
+682.2
+],
+"tel": [
+"+36 30/944-5465"
+],
+"tel_t": [
+682.2
+],
+"rwy": [
+"15-33 400x20m"
+],
+"rwy_t": [
+682.2
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+682.2
+],
+"elev": [
+"208"
+],
+"elev_t": [
+682.2
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+682.2
+],
+"web": [
+"drjuhaszt.jt@gmail.com"
+],
+"web_t": [
+682.2
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 720.5093529000001,
+"icao": [
+"polgári",
+"LHGD"
+],
+"icao_t": [
+713.9,
+720.5
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+713.9,
+727.0
+],
+"rwy": [
+"03-21 300x60m",
+"12-30 1350x60m"
+],
+"rwy_t": [
+713.9,
+727.0
+],
+"surf": [
+"fű",
+"fű"
+],
+"surf_t": [
+713.9,
+727.0
+],
+"web": [
+"www.godolloairport.hu",
+"info@godolloairport.hu"
+],
+"web_t": [
+713.9,
+727.0
+],
+"no": [
+"29"
+],
+"no_t": [
+720.5
+],
+"name": [
+"Gödöllő Repülőtér"
+],
+"name_t": [
+720.5
+],
+"town": [
+"Gödöllő"
+],
+"town_t": [
+720.5
+],
+"n": [
+"47°34'25\""
+],
+"n_t": [
+720.5
+],
+"e": [
+"19°19'57\""
+],
+"e_t": [
+720.5
+],
+"op": [
+"Sky Escort Hungary Aero Club"
+],
+"op_t": [
+720.5
+],
+"addr": [
+"2100 Gödöllő, Repülőtér"
+],
+"addr_t": [
+720.5
+],
+"tel": [
+"+36 30/934-3199"
+],
+"tel_t": [
+720.5
+],
+"elev": [
+"218"
+],
+"elev_t": [
+720.5
+],
+"freq": [
+"119,060"
+],
+"freq_t": [
+720.5
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 766.9492944000001,
+"icao": [
+"polgári",
+"LHGY"
+],
+"icao_t": [
+760.5,
+766.9
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+760.5,
+773.5
+],
+"addr": [
+"3201 Gyöngyös, Pf. 47.",
+"3200 Gyöngyös, Pipishegy Repülőtér"
+],
+"addr_t": [
+760.5,
+773.5
+],
+"web": [
+"gyongyosairport.hu",
+"joseph@matra-aero.hu"
+],
+"web_t": [
+760.5,
+773.5
+],
+"no": [
+"30"
+],
+"no_t": [
+766.9
+],
+"name": [
+"Gyöngyös Repülőtér"
+],
+"name_t": [
+766.9
+],
+"town": [
+"Gyöngyös"
+],
+"town_t": [
+766.9
+],
+"n": [
+"47°48'50.5\""
+],
+"n_t": [
+766.9
+],
+"e": [
+"19°58'41.5\""
+],
+"e_t": [
+766.9
+],
+"op": [
+"Honvéd Repülő Klub Gyöngyös"
+],
+"op_t": [
+766.9
+],
+"tel": [
+"+36 20/777-9131"
+],
+"tel_t": [
+766.9
+],
+"rwy": [
+"14-32 760x100m"
+],
+"rwy_t": [
+766.9
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+766.9
+],
+"elev": [
+"350"
+],
+"elev_t": [
+766.9
+],
+"freq": [
+"121,410"
+],
+"freq_t": [
+766.9
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 813.5093529000001,
+"icao": [
+"polgári",
+"LHGU"
+],
+"icao_t": [
+806.9,
+813.5
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+806.9,
+820.0
+],
+"tel": [
+"+36 20/969-0399",
+"+36 20/443-3221"
+],
+"tel_t": [
+806.9,
+820.0
+],
+"no": [
+"31"
+],
+"no_t": [
+813.5
+],
+"name": [
+"Győrújbarát Repülőtér"
+],
+"name_t": [
+813.5
+],
+"town": [
+"Győrújbarát"
+],
+"town_t": [
+813.5
+],
+"n": [
+"47°36'18.8\""
+],
+"n_t": [
+813.5
+],
+"e": [
+"17°39'36.20\""
+],
+"e_t": [
+813.5
+],
+"op": [
+"Heliszolg Kft."
+],
+"op_t": [
+813.5
+],
+"addr": [
+"9081 Győrújbarát, Széchenyi krt. 39/11"
+],
+"addr_t": [
+813.5
+],
+"rwy": [
+"13-31 250x20m"
+],
+"rwy_t": [
+813.5
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+813.5
+],
+"elev": [
+"121"
+],
+"elev_t": [
+813.5
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+813.5
+],
+"web": [
+"sarkozymihaly56@gmail.com"
+],
+"web_t": [
+813.5
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 851.7892906500001,
+"icao": [
+"polgári",
+"LHGR"
+],
+"icao_t": [
+845.2,
+851.8
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+845.2,
+858.3
+],
+"no": [
+"32"
+],
+"no_t": [
+851.8
+],
+"name": [
+"Gyúró Repülőtér"
+],
+"name_t": [
+851.8
+],
+"town": [
+"Gyúró"
+],
+"town_t": [
+851.8
+],
+"n": [
+"47°23'40\""
+],
+"n_t": [
+851.8
+],
+"e": [
+"18°45'18\""
+],
+"e_t": [
+851.8
+],
+"op": [
+"Mx-Treme Kft."
+],
+"op_t": [
+851.8
+],
+"addr": [
+"2164 Váchartyán, József Attila út 37."
+],
+"addr_t": [
+851.8
+],
+"tel": [
+"+36 30/941-4201"
+],
+"tel_t": [
+851.8
+],
+"rwy": [
+"15-33 750x20m"
+],
+"rwy_t": [
+851.8
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+851.8
+],
+"elev": [
+"195"
+],
+"elev_t": [
+851.8
+],
+"freq": [
+"133,310"
+],
+"freq_t": [
+851.8
+],
+"web": [
+"info@lhgr.hu"
+],
+"web_t": [
+851.8
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 890.0693199,
+"icao": [
+"polgári",
+"LHHO"
+],
+"icao_t": [
+883.5,
+890.1
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+883.5,
+896.5
+],
+"op": [
+"Aero Club Hajdúszoboszló",
+"Sportegyesület"
+],
+"op_t": [
+883.5,
+896.5
+],
+"tel": [
+"+36 70/703-0564",
+"+36 30/161-1987"
+],
+"tel_t": [
+883.5,
+896.5
+],
+"web": [
+"www.hajdufly.hu",
+"airport.hajduszoboszlo@gmail.com"
+],
+"web_t": [
+883.5,
+896.5
+],
+"no": [
+"33"
+],
+"no_t": [
+890.1
+],
+"name": [
+"Hajdúszoboszló Repülőtér"
+],
+"name_t": [
+890.1
+],
+"town": [
+"Hajdúszoboszló"
+],
+"town_t": [
+890.1
+],
+"n": [
+"47°27'35\""
+],
+"n_t": [
+890.1
+],
+"e": [
+"21°23'27\""
+],
+"e_t": [
+890.1
+],
+"addr": [
+"4200 Hajdúszoboszló, Repülőtér 0554 hrsz."
+],
+"addr_t": [
+890.1
+],
+"rwy": [
+"04-22 1000x30m"
+],
+"rwy_t": [
+890.1
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+890.1
+],
+"elev": [
+"102"
+],
+"elev_t": [
+890.1
+],
+"freq": [
+"124,210"
+],
+"freq_t": [
+890.1
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 928.3493498999999,
+"icao": [
+"polgári",
+"LHHK"
+],
+"icao_t": [
+921.7,
+928.3
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+921.7,
+934.8
+],
+"no": [
+"34"
+],
+"no_t": [
+928.3
+],
+"name": [
+"Hajmáskér Repülőtér"
+],
+"name_t": [
+928.3
+],
+"town": [
+"Hajmáskér"
+],
+"town_t": [
+928.3
+],
+"n": [
+"47°08'42\""
+],
+"n_t": [
+928.3
+],
+"e": [
+"17°59'46\""
+],
+"e_t": [
+928.3
+],
+"op": [
+"Hidroplán Nord Kft."
+],
+"op_t": [
+928.3
+],
+"addr": [
+"8192 Hajmáskér, Külterület hrsz. 08/3."
+],
+"addr_t": [
+928.3
+],
+"tel": [
+"+36 88/587-410"
+],
+"tel_t": [
+928.3
+],
+"rwy": [
+"16-34 500x50m"
+],
+"rwy_t": [
+928.3
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+928.3
+],
+"elev": [
+"177"
+],
+"elev_t": [
+928.3
+],
+"freq": [
+"129,185"
+],
+"freq_t": [
+928.3
+],
+"web": [
+"www.hidroplannord.hu"
+],
+"web_t": [
+928.3
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 966.62937915,
+"icao": [
+"polgári",
+"-"
+],
+"icao_t": [
+960.0,
+966.6
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+960.0,
+973.1
+],
+"no": [
+"35"
+],
+"no_t": [
+966.6
+],
+"name": [
+"Halászi Repülőtér"
+],
+"name_t": [
+966.6
+],
+"town": [
+"Halászi"
+],
+"town_t": [
+966.6
+],
+"n": [
+"47°53'26.1\""
+],
+"n_t": [
+966.6
+],
+"e": [
+"17°20'36.94\""
+],
+"e_t": [
+966.6
+],
+"op": [
+"Pakucs György"
+],
+"op_t": [
+966.6
+],
+"addr": [
+"9228 Halászi, Jozsef Attila utca 51."
+],
+"addr_t": [
+966.6
+],
+"tel": [
+"+36 30/994-9525"
+],
+"tel_t": [
+966.6
+],
+"rwy": [
+"09-27 300x30m"
+],
+"rwy_t": [
+966.6
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+966.6
+],
+"elev": [
+"121"
+],
+"elev_t": [
+966.6
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+966.6
+],
+"web": [
+"gyorgypakucs@gmail.com"
+],
+"web_t": [
+966.6
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 1004.9093169,
+"name": [
+"Hármashatárhegyi",
+"Repülőtér"
+],
+"name_t": [
+998.3,
+1011.4
+],
+"icao": [
+"polgári",
+"LHHH"
+],
+"icao_t": [
+998.3,
+1004.9
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+998.3,
+1011.4
+],
+"op": [
+"Hármashatárhegyi Sportrepülő",
+"Egyesület"
+],
+"op_t": [
+998.3,
+1011.4
+],
+"web": [
+"www.lhhh.hu",
+"info@hhhse.hu"
+],
+"web_t": [
+998.3,
+1011.4
+],
+"no": [
+"36"
+],
+"no_t": [
+1004.9
+],
+"town": [
+"Budapest II."
+],
+"town_t": [
+1004.9
+],
+"n": [
+"47°33'09\""
+],
+"n_t": [
+1004.9
+],
+"e": [
+"18°58'24\""
+],
+"e_t": [
+1004.9
+],
+"addr": [
+"1029 Budapest, Hrsz: 015980/16"
+],
+"addr_t": [
+1004.9
+],
+"tel": [
+"+36 70/523-6010"
+],
+"tel_t": [
+1004.9
+],
+"rwy": [
+"12-30 1135x115m"
+],
+"rwy_t": [
+1004.9
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+1004.9
+],
+"elev": [
+"274"
+],
+"elev_t": [
+1004.9
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+1004.9
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 1,
+"top": 1059.5093528999998,
+"web": [
+"https://www.hertelendy-castle.com/",
+"exclusive@hertelendy-castle.com",
+"info@paskatamas.com"
+],
+"web_t": [
+1046.4,
+1059.5,
+1072.6
+],
+"icao": [
+"polgári",
+"LHKU"
+],
+"icao_t": [
+1053.0,
+1059.5
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+1053.0,
+1066.1
+],
+"tel": [
+"+36 30/489-3055",
+"+36 20/946-7985"
+],
+"tel_t": [
+1053.0,
+1066.1
+],
+"rwy": [
+"17 690x20m",
+"35 590x20m"
+],
+"rwy_t": [
+1053.0,
+1066.1
+],
+"no": [
+"37"
+],
+"no_t": [
+1059.5
+],
+"name": [
+"Hertelendy Repülőtér"
+],
+"name_t": [
+1059.5
+],
+"town": [
+"Kutas"
+],
+"town_t": [
+1059.5
+],
+"n": [
+"46°22'22\""
+],
+"n_t": [
+1059.5
+],
+"e": [
+"17°25'42\""
+],
+"e_t": [
+1059.5
+],
+"op": [
+"Hertelendy Ingatlan Kft."
+],
+"op_t": [
+1059.5
+],
+"addr": [
+"7400 Kaposvár, Teleki utca 6. 1. em. 1."
+],
+"addr_t": [
+1059.5
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+1059.5
+],
+"elev": [
+"230"
+],
+"elev_t": [
+1059.5
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+1059.5
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 69.74933564999992,
+"name": [
+"Hódmezővásárhely",
+"Repülőtér"
+],
+"name_t": [
+63.1,
+76.2
+],
+"icao": [
+"polgári",
+"LHHM"
+],
+"icao_t": [
+63.1,
+69.7
+],
+"cat": [
+"célú speciális",
+"Hódmezővásárhely",
+"repülőtér"
+],
+"cat_t": [
+63.1,
+69.7,
+76.2
+],
+"no": [
+"38"
+],
+"no_t": [
+69.7
+],
+"n": [
+"46°23'04\""
+],
+"n_t": [
+69.7
+],
+"e": [
+"20°18'30\""
+],
+"e_t": [
+69.7
+],
+"op": [
+"Turi István"
+],
+"op_t": [
+69.7
+],
+"addr": [
+"6726 Szeged, Hátszegi u. 13."
+],
+"addr_t": [
+69.7
+],
+"tel": [
+"+36 30/938-3129"
+],
+"tel_t": [
+69.7
+],
+"rwy": [
+"04-22 795x45m"
+],
+"rwy_t": [
+69.7
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+69.7
+],
+"elev": [
+"80"
+],
+"elev_t": [
+69.7
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+69.7
+],
+"web": [
+"tanker@tankerkft.hu"
+],
+"web_t": [
+69.7
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 108.02933114999996,
+"icao": [
+"polgári",
+"LHEM"
+],
+"icao_t": [
+101.4,
+108.0
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+101.4,
+114.5
+],
+"tel": [
+"+36 20/777-9110",
+"+36 30/929-4654"
+],
+"tel_t": [
+101.4,
+114.5
+],
+"no": [
+"39"
+],
+"no_t": [
+108.0
+],
+"name": [
+"id. Rubik Ernő repülőtér"
+],
+"name_t": [
+108.0
+],
+"town": [
+"Esztergom"
+],
+"town_t": [
+108.0
+],
+"n": [
+"47°45'29\""
+],
+"n_t": [
+108.0
+],
+"e": [
+"18°43'48\""
+],
+"e_t": [
+108.0
+],
+"op": [
+"Grante Zrt."
+],
+"op_t": [
+108.0
+],
+"addr": [
+"2509 Esztergom, Dorogi út 5-7."
+],
+"addr_t": [
+108.0
+],
+"rwy": [
+"01-19 1000x25m"
+],
+"rwy_t": [
+108.0
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+108.0
+],
+"elev": [
+"110"
+],
+"elev_t": [
+108.0
+],
+"freq": [
+"126,840"
+],
+"freq_t": [
+108.0
+],
+"web": [
+"airport@grante.eu"
+],
+"web_t": [
+108.0
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 146.30933714999992,
+"size": [
+"32L-14R:",
+"32R-14L:"
+],
+"size_t": [
+133.2,
+146.3
+],
+"surf": [
+"fű",
+"aszfalt"
+],
+"surf_t": [
+133.2,
+159.4
+],
+"icao": [
+"polgári",
+"LHJK"
+],
+"icao_t": [
+139.7,
+146.3
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+139.7,
+152.8
+],
+"addr": [
+"6000 Kecskemét, Kadafalva-Heliport hrsz.",
+"11751/1"
+],
+"addr_t": [
+139.7,
+152.8
+],
+"rwy": [
+"32L-14R 800x30m",
+"32R-14L 800x18m"
+],
+"rwy_t": [
+139.7,
+152.8
+],
+"no": [
+"40"
+],
+"no_t": [
+146.3
+],
+"name": [
+"Jakab-Csík repülőtér"
+],
+"name_t": [
+146.3
+],
+"town": [
+"Jakabszállás"
+],
+"town_t": [
+146.3
+],
+"n": [
+"46°44'51\""
+],
+"n_t": [
+146.3
+],
+"e": [
+"19°36'26\""
+],
+"e_t": [
+146.3
+],
+"op": [
+"Autoflex-Holding Kft."
+],
+"op_t": [
+146.3
+],
+"tel": [
+"+36 20/379-1941"
+],
+"tel_t": [
+146.3
+],
+"elev": [
+"111"
+],
+"elev_t": [
+146.3
+],
+"freq": [
+"125,210"
+],
+"freq_t": [
+146.3
+],
+"web": [
+"airport@lhjk.info"
+],
+"web_t": [
+146.3
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 184.58933190000005,
+"icao": [
+"polgári",
+"LHKT"
+],
+"icao_t": [
+178.0,
+184.6
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+178.0,
+191.1
+],
+"web": [
+"www.flycoop.hu",
+"flycoop@flycoop.hu"
+],
+"web_t": [
+178.0,
+191.1
+],
+"no": [
+"41"
+],
+"no_t": [
+184.6
+],
+"name": [
+"Kadarkút Repülőtér"
+],
+"name_t": [
+184.6
+],
+"town": [
+"Kadarkút"
+],
+"town_t": [
+184.6
+],
+"n": [
+"46°15'08\""
+],
+"n_t": [
+184.6
+],
+"e": [
+"17°36'25\""
+],
+"e_t": [
+184.6
+],
+"op": [
+"Fly-Coop Légi Szolgáltató Kft."
+],
+"op_t": [
+184.6
+],
+"addr": [
+"7530 Kadarkút, 0149/23 hrsz."
+],
+"addr_t": [
+184.6
+],
+"tel": [
+"+36 30/946-9131"
+],
+"tel_t": [
+184.6
+],
+"rwy": [
+"17-35 880x20m"
+],
+"rwy_t": [
+184.6
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+184.6
+],
+"elev": [
+"171"
+],
+"elev_t": [
+184.6
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+184.6
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 222.86933865000003,
+"icao": [
+"polgári",
+"LHKA"
+],
+"icao_t": [
+216.3,
+222.9
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+216.3,
+229.3
+],
+"op": [
+"Aeroport Kalocsa Repülő- és",
+"Szabadidősport Egyesület"
+],
+"op_t": [
+216.3,
+229.3
+],
+"no": [
+"42"
+],
+"no_t": [
+222.9
+],
+"name": [
+"Kalocsa-Foktő Repülőtér"
+],
+"name_t": [
+222.9
+],
+"town": [
+"Kalocsa"
+],
+"town_t": [
+222.9
+],
+"n": [
+"46°32'52\""
+],
+"n_t": [
+222.9
+],
+"e": [
+"18°56'34\""
+],
+"e_t": [
+222.9
+],
+"addr": [
+"6300 Kalocsa, 5249 hrsz."
+],
+"addr_t": [
+222.9
+],
+"tel": [
+"+36 20/777-9197"
+],
+"tel_t": [
+222.9
+],
+"rwy": [
+"17-35 710x25m"
+],
+"rwy_t": [
+222.9
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+222.9
+],
+"elev": [
+"91"
+],
+"elev_t": [
+222.9
+],
+"freq": [
+"135,390"
+],
+"freq_t": [
+222.9
+],
+"web": [
+"szabtradekft@gmail.com"
+],
+"web_t": [
+222.9
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 261.14934465,
+"icao": [
+"polgári",
+"LHKV"
+],
+"icao_t": [
+254.5,
+261.1
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+254.5,
+267.6
+],
+"tel": [
+"+36 82/511-038",
+"+36 20/358-7779"
+],
+"tel_t": [
+254.5,
+267.6
+],
+"no": [
+"43"
+],
+"no_t": [
+261.1
+],
+"name": [
+"Kaposújlak Repülőtér"
+],
+"name_t": [
+261.1
+],
+"town": [
+"Kaposújlak"
+],
+"town_t": [
+261.1
+],
+"n": [
+"46°23'21\""
+],
+"n_t": [
+261.1
+],
+"e": [
+"17°43'58\""
+],
+"e_t": [
+261.1
+],
+"op": [
+"AVIA-Rent Kft."
+],
+"op_t": [
+261.1
+],
+"addr": [
+"1118 Budapest, Rétköz u. 4."
+],
+"addr_t": [
+261.1
+],
+"rwy": [
+"16-34 645x18m"
+],
+"rwy_t": [
+261.1
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+261.1
+],
+"elev": [
+"156"
+],
+"elev_t": [
+261.1
+],
+"freq": [
+"125,060"
+],
+"freq_t": [
+261.1
+],
+"web": [
+"info@aviarent.hu"
+],
+"web_t": [
+261.1
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 299.42932815000006,
+"icao": [
+"polgári",
+"LHKC"
+],
+"icao_t": [
+292.8,
+299.4
+],
+"cat": [
+"célú speciális",
+"repülőtér*"
+],
+"cat_t": [
+292.8,
+305.9
+],
+"tel": [
+"+36 78/420-199",
+"+36 20/923-6945"
+],
+"tel_t": [
+292.8,
+305.9
+],
+"rwy": [
+"FATO:",
+"N/A",
+"TLOF:"
+],
+"rwy_t": [
+292.8,
+299.4,
+305.9
+],
+"size": [
+"D=20m",
+"D=12m"
+],
+"size_t": [
+292.8,
+305.9
+],
+"no": [
+"44"
+],
+"no_t": [
+299.4
+],
+"name": [
+"Kecel Heliport"
+],
+"name_t": [
+299.4
+],
+"town": [
+"Kecel"
+],
+"town_t": [
+299.4
+],
+"n": [
+"46°32'11\""
+],
+"n_t": [
+299.4
+],
+"e": [
+"19°14'29\""
+],
+"e_t": [
+299.4
+],
+"op": [
+"Pintér Művek"
+],
+"op_t": [
+299.4
+],
+"addr": [
+"6237 Kecel, Rákóczi Ferenc utca 175."
+],
+"addr_t": [
+299.4
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+299.4
+],
+"elev": [
+"103"
+],
+"elev_t": [
+299.4
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+299.4
+],
+"web": [
+"pintermuvek@pinterworks.hu"
+],
+"web_t": [
+299.4
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 337.70933490000004,
+"icao": [
+"polgári",
+"LHKD"
+],
+"icao_t": [
+331.1,
+337.7
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+331.1,
+344.2
+],
+"tel": [
+"+36 30/972-2261",
+"+36 20/582-4410"
+],
+"tel_t": [
+331.1,
+344.2
+],
+"no": [
+"45"
+],
+"no_t": [
+337.7
+],
+"name": [
+"Kecskéd"
+],
+"name_t": [
+337.7
+],
+"town": [
+"Kecskéd"
+],
+"town_t": [
+337.7
+],
+"n": [
+"47°31'02\""
+],
+"n_t": [
+337.7
+],
+"e": [
+"18°19'30\""
+],
+"e_t": [
+337.7
+],
+"op": [
+"Aeroklub Kecskéd"
+],
+"op_t": [
+337.7
+],
+"addr": [
+"2852 Kecskéd, 06. hrsz."
+],
+"addr_t": [
+337.7
+],
+"rwy": [
+"15-33 1240x28m"
+],
+"rwy_t": [
+337.7
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+337.7
+],
+"elev": [
+"174"
+],
+"elev_t": [
+337.7
+],
+"freq": [
+"120,610"
+],
+"freq_t": [
+337.7
+],
+"web": [
+"repulotervezeto@lhkd.hu"
+],
+"web_t": [
+337.7
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 375.98934165000003,
+"icao": [
+"polgári",
+"LHKI"
+],
+"icao_t": [
+369.4,
+376.0
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+369.4,
+382.5
+],
+"no": [
+"46"
+],
+"no_t": [
+376.0
+],
+"name": [
+"Kiskőrös-Akasztó Repülőtér"
+],
+"name_t": [
+376.0
+],
+"town": [
+"Akasztó"
+],
+"town_t": [
+376.0
+],
+"n": [
+"46°39'25\""
+],
+"n_t": [
+376.0
+],
+"e": [
+"19°14'33\""
+],
+"e_t": [
+376.0
+],
+"op": [
+"Sólyom Repülő Egyesület"
+],
+"op_t": [
+376.0
+],
+"addr": [
+"6200 Kiskőrös, Esze Tamás u. 4."
+],
+"addr_t": [
+376.0
+],
+"tel": [
+"+36 30/943-6488"
+],
+"tel_t": [
+376.0
+],
+"rwy": [
+"15-33 501x41m"
+],
+"rwy_t": [
+376.0
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+376.0
+],
+"elev": [
+"93"
+],
+"elev_t": [
+376.0
+],
+"freq": [
+"130,510"
+],
+"freq_t": [
+376.0
+],
+"web": [
+"szabojozseflhki@gmail.com"
+],
+"web_t": [
+376.0
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 414.26934765,
+"name": [
+"Kiskőrös-Feketehalom",
+"Repülőtér"
+],
+"name_t": [
+407.7,
+420.7
+],
+"icao": [
+"polgári",
+"-"
+],
+"icao_t": [
+407.7,
+414.3
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+407.7,
+420.7
+],
+"no": [
+"47"
+],
+"no_t": [
+414.3
+],
+"town": [
+"Kiskőrös"
+],
+"town_t": [
+414.3
+],
+"n": [
+"46°35'35.03\""
+],
+"n_t": [
+414.3
+],
+"e": [
+"19°20'10.80\""
+],
+"e_t": [
+414.3
+],
+"op": [
+"Ba László"
+],
+"op_t": [
+414.3
+],
+"addr": [
+"6200 Kiskőrös, Béke u. 14."
+],
+"addr_t": [
+414.3
+],
+"tel": [
+"+36 20/933-3991"
+],
+"tel_t": [
+414.3
+],
+"rwy": [
+"04-22 250x18m"
+],
+"rwy_t": [
+414.3
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+414.3
+],
+"elev": [
+"104"
+],
+"elev_t": [
+414.3
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+414.3
+],
+"web": [
+"balaszlo52@citromail.hu"
+],
+"web_t": [
+414.3
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 452.54933115000006,
+"icao": [
+"polgári",
+"LHKH"
+],
+"icao_t": [
+445.9,
+452.5
+],
+"cat": [
+"célú speciális",
+"Kiskunfélegyháza",
+"repülőtér"
+],
+"cat_t": [
+445.9,
+452.5,
+459.0
+],
+"op": [
+"Kiskunfélegyházi Blue Sky",
+"Repülőklub"
+],
+"op_t": [
+445.9,
+459.0
+],
+"addr": [
+"6100 Kiskunfélegyháza, IX körzet, tanya",
+"3/A."
+],
+"addr_t": [
+445.9,
+459.0
+],
+"tel": [
+"+36 30/943-0100",
+"+36 30/995-9997"
+],
+"tel_t": [
+445.9,
+459.0
+],
+"rwy": [
+"10-28 758x160m",
+"17-35 536x140m"
+],
+"rwy_t": [
+445.9,
+459.0
+],
+"surf": [
+"fű",
+"fű"
+],
+"surf_t": [
+445.9,
+459.0
+],
+"no": [
+"48"
+],
+"no_t": [
+452.5
+],
+"name": [
+"Kiskunfélegyházi Repülőtér"
+],
+"name_t": [
+452.5
+],
+"n": [
+"46°44'9\""
+],
+"n_t": [
+452.5
+],
+"e": [
+"19°53'05\""
+],
+"e_t": [
+452.5
+],
+"elev": [
+"97"
+],
+"elev_t": [
+452.5
+],
+"freq": [
+"125,265"
+],
+"freq_t": [
+452.5
+],
+"web": [
+"simon_karoly@szvgtools.hu"
+],
+"web_t": [
+452.5
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 490.82931465000013,
+"name": [
+"Kiskunhalas-Füzespuszta",
+"Repülőtér"
+],
+"name_t": [
+484.2,
+497.3
+],
+"icao": [
+"polgári",
+"LHKF"
+],
+"icao_t": [
+484.2,
+490.8
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+484.2,
+497.3
+],
+"no": [
+"49"
+],
+"no_t": [
+490.8
+],
+"town": [
+"Kiskunhalas"
+],
+"town_t": [
+490.8
+],
+"n": [
+"46°22'06\""
+],
+"n_t": [
+490.8
+],
+"e": [
+"19°28'43,7\""
+],
+"e_t": [
+490.8
+],
+"op": [
+"Csicsák Tamás Gábor"
+],
+"op_t": [
+490.8
+],
+"addr": [
+"8500 Pápa, Balázs Béla u. 2/b."
+],
+"addr_t": [
+490.8
+],
+"tel": [
+"+36 30/488-0172"
+],
+"tel_t": [
+490.8
+],
+"rwy": [
+"13-31 600x30m"
+],
+"rwy_t": [
+490.8
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+490.8
+],
+"elev": [
+"130"
+],
+"elev_t": [
+490.8
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+490.8
+],
+"web": [
+"tcsicsak@gmail.com"
+],
+"web_t": [
+490.8
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 537.26934765,
+"tel": [
+"+36 20/354-2354",
+"+36 20/250-2060",
+"+36 1/303-0945"
+],
+"tel_t": [
+524.2,
+537.3,
+550.3
+],
+"icao": [
+"polgári",
+"LHKK"
+],
+"icao_t": [
+530.8,
+537.3
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+530.8,
+543.9
+],
+"op": [
+"Közép-magyarországi Repülőtér-",
+"fejlesztő Kft."
+],
+"op_t": [
+530.8,
+543.9
+],
+"web": [
+"https://www.lhkk.hu",
+"info@lhkk.hu"
+],
+"web_t": [
+530.8,
+543.9
+],
+"no": [
+"50"
+],
+"no_t": [
+537.3
+],
+"name": [
+"Kiskunlacháza Repülőtér"
+],
+"name_t": [
+537.3
+],
+"town": [
+"Kiskunlacháza"
+],
+"town_t": [
+537.3
+],
+"n": [
+"47°10'17\""
+],
+"n_t": [
+537.3
+],
+"e": [
+"19°04'54\""
+],
+"e_t": [
+537.3
+],
+"addr": [
+"1089 Budapest, Orczy út 44-46."
+],
+"addr_t": [
+537.3
+],
+"rwy": [
+"13-31 1600x45m"
+],
+"rwy_t": [
+537.3
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+537.3
+],
+"elev": [
+"97"
+],
+"elev_t": [
+537.3
+],
+"freq": [
+"124,035"
+],
+"freq_t": [
+537.3
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 583.8293146500001,
+"icao": [
+"polgári",
+"-"
+],
+"icao_t": [
+577.2,
+583.8
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+577.2,
+590.3
+],
+"no": [
+"51"
+],
+"no_t": [
+583.8
+],
+"name": [
+"Kislőd Repülőtér"
+],
+"name_t": [
+583.8
+],
+"town": [
+"Városlőd"
+],
+"town_t": [
+583.8
+],
+"n": [
+"47°08’01”"
+],
+"n_t": [
+583.8
+],
+"e": [
+"17°38’24.3”"
+],
+"e_t": [
+583.8
+],
+"op": [
+"Rózsavölgyi László"
+],
+"op_t": [
+583.8
+],
+"addr": [
+"8446 Kislőd, Rákóczi Ferenc utca 27."
+],
+"addr_t": [
+583.8
+],
+"tel": [
+"+36 20/562-9570"
+],
+"tel_t": [
+583.8
+],
+"rwy": [
+"15-33 270x20m"
+],
+"rwy_t": [
+583.8
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+583.8
+],
+"elev": [
+"397"
+],
+"elev_t": [
+583.8
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+583.8
+],
+"web": [
+"laszlo.rozsvolgyi@liss.hu"
+],
+"web_t": [
+583.8
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 622.1093439,
+"icao": [
+"polgári",
+"LHKM"
+],
+"icao_t": [
+615.5,
+622.1
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+615.5,
+628.6
+],
+"no": [
+"52"
+],
+"no_t": [
+622.1
+],
+"name": [
+"Kunmadaras Repülőtér"
+],
+"name_t": [
+622.1
+],
+"town": [
+"Kunmadaras"
+],
+"town_t": [
+622.1
+],
+"n": [
+"47°23'09\""
+],
+"n_t": [
+622.1
+],
+"e": [
+"20°46'26\""
+],
+"e_t": [
+622.1
+],
+"op": [
+"Darazsac András"
+],
+"op_t": [
+622.1
+],
+"addr": [
+"5363 Nagyiván, Fő út 106."
+],
+"addr_t": [
+622.1
+],
+"tel": [
+"+36 20/925-6990"
+],
+"tel_t": [
+622.1
+],
+"rwy": [
+"05-23 700x60m"
+],
+"rwy_t": [
+622.1
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+622.1
+],
+"elev": [
+"88"
+],
+"elev_t": [
+622.1
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+622.1
+],
+"web": [
+"darazsand@gmail.com"
+],
+"web_t": [
+622.1
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 660.3893274000001,
+"icao": [
+"polgári",
+"LHMR"
+],
+"icao_t": [
+653.8,
+660.4
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+653.8,
+666.9
+],
+"no": [
+"53"
+],
+"no_t": [
+660.4
+],
+"name": [
+"Maklár Repülőtér"
+],
+"name_t": [
+660.4
+],
+"town": [
+"Maklár"
+],
+"town_t": [
+660.4
+],
+"n": [
+"47°48'55\""
+],
+"n_t": [
+660.4
+],
+"e": [
+"20°25'18\""
+],
+"e_t": [
+660.4
+],
+"op": [
+"Egri Repülőklub"
+],
+"op_t": [
+660.4
+],
+"addr": [
+"3301 Eger, Pf. 345."
+],
+"addr_t": [
+660.4
+],
+"tel": [
+"+36 30/670-7292"
+],
+"tel_t": [
+660.4
+],
+"rwy": [
+"17-35 800x30m"
+],
+"rwy_t": [
+660.4
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+660.4
+],
+"elev": [
+"130"
+],
+"elev_t": [
+660.4
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+660.4
+],
+"web": [
+"jantarbt@gmail.com"
+],
+"web_t": [
+660.4
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 698.66935665,
+"icao": [
+"polgári",
+"-"
+],
+"icao_t": [
+692.1,
+698.7
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+692.1,
+705.1
+],
+"no": [
+"54"
+],
+"no_t": [
+698.7
+],
+"name": [
+"Martfű Repülőtér"
+],
+"name_t": [
+698.7
+],
+"town": [
+"Martfű"
+],
+"town_t": [
+698.7
+],
+"n": [
+"47°00'49.73\""
+],
+"n_t": [
+698.7
+],
+"e": [
+"20°17'08.6\""
+],
+"e_t": [
+698.7
+],
+"op": [
+"Szabó Tamás"
+],
+"op_t": [
+698.7
+],
+"addr": [
+"5435 Martfű, Tiszahajlat 2."
+],
+"addr_t": [
+698.7
+],
+"tel": [
+"+36 20/466-7498"
+],
+"tel_t": [
+698.7
+],
+"rwy": [
+"08-26 350x40m"
+],
+"rwy_t": [
+698.7
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+698.7
+],
+"elev": [
+"85"
+],
+"elev_t": [
+698.7
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+698.7
+],
+"web": [
+"szegenymagyar@hotmail.com"
+],
+"web_t": [
+698.7
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 736.9493401499999,
+"icao": [
+"polgári",
+"LHMP"
+],
+"icao_t": [
+730.3,
+736.9
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+730.3,
+743.4
+],
+"no": [
+"55"
+],
+"no_t": [
+736.9
+],
+"name": [
+"Matkó Airport"
+],
+"name_t": [
+736.9
+],
+"town": [
+"Kecskemét"
+],
+"town_t": [
+736.9
+],
+"n": [
+"46°47'58\""
+],
+"n_t": [
+736.9
+],
+"e": [
+"19°41'02\""
+],
+"e_t": [
+736.9
+],
+"op": [
+"Matko Airport Kft."
+],
+"op_t": [
+736.9
+],
+"addr": [
+"2030 Érd, Fácánköz 10."
+],
+"addr_t": [
+736.9
+],
+"tel": [
+"+36 30/953-5228"
+],
+"tel_t": [
+736.9
+],
+"rwy": [
+"13-31 1000x60m"
+],
+"rwy_t": [
+736.9
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+736.9
+],
+"elev": [
+"112"
+],
+"elev_t": [
+736.9
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+736.9
+],
+"web": [
+"tamas.illes@illeslogistics.hu"
+],
+"web_t": [
+736.9
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 775.22932365,
+"icao": [
+"polgári",
+"LHNK"
+],
+"icao_t": [
+768.6,
+775.2
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+768.6,
+781.7
+],
+"op": [
+"Nagykanizsai Sportrepülő",
+"Egyesület"
+],
+"op_t": [
+768.6,
+781.7
+],
+"no": [
+"56"
+],
+"no_t": [
+775.2
+],
+"name": [
+"Nagykanizsa Repülőtér"
+],
+"name_t": [
+775.2
+],
+"town": [
+"Nagykanizsa"
+],
+"town_t": [
+775.2
+],
+"n": [
+"46°26'00\""
+],
+"n_t": [
+775.2
+],
+"e": [
+"16°57'31.7\""
+],
+"e_t": [
+775.2
+],
+"addr": [
+"8800 Nagykanizsa, Alsószabadhegyi u. 117."
+],
+"addr_t": [
+775.2
+],
+"tel": [
+"+36 30/267-4374"
+],
+"tel_t": [
+775.2
+],
+"rwy": [
+"01-19 1100x40m"
+],
+"rwy_t": [
+775.2
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+775.2
+],
+"elev": [
+"142"
+],
+"elev_t": [
+775.2
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+775.2
+],
+"web": [
+"kkihr@kkki.hu"
+],
+"web_t": [
+775.2
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 813.5093529000001,
+"icao": [
+"polgári",
+"LHOY"
+],
+"icao_t": [
+806.9,
+813.5
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+806.9,
+820.0
+],
+"no": [
+"57"
+],
+"no_t": [
+813.5
+],
+"name": [
+"Őcsényi repülőtér"
+],
+"name_t": [
+813.5
+],
+"town": [
+"Őcsény"
+],
+"town_t": [
+813.5
+],
+"n": [
+"46°18'42\""
+],
+"n_t": [
+813.5
+],
+"e": [
+"18°45'47\""
+],
+"e_t": [
+813.5
+],
+"op": [
+"Multifly Kft."
+],
+"op_t": [
+813.5
+],
+"addr": [
+"6521 Vaskút, Kossuth u. 82."
+],
+"addr_t": [
+813.5
+],
+"tel": [
+"+36 30/197-9142"
+],
+"tel_t": [
+813.5
+],
+"rwy": [
+"17-35 1260x150m"
+],
+"rwy_t": [
+813.5
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+813.5
+],
+"elev": [
+"90"
+],
+"elev_t": [
+813.5
+],
+"freq": [
+"122,835"
+],
+"freq_t": [
+813.5
+],
+"web": [
+"otto@michna.hu"
+],
+"web_t": [
+813.5
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 851.7892906500001,
+"icao": [
+"polgári",
+"-"
+],
+"icao_t": [
+845.2,
+851.8
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+845.2,
+858.3
+],
+"no": [
+"58"
+],
+"no_t": [
+851.8
+],
+"name": [
+"Öskü Repülőtér"
+],
+"name_t": [
+851.8
+],
+"town": [
+"Öskü"
+],
+"town_t": [
+851.8
+],
+"n": [
+"47°09’01”"
+],
+"n_t": [
+851.8
+],
+"e": [
+"18°04’46”"
+],
+"e_t": [
+851.8
+],
+"op": [
+"Milgon Kft."
+],
+"op_t": [
+851.8
+],
+"addr": [
+"8200 Veszprém, Kádártai út 42."
+],
+"addr_t": [
+851.8
+],
+"tel": [
+"+36 20/999-9912"
+],
+"tel_t": [
+851.8
+],
+"rwy": [
+"03-21 320x20m"
+],
+"rwy_t": [
+851.8
+],
+"surf": [
+"fű 159,62"
+],
+"surf_t": [
+851.8
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+851.8
+],
+"web": [
+"veszpremautosport@gmail.com"
+],
+"web_t": [
+851.8
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 890.0693199,
+"icao": [
+"polgári",
+"LHPK"
+],
+"icao_t": [
+883.5,
+890.1
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+883.5,
+896.5
+],
+"tel": [
+"+36 70/311-2272",
+"+36 70/311-2275"
+],
+"tel_t": [
+883.5,
+896.5
+],
+"no": [
+"59"
+],
+"no_t": [
+890.1
+],
+"name": [
+"Papkutapuszta Repülőtér"
+],
+"name_t": [
+890.1
+],
+"town": [
+"Siófok"
+],
+"town_t": [
+890.1
+],
+"n": [
+"46°52'31\""
+],
+"n_t": [
+890.1
+],
+"e": [
+"18°02'21\""
+],
+"e_t": [
+890.1
+],
+"op": [
+"Aero Média Kft."
+],
+"op_t": [
+890.1
+],
+"addr": [
+"8600 Siófok, Küszhegyi út 4/b.3/12."
+],
+"addr_t": [
+890.1
+],
+"rwy": [
+"16-34 600x18m"
+],
+"rwy_t": [
+890.1
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+890.1
+],
+"elev": [
+"129"
+],
+"elev_t": [
+890.1
+],
+"freq": [
+"122,435"
+],
+"freq_t": [
+890.1
+],
+"web": [
+"papkuta@gmail.com"
+],
+"web_t": [
+890.1
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 928.3493498999999,
+"icao": [
+"polgári",
+"LHPL"
+],
+"icao_t": [
+921.7,
+928.3
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+921.7,
+934.8
+],
+"no": [
+"60"
+],
+"no_t": [
+928.3
+],
+"name": [
+"Pilis repülőtér"
+],
+"name_t": [
+928.3
+],
+"town": [
+"Pilis"
+],
+"town_t": [
+928.3
+],
+"n": [
+"47°18’09,27”"
+],
+"n_t": [
+928.3
+],
+"e": [
+"19°31’54,18”"
+],
+"e_t": [
+928.3
+],
+"op": [
+"Dr. Makovics János"
+],
+"op_t": [
+928.3
+],
+"addr": [
+"1106 Budapest, Pilisi u. 30. sz. fszt. 2."
+],
+"addr_t": [
+928.3
+],
+"tel": [
+"+36 20/937-6955"
+],
+"tel_t": [
+928.3
+],
+"rwy": [
+"13-31 600x20m"
+],
+"rwy_t": [
+928.3
+],
+"surf": [
+"fű 145,18"
+],
+"surf_t": [
+928.3
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+928.3
+],
+"web": [
+"drmakovics@gmail.com"
+],
+"web_t": [
+928.3
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 966.62937915,
+"icao": [
+"polgári",
+"LHBA"
+],
+"icao_t": [
+960.0,
+966.6
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+960.0,
+973.1
+],
+"no": [
+"61"
+],
+"no_t": [
+966.6
+],
+"name": [
+"Plangi Airport"
+],
+"name_t": [
+966.6
+],
+"town": [
+"Balkány"
+],
+"town_t": [
+966.6
+],
+"n": [
+"47°46'12\""
+],
+"n_t": [
+966.6
+],
+"e": [
+"21°48'59\""
+],
+"e_t": [
+966.6
+],
+"op": [
+"Plangár János"
+],
+"op_t": [
+966.6
+],
+"addr": [
+"4223 Balkány, Iskola u. 2/B"
+],
+"addr_t": [
+966.6
+],
+"tel": [
+"+36 30/421-5925"
+],
+"tel_t": [
+966.6
+],
+"rwy": [
+"17-35 570x20m"
+],
+"rwy_t": [
+966.6
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+966.6
+],
+"elev": [
+"133"
+],
+"elev_t": [
+966.6
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+966.6
+],
+"web": [
+"plangar.janos@gmail.com"
+],
+"web_t": [
+966.6
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 1004.9093169,
+"icao": [
+"polgári",
+"LHPC"
+],
+"icao_t": [
+998.3,
+1004.9
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+998.3,
+1011.4
+],
+"no": [
+"62"
+],
+"no_t": [
+1004.9
+],
+"name": [
+"Pusztacsalád repülőtér"
+],
+"name_t": [
+1004.9
+],
+"town": [
+"Pusztacsalád"
+],
+"town_t": [
+1004.9
+],
+"n": [
+"47°29'27\""
+],
+"n_t": [
+1004.9
+],
+"e": [
+"16°53'54\""
+],
+"e_t": [
+1004.9
+],
+"op": [
+"Hujber János"
+],
+"op_t": [
+1004.9
+],
+"addr": [
+"9400 Sopron, Kőműves köz 5."
+],
+"addr_t": [
+1004.9
+],
+"tel": [
+"+36 30/252-1456"
+],
+"tel_t": [
+1004.9
+],
+"rwy": [
+"17-35 650x25m"
+],
+"rwy_t": [
+1004.9
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+1004.9
+],
+"elev": [
+"150"
+],
+"elev_t": [
+1004.9
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+1004.9
+],
+"web": [
+"hujber1janos@gmail.com"
+],
+"web_t": [
+1004.9
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 1043.18934615,
+"icao": [
+"polgári",
+"LHPS"
+],
+"icao_t": [
+1036.6,
+1043.2
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+1036.6,
+1049.7
+],
+"no": [
+"63"
+],
+"no_t": [
+1043.2
+],
+"name": [
+"Pusztaszer"
+],
+"name_t": [
+1043.2
+],
+"town": [
+"Pusztaszer"
+],
+"town_t": [
+1043.2
+],
+"n": [
+"46°34'36\""
+],
+"n_t": [
+1043.2
+],
+"e": [
+"19°59'24\""
+],
+"e_t": [
+1043.2
+],
+"op": [
+"Tülkös János"
+],
+"op_t": [
+1043.2
+],
+"addr": [
+"6000 Kecskemét, Teleki László u. 15."
+],
+"addr_t": [
+1043.2
+],
+"tel": [
+"+36 30/281-2073"
+],
+"tel_t": [
+1043.2
+],
+"rwy": [
+"04-22 600x15m"
+],
+"rwy_t": [
+1043.2
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+1043.2
+],
+"elev": [
+"88"
+],
+"elev_t": [
+1043.2
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+1043.2
+],
+"web": [
+"discuskb@freemail.hu"
+],
+"web_t": [
+1043.2
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 2,
+"top": 1081.4693753999998,
+"icao": [
+"polgári",
+"LHPW"
+],
+"icao_t": [
+1074.9,
+1081.5
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+1074.9,
+1087.9
+],
+"no": [
+"64"
+],
+"no_t": [
+1081.5
+],
+"name": [
+"Pusztaszer West Repülőtér"
+],
+"name_t": [
+1081.5
+],
+"town": [
+"Pusztaszer"
+],
+"town_t": [
+1081.5
+],
+"n": [
+"46°32'48\""
+],
+"n_t": [
+1081.5
+],
+"e": [
+"19°57'36\""
+],
+"e_t": [
+1081.5
+],
+"op": [
+"Papp Tibor"
+],
+"op_t": [
+1081.5
+],
+"addr": [
+"6769 Pusztaszer, Rákóczi u. 55."
+],
+"addr_t": [
+1081.5
+],
+"tel": [
+"+36 20/943-7190"
+],
+"tel_t": [
+1081.5
+],
+"rwy": [
+"14-32 750x15m"
+],
+"rwy_t": [
+1081.5
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+1081.5
+],
+"elev": [
+"88"
+],
+"elev_t": [
+1081.5
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+1081.5
+],
+"web": [
+"pusztaszerairport@gmail.com"
+],
+"web_t": [
+1081.5
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 3,
+"top": 69.74933564999992,
+"icao": [
+"polgári",
+"-"
+],
+"icao_t": [
+63.1,
+69.7
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+63.1,
+76.2
+],
+"no": [
+"65"
+],
+"no_t": [
+69.7
+],
+"name": [
+"Rétság repülőtér"
+],
+"name_t": [
+69.7
+],
+"town": [
+"Tolmács"
+],
+"town_t": [
+69.7
+],
+"n": [
+"47°55'55\""
+],
+"n_t": [
+69.7
+],
+"e": [
+"19°07'29\""
+],
+"e_t": [
+69.7
+],
+"op": [
+"Extrém Légisport Egyesület"
+],
+"op_t": [
+69.7
+],
+"addr": [
+"5651 Rétság, Szőlő utca 28."
+],
+"addr_t": [
+69.7
+],
+"tel": [
+"+36 20/428-1078"
+],
+"tel_t": [
+69.7
+],
+"rwy": [
+"11-29 400x20m"
+],
+"rwy_t": [
+69.7
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+69.7
+],
+"elev": [
+"210"
+],
+"elev_t": [
+69.7
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+69.7
+],
+"web": [
+"www.ul-talalkozo.hu"
+],
+"web_t": [
+69.7
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 3,
+"top": 108.02933114999996,
+"name": [
+"Sárszentmihály-Úrhida",
+"Repülőtér"
+],
+"name_t": [
+101.4,
+114.5
+],
+"icao": [
+"polgári",
+"LHUH"
+],
+"icao_t": [
+101.4,
+108.0
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+101.4,
+114.5
+],
+"no": [
+"66"
+],
+"no_t": [
+108.0
+],
+"town": [
+"Sárszentmihály"
+],
+"town_t": [
+108.0
+],
+"n": [
+"47°07'35\""
+],
+"n_t": [
+108.0
+],
+"e": [
+"18°18'42\""
+],
+"e_t": [
+108.0
+],
+"op": [
+"Cser Antal"
+],
+"op_t": [
+108.0
+],
+"addr": [
+"8142 Úrhida, Pirosalma u. 8."
+],
+"addr_t": [
+108.0
+],
+"tel": [
+"+36 30/947-8267"
+],
+"tel_t": [
+108.0
+],
+"rwy": [
+"06-24 650x30m"
+],
+"rwy_t": [
+108.0
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+108.0
+],
+"elev": [
+"199"
+],
+"elev_t": [
+108.0
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+108.0
+],
+"web": [
+"cser.antal@gmail.com"
+],
+"web_t": [
+108.0
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 3,
+"top": 146.30933714999992,
+"icao": [
+"polgári",
+"LHSK"
+],
+"icao_t": [
+139.7,
+146.3
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+139.7,
+152.8
+],
+"rwy": [
+"15L-33R 1250x50m",
+"15R-33L 600x18m"
+],
+"rwy_t": [
+139.7,
+152.8
+],
+"surf": [
+"fű",
+"aszfalt"
+],
+"surf_t": [
+139.7,
+152.8
+],
+"web": [
+"www.lhsk.hu",
+"info@lhsk.hu"
+],
+"web_t": [
+139.7,
+152.8
+],
+"no": [
+"67"
+],
+"no_t": [
+146.3
+],
+"name": [
+"Siófok-Kiliti repülőtér"
+],
+"name_t": [
+146.3
+],
+"town": [
+"Siófok"
+],
+"town_t": [
+146.3
+],
+"n": [
+"46°51'37\""
+],
+"n_t": [
+146.3
+],
+"e": [
+"18°05'37\""
+],
+"e_t": [
+146.3
+],
+"op": [
+"Siófok-Kiliti Repülőtér Kft."
+],
+"op_t": [
+146.3
+],
+"addr": [
+"8600 Siófok, Szekszárdi út"
+],
+"addr_t": [
+146.3
+],
+"tel": [
+"+36 70/579-6650"
+],
+"tel_t": [
+146.3
+],
+"elev": [
+"127"
+],
+"elev_t": [
+146.3
+],
+"freq": [
+"125,435"
+],
+"freq_t": [
+146.3
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 3,
+"top": 184.58933190000005,
+"icao": [
+"polgári",
+"-"
+],
+"icao_t": [
+178.0,
+184.6
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+178.0,
+191.1
+],
+"no": [
+"68"
+],
+"no_t": [
+184.6
+],
+"name": [
+"Soltvadkert Repülőtér"
+],
+"name_t": [
+184.6
+],
+"town": [
+"Soltvadkert"
+],
+"town_t": [
+184.6
+],
+"n": [
+"46°34'19\""
+],
+"n_t": [
+184.6
+],
+"e": [
+"19°25'42\""
+],
+"e_t": [
+184.6
+],
+"op": [
+"Szalai István"
+],
+"op_t": [
+184.6
+],
+"addr": [
+"6230 Soltvadkert, Kossuth Lajos 20."
+],
+"addr_t": [
+184.6
+],
+"tel": [
+"+36 30/945-5243"
+],
+"tel_t": [
+184.6
+],
+"rwy": [
+"05-23 288x20m"
+],
+"rwy_t": [
+184.6
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+184.6
+],
+"elev": [
+"107"
+],
+"elev_t": [
+184.6
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+184.6
+],
+"web": [
+"szalaiker@t-online.hu"
+],
+"web_t": [
+184.6
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 3,
+"top": 222.86933865000003,
+"icao": [
+"polgári",
+"LHSU"
+],
+"icao_t": [
+216.3,
+222.9
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+216.3,
+229.3
+],
+"addr": [
+"5200 Törökszentmiklós, Mikszáth Kálmán",
+"u. 25."
+],
+"addr_t": [
+216.3,
+229.3
+],
+"no": [
+"69"
+],
+"no_t": [
+222.9
+],
+"name": [
+"Surjány Repülőtér"
+],
+"name_t": [
+222.9
+],
+"town": [
+"Surjány"
+],
+"town_t": [
+222.9
+],
+"n": [
+"47°12'04\""
+],
+"n_t": [
+222.9
+],
+"e": [
+"20°28'48\""
+],
+"e_t": [
+222.9
+],
+"op": [
+"Nagy Attila"
+],
+"op_t": [
+222.9
+],
+"tel": [
+"+36 30/403-6719"
+],
+"tel_t": [
+222.9
+],
+"rwy": [
+"13-31 600x50m"
+],
+"rwy_t": [
+222.9
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+222.9
+],
+"elev": [
+"86"
+],
+"elev_t": [
+222.9
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+222.9
+],
+"web": [
+"tiszaparti21@gmail.com"
+],
+"web_t": [
+222.9
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 3,
+"top": 269.3093259000001,
+"rwy": [
+"műveleti",
+"kijelölt RWY (méretadat",
+"nincs"
+],
+"rwy_t": [
+256.2,
+269.3,
+282.4
+],
+"size": [
+"mező",
+"közzétéve)"
+],
+"size_t": [
+256.2,
+282.4
+],
+"icao": [
+"polgári",
+"-"
+],
+"icao_t": [
+262.8,
+269.3
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+262.8,
+275.9
+],
+"no": [
+"70"
+],
+"no_t": [
+269.3
+],
+"name": [
+"Sülysáp repülőtér"
+],
+"name_t": [
+269.3
+],
+"town": [
+"Sülysáp"
+],
+"town_t": [
+269.3
+],
+"n": [
+"47°29'53.88\""
+],
+"n_t": [
+269.3
+],
+"e": [
+"19°27'30.15\""
+],
+"e_t": [
+269.3
+],
+"op": [
+"Kőszegi Péter Tamás"
+],
+"op_t": [
+269.3
+],
+"addr": [
+"2146 Mogyoród, Somloi u. 43."
+],
+"addr_t": [
+269.3
+],
+"tel": [
+"+36 20/941-8039 nincs"
+],
+"tel_t": [
+269.3
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+269.3
+],
+"elev": [
+"174"
+],
+"elev_t": [
+269.3
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+269.3
+],
+"web": [
+"koszegi@skylaboratories.com"
+],
+"web_t": [
+269.3
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 3,
+"top": 315.86933865000003,
+"name": [
+"Szabadszállás-Balázspuszta",
+"Repülőtér"
+],
+"name_t": [
+309.3,
+322.3
+],
+"icao": [
+"polgári",
+"LHSB"
+],
+"icao_t": [
+309.3,
+315.9
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+309.3,
+322.3
+],
+"no": [
+"71"
+],
+"no_t": [
+315.9
+],
+"town": [
+"Szabadszállás"
+],
+"town_t": [
+315.9
+],
+"n": [
+"46°54'02\""
+],
+"n_t": [
+315.9
+],
+"e": [
+"19°21'59.52\""
+],
+"e_t": [
+315.9
+],
+"op": [
+"Emődi - Zsikla József"
+],
+"op_t": [
+315.9
+],
+"addr": [
+"2030 Érd, Aradi u. 73."
+],
+"addr_t": [
+315.9
+],
+"tel": [
+"+36 70/944-4784"
+],
+"tel_t": [
+315.9
+],
+"rwy": [
+"15-33 600x30m"
+],
+"rwy_t": [
+315.9
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+315.9
+],
+"elev": [
+"100"
+],
+"elev_t": [
+315.9
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+315.9
+],
+"web": [
+"emozsijo@gmail.com"
+],
+"web_t": [
+315.9
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 3,
+"top": 354.14934465,
+"name": [
+"Szarvas-Kákahalom",
+"Repülőtér"
+],
+"name_t": [
+347.5,
+360.6
+],
+"icao": [
+"polgári",
+"LHSV"
+],
+"icao_t": [
+347.5,
+354.1
+],
+"cat": [
+"célú speciális",
+"Szarvas",
+"repülőtér"
+],
+"cat_t": [
+347.5,
+354.1,
+360.6
+],
+"tel": [
+"+36 1/350-6904",
+"+36 20/941-4362"
+],
+"tel_t": [
+347.5,
+360.6
+],
+"no": [
+"72"
+],
+"no_t": [
+354.1
+],
+"town": [
+"Kákahalom"
+],
+"town_t": [
+354.1
+],
+"n": [
+"46°48'14\""
+],
+"n_t": [
+354.1
+],
+"e": [
+"20°31'30\""
+],
+"e_t": [
+354.1
+],
+"op": [
+"Aerotechnika M&T Zrt."
+],
+"op_t": [
+354.1
+],
+"addr": [
+"1134 Budapest, Lehel u. 17/d I/3."
+],
+"addr_t": [
+354.1
+],
+"rwy": [
+"08-26 650x20m"
+],
+"rwy_t": [
+354.1
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+354.1
+],
+"elev": [
+"83"
+],
+"elev_t": [
+354.1
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+354.1
+],
+"web": [
+"vrmhu@t-online.hu"
+],
+"web_t": [
+354.1
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 3,
+"top": 392.4293514,
+"icao": [
+"polgári",
+"LHST"
+],
+"icao_t": [
+385.8,
+392.4
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+385.8,
+398.9
+],
+"tel": [
+"+36 70/411-6809",
+"+36 70/945-1637"
+],
+"tel_t": [
+385.8,
+398.9
+],
+"no": [
+"73"
+],
+"no_t": [
+392.4
+],
+"name": [
+"Szatymaz Repülőtér"
+],
+"name_t": [
+392.4
+],
+"town": [
+"Szatymaz"
+],
+"town_t": [
+392.4
+],
+"n": [
+"46°19'30\""
+],
+"n_t": [
+392.4
+],
+"e": [
+"20°03'08\""
+],
+"e_t": [
+392.4
+],
+"op": [
+"Szatymaz Repülőtér Kft."
+],
+"op_t": [
+392.4
+],
+"addr": [
+"6763 Szatymaz, Reptéri bekötő út 1."
+],
+"addr_t": [
+392.4
+],
+"rwy": [
+"16-34 700x30m"
+],
+"rwy_t": [
+392.4
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+392.4
+],
+"elev": [
+"81"
+],
+"elev_t": [
+392.4
+],
+"freq": [
+"118,840"
+],
+"freq_t": [
+392.4
+],
+"web": [
+"szatymazairfield@gmail.com"
+],
+"web_t": [
+392.4
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 3,
+"top": 430.70933490000004,
+"icao": [
+"polgári",
+"LHSZ"
+],
+"icao_t": [
+424.1,
+430.7
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+424.1,
+437.2
+],
+"tel": [
+"+36 70/312-2522",
+"+36 50/128-6580"
+],
+"tel_t": [
+424.1,
+437.2
+],
+"no": [
+"74"
+],
+"no_t": [
+430.7
+],
+"name": [
+"Szentesi Repülőtér"
+],
+"name_t": [
+430.7
+],
+"town": [
+"Szentes"
+],
+"town_t": [
+430.7
+],
+"n": [
+"46°36'43\""
+],
+"n_t": [
+430.7
+],
+"e": [
+"20°17'02\""
+],
+"e_t": [
+430.7
+],
+"op": [
+"Szentesi Repülőklub"
+],
+"op_t": [
+430.7
+],
+"addr": [
+"6600 Szentes, Berekhát 45."
+],
+"addr_t": [
+430.7
+],
+"rwy": [
+"15-33 750x50m"
+],
+"rwy_t": [
+430.7
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+430.7
+],
+"elev": [
+"84"
+],
+"elev_t": [
+430.7
+],
+"freq": [
+"123,810"
+],
+"freq_t": [
+430.7
+],
+"web": [
+"elnok@lhsz.hu"
+],
+"web_t": [
+430.7
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 3,
+"top": 468.9893184000001,
+"icao": [
+"polgári",
+"LHLI"
+],
+"icao_t": [
+462.4,
+469.0
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+462.4,
+475.5
+],
+"no": [
+"75"
+],
+"no_t": [
+469.0
+],
+"name": [
+"Szigetköz-Lipót Repülőtér"
+],
+"name_t": [
+469.0
+],
+"town": [
+"Darnózseli"
+],
+"town_t": [
+469.0
+],
+"n": [
+"47°51'27\""
+],
+"n_t": [
+469.0
+],
+"e": [
+"017°26'54\""
+],
+"e_t": [
+469.0
+],
+"op": [
+"Turi István"
+],
+"op_t": [
+469.0
+],
+"addr": [
+"6726 Szeged, Hátszegi u. 13."
+],
+"addr_t": [
+469.0
+],
+"tel": [
+"+36 30/938-3129"
+],
+"tel_t": [
+469.0
+],
+"rwy": [
+"11-29 795x30m"
+],
+"rwy_t": [
+469.0
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+469.0
+],
+"elev": [
+"117"
+],
+"elev_t": [
+469.0
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+469.0
+],
+"web": [
+"tanker@tankerkft.hu"
+],
+"web_t": [
+469.0
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 3,
+"top": 507.26934765,
+"name": [
+"Szolnok-Szandaszőlős",
+"Sportrepülőtér"
+],
+"name_t": [
+500.7,
+513.7
+],
+"icao": [
+"polgári",
+"LHSS"
+],
+"icao_t": [
+500.7,
+507.3
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+500.7,
+513.7
+],
+"op": [
+"Honvédelmi Sportegyesület",
+"Szolnok"
+],
+"op_t": [
+500.7,
+513.7
+],
+"addr": [
+"5008 Szolnok, Kilián út 1.; 5008 Szolnok",
+"Pf.:5."
+],
+"addr_t": [
+500.7,
+513.7
+],
+"tel": [
+"+36 20/362-3662",
+"+36 30/347-9929"
+],
+"tel_t": [
+500.7,
+513.7
+],
+"web": [
+"www.hsre.hu",
+"hosesz.szolnok@gmail.com"
+],
+"web_t": [
+500.7,
+513.7
+],
+"no": [
+"76"
+],
+"no_t": [
+507.3
+],
+"town": [
+"Szolnok"
+],
+"town_t": [
+507.3
+],
+"n": [
+"47°08'34\""
+],
+"n_t": [
+507.3
+],
+"e": [
+"20°11'50\""
+],
+"e_t": [
+507.3
+],
+"rwy": [
+"01-19 1200x100m"
+],
+"rwy_t": [
+507.3
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+507.3
+],
+"elev": [
+"85"
+],
+"elev_t": [
+507.3
+],
+"freq": [
+"134,310"
+],
+"freq_t": [
+507.3
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 3,
+"top": 545.5493311500001,
+"icao": [
+"polgári",
+"LHSY"
+],
+"icao_t": [
+538.9,
+545.5
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+538.9,
+552.0
+],
+"tel": [
+"+36 30/698-3730",
+"+36 30/577-8387"
+],
+"tel_t": [
+538.9,
+552.0
+],
+"no": [
+"77"
+],
+"no_t": [
+545.5
+],
+"name": [
+"Szombathelyi Repülőtér"
+],
+"name_t": [
+545.5
+],
+"town": [
+"Szombathely"
+],
+"town_t": [
+545.5
+],
+"n": [
+"47°16'46.06\""
+],
+"n_t": [
+545.5
+],
+"e": [
+"16°37'37.65\""
+],
+"e_t": [
+545.5
+],
+"op": [
+"Szombathelyi Repülőklub"
+],
+"op_t": [
+545.5
+],
+"addr": [
+"9700 Szombathely, Repülőtér, hrsz. 019/4"
+],
+"addr_t": [
+545.5
+],
+"rwy": [
+"16-34 1150x40m"
+],
+"rwy_t": [
+545.5
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+545.5
+],
+"elev": [
+"222"
+],
+"elev_t": [
+545.5
+],
+"freq": [
+"119,610"
+],
+"freq_t": [
+545.5
+],
+"web": [
+"szrk.hu@gmail.com"
+],
+"web_t": [
+545.5
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 3,
+"top": 583.8293146500001,
+"name": [
+"Tápiószentmárton",
+"Repülőtér"
+],
+"name_t": [
+577.2,
+590.3
+],
+"icao": [
+"polgári",
+"LHTM"
+],
+"icao_t": [
+577.2,
+583.8
+],
+"cat": [
+"célú speciális",
+"Tápiószentmárton",
+"repülőtér"
+],
+"cat_t": [
+577.2,
+583.8,
+590.3
+],
+"op": [
+"East Line Air Team / Csepi",
+"László e.v."
+],
+"op_t": [
+577.2,
+590.3
+],
+"web": [
+"www.setarepulesek.hu",
+"csepilaci@freemail.hu"
+],
+"web_t": [
+577.2,
+590.3
+],
+"no": [
+"78"
+],
+"no_t": [
+583.8
+],
+"n": [
+"47°18'5\""
+],
+"n_t": [
+583.8
+],
+"e": [
+"019°46'27\""
+],
+"e_t": [
+583.8
+],
+"addr": [
+"2112 Veresegyház, Wesselényi u. 36."
+],
+"addr_t": [
+583.8
+],
+"tel": [
+"+36 30/578-1536"
+],
+"tel_t": [
+583.8
+],
+"rwy": [
+"12-30 800x50m"
+],
+"rwy_t": [
+583.8
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+583.8
+],
+"elev": [
+"101"
+],
+"elev_t": [
+583.8
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+583.8
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 3,
+"top": 622.1093439,
+"icao": [
+"polgári",
+"-"
+],
+"icao_t": [
+615.5,
+622.1
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+615.5,
+628.6
+],
+"no": [
+"79"
+],
+"no_t": [
+622.1
+],
+"name": [
+"Tapolca Repülőtér"
+],
+"name_t": [
+622.1
+],
+"town": [
+"Tapolca"
+],
+"town_t": [
+622.1
+],
+"n": [
+"46°52'07\""
+],
+"n_t": [
+622.1
+],
+"e": [
+"17°24'28\""
+],
+"e_t": [
+622.1
+],
+"op": [
+"Tapolcai Repülő Egyesület"
+],
+"op_t": [
+622.1
+],
+"addr": [
+"8300 Tapolca, hrsz. 4507/2"
+],
+"addr_t": [
+622.1
+],
+"tel": [
+"+36 30/444-7343"
+],
+"tel_t": [
+622.1
+],
+"rwy": [
+"15-33 1150x30m"
+],
+"rwy_t": [
+622.1
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+622.1
+],
+"elev": [
+"122 136,09166"
+],
+"elev_t": [
+622.1
+],
+"web": [
+"tapolcarepules@gmail.com"
+],
+"web_t": [
+622.1
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 3,
+"top": 660.3893274000001,
+"icao": [
+"polgári",
+"LHTV"
+],
+"icao_t": [
+653.8,
+660.4
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+653.8,
+666.9
+],
+"no": [
+"80"
+],
+"no_t": [
+660.4
+],
+"name": [
+"Tótvázsony repülőtér"
+],
+"name_t": [
+660.4
+],
+"town": [
+"Tótvázsony"
+],
+"town_t": [
+660.4
+],
+"n": [
+"47°02'10.69\""
+],
+"n_t": [
+660.4
+],
+"e": [
+"017°47'04.86\""
+],
+"e_t": [
+660.4
+],
+"op": [
+"Dolhai Krisztián"
+],
+"op_t": [
+660.4
+],
+"addr": [
+"8200 Veszprém, Deák Ferenc u. 10."
+],
+"addr_t": [
+660.4
+],
+"tel": [
+"+36 20/997-7777"
+],
+"tel_t": [
+660.4
+],
+"rwy": [
+"15-33 425x30m"
+],
+"rwy_t": [
+660.4
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+660.4
+],
+"elev": [
+"303"
+],
+"elev_t": [
+660.4
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+660.4
+],
+"web": [
+"kdolhai@altusaero.com"
+],
+"web_t": [
+660.4
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 3,
+"top": 714.9893184,
+"web": [
+"www.lhtl.hu",
+"airportops@lhtl.hu",
+"twr@lhtl.hu",
+"talabos@lhtl.hu"
+],
+"web_t": [
+695.4,
+708.5,
+721.6,
+734.7
+],
+"tel": [
+"+36 30/625-1834",
+"+36 1/920-0994",
+"+36 1/999-1174"
+],
+"tel_t": [
+701.9,
+715.0,
+728.1
+],
+"icao": [
+"polgári",
+"LHTL"
+],
+"icao_t": [
+708.5,
+715.0
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+708.5,
+721.6
+],
+"addr": [
+"7025 Bölcske, Hársfa u. 12.",
+"2311 Szigetszentmiklós, Pf. 331."
+],
+"addr_t": [
+708.5,
+721.6
+],
+"no": [
+"81"
+],
+"no_t": [
+715.0
+],
+"name": [
+"Tököl Repülőtér"
+],
+"name_t": [
+715.0
+],
+"town": [
+"Tököl"
+],
+"town_t": [
+715.0
+],
+"n": [
+"47°20'44\""
+],
+"n_t": [
+715.0
+],
+"e": [
+"18°58'51\""
+],
+"e_t": [
+715.0
+],
+"op": [
+"Master Sky Kft."
+],
+"op_t": [
+715.0
+],
+"rwy": [
+"14-32 1560x60m"
+],
+"rwy_t": [
+715.0
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+715.0
+],
+"elev": [
+"101"
+],
+"elev_t": [
+715.0
+],
+"freq": [
+"127,560"
+],
+"freq_t": [
+715.0
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 3,
+"top": 769.7093348999999,
+"icao": [
+"polgári",
+"-"
+],
+"icao_t": [
+763.1,
+769.7
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+763.1,
+776.2
+],
+"no": [
+"82"
+],
+"no_t": [
+769.7
+],
+"name": [
+"Varsányi Airfield Békés"
+],
+"name_t": [
+769.7
+],
+"town": [
+"Békés"
+],
+"town_t": [
+769.7
+],
+"n": [
+"46°43’ 51.23”"
+],
+"n_t": [
+769.7
+],
+"e": [
+"21°06’ 40.67”"
+],
+"e_t": [
+769.7
+],
+"op": [
+"Varsányi Sándor"
+],
+"op_t": [
+769.7
+],
+"addr": [
+"5600 Békéscsaba, Irányi u. 1/1."
+],
+"addr_t": [
+769.7
+],
+"tel": [
+"+36 30/938-1404"
+],
+"tel_t": [
+769.7
+],
+"rwy": [
+"17-35 235x18m"
+],
+"rwy_t": [
+769.7
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+769.7
+],
+"elev": [
+"83"
+],
+"elev_t": [
+769.7
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+769.7
+],
+"web": [
+"varsanyisandor2@gmail.com"
+],
+"web_t": [
+769.7
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 3,
+"top": 807.98936415,
+"icao": [
+"polgári",
+"LHVS"
+],
+"icao_t": [
+801.4,
+808.0
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+801.4,
+814.5
+],
+"rwy": [
+"FATO:",
+"13-35",
+"TLOF:"
+],
+"rwy_t": [
+801.4,
+808.0,
+814.5
+],
+"size": [
+"Ø20m",
+"Ø17m"
+],
+"size_t": [
+801.4,
+814.5
+],
+"no": [
+"83"
+],
+"no_t": [
+808.0
+],
+"name": [
+"Vasvár heliport"
+],
+"name_t": [
+808.0
+],
+"town": [
+"Vasvár"
+],
+"town_t": [
+808.0
+],
+"n": [
+"47°03’ 26”"
+],
+"n_t": [
+808.0
+],
+"e": [
+"16°48’ 56”"
+],
+"e_t": [
+808.0
+],
+"op": [
+"Helicontrol Kft."
+],
+"op_t": [
+808.0
+],
+"addr": [
+"1095 Budapest, Lechner Ödön fasor 3."
+],
+"addr_t": [
+808.0
+],
+"tel": [
+"+36 70/340-0000"
+],
+"tel_t": [
+808.0
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+808.0
+],
+"elev": [
+"197"
+],
+"elev_t": [
+808.0
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+808.0
+],
+"web": [
+"info@helicontrol.hu"
+],
+"web_t": [
+808.0
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 3,
+"top": 846.2693019000001,
+"icao": [
+"polgári",
+"LHVE"
+],
+"icao_t": [
+839.7,
+846.3
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+839.7,
+852.7
+],
+"op": [
+"East Line Air Team / Csepi",
+"László e.v."
+],
+"op_t": [
+839.7,
+852.7
+],
+"web": [
+"www.setarepulesek.hu",
+"csepilaci@freemail.hu"
+],
+"web_t": [
+839.7,
+852.7
+],
+"no": [
+"84"
+],
+"no_t": [
+846.3
+],
+"name": [
+"Veresegyház Repülőtér"
+],
+"name_t": [
+846.3
+],
+"town": [
+"Veresegyház"
+],
+"town_t": [
+846.3
+],
+"n": [
+"047°38'18\""
+],
+"n_t": [
+846.3
+],
+"e": [
+"019°15'23\""
+],
+"e_t": [
+846.3
+],
+"addr": [
+"2112 Veresegyház, Wesselényi u. 36."
+],
+"addr_t": [
+846.3
+],
+"tel": [
+"+36 30/578-1536"
+],
+"tel_t": [
+846.3
+],
+"rwy": [
+"08-26 510x20m"
+],
+"rwy_t": [
+846.3
+],
+"surf": [
+"fű 187,68"
+],
+"surf_t": [
+846.3
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+846.3
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 3,
+"top": 884.54933115,
+"name": [
+"Veszprém-",
+"Szentkirályszabadja",
+"Repülőtér"
+],
+"name_t": [
+871.5,
+884.5,
+897.6
+],
+"icao": [
+"polgári",
+"LHSA"
+],
+"icao_t": [
+877.9,
+884.5
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+877.9,
+891.0
+],
+"no": [
+"85"
+],
+"no_t": [
+884.5
+],
+"town": [
+"Veszprém"
+],
+"town_t": [
+884.5
+],
+"n": [
+"47°04'51,4\""
+],
+"n_t": [
+884.5
+],
+"e": [
+"017°58'00\""
+],
+"e_t": [
+884.5
+],
+"op": [
+"Hidroplán Nord Kft."
+],
+"op_t": [
+884.5
+],
+"addr": [
+"8192 Hajmáskér, Külterület hrsz. 08/3"
+],
+"addr_t": [
+884.5
+],
+"tel": [
+"+36 88/587-410"
+],
+"tel_t": [
+884.5
+],
+"rwy": [
+"15-33 635x60m"
+],
+"rwy_t": [
+884.5
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+884.5
+],
+"elev": [
+"265"
+],
+"elev_t": [
+884.5
+],
+"freq": [
+"129,185"
+],
+"freq_t": [
+884.5
+],
+"web": [
+"info@hidroplannord.hu"
+],
+"web_t": [
+884.5
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 3,
+"top": 922.8293604,
+"icao": [
+"polgári",
+"-"
+],
+"icao_t": [
+916.2,
+922.8
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+916.2,
+929.3
+],
+"no": [
+"86"
+],
+"no_t": [
+922.8
+],
+"name": [
+"Zalacsány repülőtér"
+],
+"name_t": [
+922.8
+],
+"town": [
+"Zalacsány"
+],
+"town_t": [
+922.8
+],
+"n": [
+"46°48'03\""
+],
+"n_t": [
+922.8
+],
+"e": [
+"017°06'40\""
+],
+"e_t": [
+922.8
+],
+"op": [
+"Ambrus Szilárd"
+],
+"op_t": [
+922.8
+],
+"addr": [
+"8360 Keszthely, Munkás u. 17."
+],
+"addr_t": [
+922.8
+],
+"tel": [
+"+36 30/937-4640"
+],
+"tel_t": [
+922.8
+],
+"rwy": [
+"16-34 220x20m"
+],
+"rwy_t": [
+922.8
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+922.8
+],
+"elev": [
+"114"
+],
+"elev_t": [
+922.8
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+922.8
+],
+"web": [
+"repcsi90@gmail.com"
+],
+"web_t": [
+922.8
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 3,
+"top": 961.1092981500001,
+"name": [
+"Zalaegerszeg-Andráshida",
+"Repülőtér"
+],
+"name_t": [
+954.5,
+967.6
+],
+"icao": [
+"polgári",
+"LHZA"
+],
+"icao_t": [
+954.5,
+961.1
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+954.5,
+967.6
+],
+"tel": [
+"+36 30/936-0477",
+"+36 30/631-9773"
+],
+"tel_t": [
+954.5,
+967.6
+],
+"no": [
+"87"
+],
+"no_t": [
+961.1
+],
+"town": [
+"Zalaegerszeg"
+],
+"town_t": [
+961.1
+],
+"n": [
+"46°53'11\""
+],
+"n_t": [
+961.1
+],
+"e": [
+"16°47'19\""
+],
+"e_t": [
+961.1
+],
+"op": [
+"Aviado Kft."
+],
+"op_t": [
+961.1
+],
+"addr": [
+"8900 Zalaegerszeg, Sport u. 7."
+],
+"addr_t": [
+961.1
+],
+"rwy": [
+"17-35 1500x25m"
+],
+"rwy_t": [
+961.1
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+961.1
+],
+"elev": [
+"193"
+],
+"elev_t": [
+961.1
+],
+"freq": [
+"133,415"
+],
+"freq_t": [
+961.1
+],
+"web": [
+"info@lhza.hu"
+],
+"web_t": [
+961.1
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 3,
+"top": 999.3893274,
+"icao": [
+"polgári",
+"LHZK"
+],
+"icao_t": [
+992.8,
+999.4
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+992.8,
+1005.9
+],
+"tel": [
+"+36 30/496-0233",
+"+36 30/936-0477"
+],
+"tel_t": [
+992.8,
+1005.9
+],
+"web": [
+"http://lhzk.hu",
+"info@aviado.hu"
+],
+"web_t": [
+992.8,
+1005.9
+],
+"no": [
+"88"
+],
+"no_t": [
+999.4
+],
+"name": [
+"Zalakaros Repülőtér"
+],
+"name_t": [
+999.4
+],
+"town": [
+"Zalakaros"
+],
+"town_t": [
+999.4
+],
+"n": [
+"46°33'13\""
+],
+"n_t": [
+999.4
+],
+"e": [
+"17°09'04\""
+],
+"e_t": [
+999.4
+],
+"op": [
+"Aviado Kft."
+],
+"op_t": [
+999.4
+],
+"addr": [
+"8900 Zalaegerszeg, Sport u. 7."
+],
+"addr_t": [
+999.4
+],
+"rwy": [
+"02-20 800x25m"
+],
+"rwy_t": [
+999.4
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+999.4
+],
+"elev": [
+"127"
+],
+"elev_t": [
+999.4
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+999.4
+]
+},
+{
+"sec": "Polgári célú speciális repülőterek",
+"page": 3,
+"top": 1037.66935665,
+"icao": [
+"polgári",
+"-"
+],
+"icao_t": [
+1031.1,
+1037.7
+],
+"cat": [
+"célú speciális",
+"repülőtér"
+],
+"cat_t": [
+1031.1,
+1044.1
+],
+"tel": [
+"+36 30/931-1154",
+"+36 70/339-9911"
+],
+"tel_t": [
+1031.1,
+1044.1
+],
+"web": [
+"www.bakonyfly.hu",
+"bakonyfly@gmail.com"
+],
+"web_t": [
+1031.1,
+1044.1
+],
+"no": [
+"89"
+],
+"no_t": [
+1037.7
+],
+"name": [
+"Zirc Tündérmajor Airport"
+],
+"name_t": [
+1037.7
+],
+"town": [
+"Zirc"
+],
+"town_t": [
+1037.7
+],
+"n": [
+"47°15’22,9”"
+],
+"n_t": [
+1037.7
+],
+"e": [
+"17°50’12,4”"
+],
+"e_t": [
+1037.7
+],
+"op": [
+"Sipos László Jenő"
+],
+"op_t": [
+1037.7
+],
+"addr": [
+"8420 Zirc, Kápolna u. 23."
+],
+"addr_t": [
+1037.7
+],
+"rwy": [
+"02-20 400x18m"
+],
+"rwy_t": [
+1037.7
+],
+"surf": [
+"fű"
+],
+"surf_t": [
+1037.7
+],
+"elev": [
+"487"
+],
+"elev_t": [
+1037.7
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+1037.7
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 4,
+"top": 121.9493401499999,
+"name": [
+"Balassagyarmat Dr.",
+"Kenessey Albert Kórház"
+],
+"name_t": [
+115.5,
+128.5
+],
+"cat": [
+"mentőhelikopter",
+"leszállóhely"
+],
+"cat_t": [
+115.5,
+128.5
+],
+"op": [
+"Balassagyarmati Dr. Kenessey",
+"Albert Kórház-Rendelőintézet"
+],
+"op_t": [
+115.5,
+128.5
+],
+"tel": [
+"+36 35/505-050",
+"+36 30/811-4182"
+],
+"tel_t": [
+115.5,
+128.5
+],
+"rwy": [
+"FATO:",
+"N/A",
+"TLOF:"
+],
+"rwy_t": [
+115.5,
+121.9,
+128.5
+],
+"size": [
+"27x27m",
+"17x17m"
+],
+"size_t": [
+115.5,
+128.5
+],
+"no": [
+"1"
+],
+"no_t": [
+121.9
+],
+"icao": [
+"-"
+],
+"icao_t": [
+121.9
+],
+"town": [
+"Balassagyarmat"
+],
+"town_t": [
+121.9
+],
+"n": [
+"48°04'46.99\""
+],
+"n_t": [
+121.9
+],
+"e": [
+"19°18'30.47\""
+],
+"e_t": [
+121.9
+],
+"addr": [
+"2660 Balassagyarmat, Rákóczi út 125-127."
+],
+"addr_t": [
+121.9
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+121.9
+],
+"elev": [
+"160"
+],
+"elev_t": [
+121.9
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+121.9
+],
+"web": [
+"korhaz@kenessey.hu",
+"antal.attila@kenessey.hu"
+],
+"web_t": [
+121.9,
+135.0
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 4,
+"top": 184.82933790000004,
+"name": [
+"Észak-Pesti Centrum Kórház",
+"– Honvédkórház emelt",
+"szinten létesített",
+"mentőhelikopter",
+"leszállóhely"
+],
+"name_t": [
+158.7,
+171.7,
+184.8,
+197.9,
+211.0
+],
+"cat": [
+"mentőhelikopter",
+"leszállóhely"
+],
+"cat_t": [
+178.3,
+191.4
+],
+"op": [
+"Észak-Pesti Centrumkórház –",
+"Honvédkórház"
+],
+"op_t": [
+178.3,
+191.4
+],
+"tel": [
+"+36 1/465-1800",
+"+36 30/828-1091"
+],
+"tel_t": [
+178.3,
+191.4
+],
+"rwy": [
+"FATO:",
+"N/A",
+"TLOF:"
+],
+"rwy_t": [
+178.3,
+184.8,
+191.4
+],
+"size": [
+"Ø25m",
+"Ø12m"
+],
+"size_t": [
+178.3,
+191.4
+],
+"web": [
+"https://www.honvedkorhaz.hu",
+"nagy.annamaria@epc-honvedkorhaz.hu"
+],
+"web_t": [
+178.3,
+191.4
+],
+"no": [
+"2"
+],
+"no_t": [
+184.8
+],
+"icao": [
+"-"
+],
+"icao_t": [
+184.8
+],
+"town": [
+"Budapest"
+],
+"town_t": [
+184.8
+],
+"n": [
+"47°31'53\""
+],
+"n_t": [
+184.8
+],
+"e": [
+"19°04'21\""
+],
+"e_t": [
+184.8
+],
+"addr": [
+"1134 Budapest, Róbert Károly krt. 44."
+],
+"addr_t": [
+184.8
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+184.8
+],
+"elev": [
+"228"
+],
+"elev_t": [
+184.8
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+184.8
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 4,
+"top": 239.54933115000006,
+"name": [
+"Debreceni Egyetem Klinikai",
+"Központ Kenézi Gyula",
+"Campus"
+],
+"name_t": [
+226.5,
+239.5,
+252.6
+],
+"cat": [
+"mentőhelikopter",
+"leszállóhely"
+],
+"cat_t": [
+232.9,
+246.0
+],
+"tel": [
+"+36 52/512-900",
+"+36 52/512-700"
+],
+"tel_t": [
+232.9,
+246.0
+],
+"rwy": [
+"FATO:",
+"09-27",
+"TLOF:"
+],
+"rwy_t": [
+232.9,
+239.5,
+246.0
+],
+"size": [
+"27x27m",
+"15x16m"
+],
+"size_t": [
+232.9,
+246.0
+],
+"web": [
+"www.unideb.hu",
+"info@unideb.hu"
+],
+"web_t": [
+232.9,
+246.0
+],
+"no": [
+"3"
+],
+"no_t": [
+239.5
+],
+"icao": [
+"-"
+],
+"icao_t": [
+239.5
+],
+"town": [
+"Debrecen"
+],
+"town_t": [
+239.5
+],
+"n": [
+"47°32'00.6\""
+],
+"n_t": [
+239.5
+],
+"e": [
+"21°36'18.6\""
+],
+"e_t": [
+239.5
+],
+"op": [
+"Debreceni Egyetem"
+],
+"op_t": [
+239.5
+],
+"addr": [
+"4032 Debrecen, Egyetem tér 1."
+],
+"addr_t": [
+239.5
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+239.5
+],
+"elev": [
+"125"
+],
+"elev_t": [
+239.5
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+239.5
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 4,
+"top": 277.82933790000004,
+"name": [
+"Debreceni Egyetem Klinikai",
+"Központ Nagyerdei Campus"
+],
+"name_t": [
+271.2,
+284.3
+],
+"cat": [
+"mentőhelikopter",
+"leszállóhely"
+],
+"cat_t": [
+271.2,
+284.3
+],
+"tel": [
+"+36 52/512-900",
+"+36 52/512-700"
+],
+"tel_t": [
+271.2,
+284.3
+],
+"rwy": [
+"FATO:",
+"09-27",
+"TLOF:"
+],
+"rwy_t": [
+271.2,
+277.8,
+284.3
+],
+"size": [
+"21x21m",
+"aszfaltozott",
+"16x16m"
+],
+"size_t": [
+271.2,
+277.8,
+284.3
+],
+"web": [
+"www.unideb.hu",
+"info@unideb.hu"
+],
+"web_t": [
+271.2,
+284.3
+],
+"no": [
+"4"
+],
+"no_t": [
+277.8
+],
+"icao": [
+"-"
+],
+"icao_t": [
+277.8
+],
+"town": [
+"Debrecen"
+],
+"town_t": [
+277.8
+],
+"n": [
+"47°33'39.13\""
+],
+"n_t": [
+277.8
+],
+"e": [
+"21°37'37.87\""
+],
+"e_t": [
+277.8
+],
+"op": [
+"Debreceni Egyetem"
+],
+"op_t": [
+277.8
+],
+"addr": [
+"4032 Debrecen, Egyetem tér 1."
+],
+"addr_t": [
+277.8
+],
+"elev": [
+"125"
+],
+"elev_t": [
+277.8
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+277.8
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 4,
+"top": 324.2693251500001,
+"name": [
+"Borsod-Abaúj-Zemplén",
+"Vármegyei Központi Kórház",
+"és Egyetemi Oktatókórház",
+"Heliport"
+],
+"name_t": [
+304.7,
+317.8,
+330.9,
+343.9
+],
+"op": [
+"Borsod-Abaúj-Zemplén",
+"Vármegyei Központi Kórház és",
+"Egyetemi Oktatókórház"
+],
+"op_t": [
+311.2,
+324.3,
+337.3
+],
+"cat": [
+"mentőhelikopter",
+"leszállóhely"
+],
+"cat_t": [
+317.8,
+330.9
+],
+"tel": [
+"+36 46/515-200",
+"+36 70/377-7268"
+],
+"tel_t": [
+317.8,
+330.9
+],
+"rwy": [
+"FATO:",
+"N/A",
+"TLOF:"
+],
+"rwy_t": [
+317.8,
+324.3,
+330.9
+],
+"size": [
+"21,5x18m",
+"15x15m"
+],
+"size_t": [
+317.8,
+330.9
+],
+"no": [
+"5"
+],
+"no_t": [
+324.3
+],
+"icao": [
+"-"
+],
+"icao_t": [
+324.3
+],
+"town": [
+"Miskolc"
+],
+"town_t": [
+324.3
+],
+"n": [
+"48°07'15.032\""
+],
+"n_t": [
+324.3
+],
+"e": [
+"20°47'25.569\""
+],
+"e_t": [
+324.3
+],
+"addr": [
+"3526 Miskolc, Szentpéteri kapu 72-76."
+],
+"addr_t": [
+324.3
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+324.3
+],
+"elev": [
+"146"
+],
+"elev_t": [
+324.3
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+324.3
+],
+"web": [
+"igazgato@bazmkorhaz.hu"
+],
+"web_t": [
+324.3
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 4,
+"top": 378.9893184000001,
+"tel": [
+"+36 30/016-4671",
+"+36 30/016-4670",
+"+36 30/016-4669"
+],
+"tel_t": [
+365.9,
+379.0,
+392.1
+],
+"rwy": [
+"FATO:",
+"12-30 (elméleti)",
+"TLOF:"
+],
+"rwy_t": [
+365.9,
+379.0,
+392.1
+],
+"size": [
+"20.46m",
+"16x16m"
+],
+"size_t": [
+365.9,
+392.1
+],
+"name": [
+"Semmelweis Egyetem",
+"Klinikai Heliport"
+],
+"name_t": [
+372.5,
+385.6
+],
+"cat": [
+"mentőhelikopter",
+"leszállóhely"
+],
+"cat_t": [
+372.5,
+385.6
+],
+"no": [
+"6"
+],
+"no_t": [
+379.0
+],
+"icao": [
+"-"
+],
+"icao_t": [
+379.0
+],
+"town": [
+"Budapest"
+],
+"town_t": [
+379.0
+],
+"n": [
+"47°28'58.85\""
+],
+"n_t": [
+379.0
+],
+"e": [
+"19°04'56.07\""
+],
+"e_t": [
+379.0
+],
+"op": [
+"Semmelweis Egyetem"
+],
+"op_t": [
+379.0
+],
+"addr": [
+"1085 Budapest, Üllői út 26."
+],
+"addr_t": [
+379.0
+],
+"surf": [
+"beton 133,39"
+],
+"surf_t": [
+379.0
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+379.0
+],
+"web": [
+"szilvasi.zoltan@semmelweis.hu"
+],
+"web_t": [
+379.0
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 4,
+"top": 433.70933490000004,
+"op": [
+"Szegedi Tudományegyetem",
+"Szent-Györgyi Albert Klinikai",
+"Központ"
+],
+"op_t": [
+420.6,
+433.7,
+446.8
+],
+"tel": [
+"+36 62/544-000",
+"+36 30/657-9368",
+"+36 70/977-5075"
+],
+"tel_t": [
+420.6,
+433.7,
+446.8
+],
+"name": [
+"Szegedi Tudományegyetem",
+"Klinikai Heliport"
+],
+"name_t": [
+427.2,
+440.3
+],
+"cat": [
+"mentőhelikopter",
+"leszállóhely"
+],
+"cat_t": [
+427.2,
+440.3
+],
+"rwy": [
+"FATO:",
+"11-29",
+"TLOF:"
+],
+"rwy_t": [
+427.2,
+433.7,
+440.3
+],
+"size": [
+"Ø20m",
+"Ø20m"
+],
+"size_t": [
+427.2,
+440.3
+],
+"web": [
+"heliport@trainteam.eu",
+"kk265@sec.u-szeged.hu"
+],
+"web_t": [
+427.2,
+440.3
+],
+"no": [
+"7"
+],
+"no_t": [
+433.7
+],
+"icao": [
+"-"
+],
+"icao_t": [
+433.7
+],
+"town": [
+"Szeged"
+],
+"town_t": [
+433.7
+],
+"n": [
+"46°14'42.53\""
+],
+"n_t": [
+433.7
+],
+"e": [
+"20°08'51.36\""
+],
+"e_t": [
+433.7
+],
+"addr": [
+"6725 Szeged, Tisza Lajos krt. 107."
+],
+"addr_t": [
+433.7
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+433.7
+],
+"elev": [
+"105"
+],
+"elev_t": [
+433.7
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+433.7
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 4,
+"top": 496.58935514999996,
+"rwy": [
+"FATO:",
+"(hatszög)",
+"07-25",
+"TLOF:",
+"(hatszög)"
+],
+"rwy_t": [
+477.0,
+490.1,
+496.6,
+503.2,
+516.3
+],
+"size": [
+"329 m2",
+"329 m2"
+],
+"size_t": [
+477.0,
+503.2
+],
+"cat": [
+"mentőhelikopter",
+"leszállóhely"
+],
+"cat_t": [
+490.1,
+503.2
+],
+"addr": [
+"9700, Szombathely Markusovszky Lajos",
+"utca 5."
+],
+"addr_t": [
+490.1,
+503.2
+],
+"tel": [
+"+36 94/311-542",
+"+36 94/515-501"
+],
+"tel_t": [
+490.1,
+503.2
+],
+"web": [
+"www.markusovszky.hu",
+"titkarsag@markusovszky.hu"
+],
+"web_t": [
+490.1,
+503.2
+],
+"no": [
+"8"
+],
+"no_t": [
+496.6
+],
+"name": [
+"Markusovszky Kórház"
+],
+"name_t": [
+496.6
+],
+"icao": [
+"-"
+],
+"icao_t": [
+496.6
+],
+"town": [
+"Szombathely"
+],
+"town_t": [
+496.6
+],
+"n": [
+"47°14'18.15\""
+],
+"n_t": [
+496.6
+],
+"e": [
+"16°37'05.53\""
+],
+"e_t": [
+496.6
+],
+"op": [
+"Dr. Lippai Norbert főigazgató"
+],
+"op_t": [
+496.6
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+496.6
+],
+"elev": [
+"277"
+],
+"elev_t": [
+496.6
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+496.6
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 4,
+"top": 551.3093259000001,
+"name": [
+"Zalaegerszeg Kórház",
+"mentőhelikopter",
+"leszállóhely"
+],
+"name_t": [
+538.2,
+551.3,
+564.4
+],
+"cat": [
+"mentőhelikopter",
+"leszállóhely"
+],
+"cat_t": [
+544.7,
+557.8
+],
+"op": [
+"Zala Vármegyei Szent Rafael",
+"Kórház"
+],
+"op_t": [
+544.7,
+557.8
+],
+"rwy": [
+"FATO:",
+"N/A",
+"TLOF:"
+],
+"rwy_t": [
+544.7,
+551.3,
+557.8
+],
+"size": [
+"Ø27m",
+"Ø21m"
+],
+"size_t": [
+544.7,
+557.8
+],
+"no": [
+"9"
+],
+"no_t": [
+551.3
+],
+"icao": [
+"-"
+],
+"icao_t": [
+551.3
+],
+"town": [
+"Zalaegerszeg"
+],
+"town_t": [
+551.3
+],
+"n": [
+"46°50'07.5\""
+],
+"n_t": [
+551.3
+],
+"e": [
+"16°50'43.2\""
+],
+"e_t": [
+551.3
+],
+"addr": [
+"8900 Zalaegerszeg, Zrínyi M. u. 1."
+],
+"addr_t": [
+551.3
+],
+"tel": [
+"+36 92/507-500"
+],
+"tel_t": [
+551.3
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+551.3
+],
+"elev": [
+"171"
+],
+"elev_t": [
+551.3
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+551.3
+],
+"web": [
+"www.zmkorhaz.hu"
+],
+"web_t": [
+551.3
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 4,
+"top": 589.58935515,
+"rwy": [
+"FATO:",
+"N/A",
+"TLOF:"
+],
+"rwy_t": [
+583.0,
+589.6,
+596.1
+],
+"size": [
+"27x27m",
+"15x15m"
+],
+"size_t": [
+583.0,
+596.1
+],
+"no": [
+"10"
+],
+"no_t": [
+589.6
+],
+"name": [
+"Ajka Magyar Imre Kórház"
+],
+"name_t": [
+589.6
+],
+"icao": [
+"-"
+],
+"icao_t": [
+589.6
+],
+"cat": [
+"V.*"
+],
+"cat_t": [
+589.6
+],
+"town": [
+"Ajka"
+],
+"town_t": [
+589.6
+],
+"n": [
+"47°06'40.65\""
+],
+"n_t": [
+589.6
+],
+"e": [
+"17°33'50.81\""
+],
+"e_t": [
+589.6
+],
+"op": [
+"Ajkai Magyar Imre Kórház"
+],
+"op_t": [
+589.6
+],
+"addr": [
+"8401 Ajka, Korányi F. u. 1., Pf. 139"
+],
+"addr_t": [
+589.6
+],
+"tel": [
+"+36 20/237-4876"
+],
+"tel_t": [
+589.6
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+589.6
+],
+"elev": [
+"228"
+],
+"elev_t": [
+589.6
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+589.6
+],
+"web": [
+"www.korhazajka.hu"
+],
+"web_t": [
+589.6
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 4,
+"top": 627.86933865,
+"tel": [
+"+36 79/422-233",
+"+36 20/538-2593"
+],
+"tel_t": [
+621.3,
+634.3
+],
+"rwy": [
+"FATO:",
+"24-06",
+"TLOF:"
+],
+"rwy_t": [
+621.3,
+627.9,
+634.3
+],
+"size": [
+"26x26m",
+"10x10m"
+],
+"size_t": [
+621.3,
+634.3
+],
+"no": [
+"11"
+],
+"no_t": [
+627.9
+],
+"name": [
+"Baja Szent Rókus Kórház"
+],
+"name_t": [
+627.9
+],
+"icao": [
+"-"
+],
+"icao_t": [
+627.9
+],
+"cat": [
+"V.*"
+],
+"cat_t": [
+627.9
+],
+"town": [
+"Baja"
+],
+"town_t": [
+627.9
+],
+"n": [
+"46°10'33.71\""
+],
+"n_t": [
+627.9
+],
+"e": [
+"18°57'55.11\""
+],
+"e_t": [
+627.9
+],
+"op": [
+"Bajai Szent Rókus Kórház"
+],
+"op_t": [
+627.9
+],
+"addr": [
+"6500 Baja, Rókus u. 10."
+],
+"addr_t": [
+627.9
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+627.9
+],
+"elev": [
+"102"
+],
+"elev_t": [
+627.9
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+627.9
+],
+"web": [
+"www.bajakorhaz.hu"
+],
+"web_t": [
+627.9
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 4,
+"top": 666.1493221500001,
+"name": [
+"Békéscsaba Dr. Réthy Pál",
+"Kórház"
+],
+"name_t": [
+659.5,
+672.6
+],
+"rwy": [
+"FATO:",
+"N/A",
+"TLOF:"
+],
+"rwy_t": [
+659.5,
+666.1,
+672.6
+],
+"size": [
+"25x25m",
+"15x15m"
+],
+"size_t": [
+659.5,
+672.6
+],
+"web": [
+"bmkk.eu",
+"www.rethy.hu"
+],
+"web_t": [
+659.5,
+672.6
+],
+"no": [
+"12"
+],
+"no_t": [
+666.1
+],
+"icao": [
+"-"
+],
+"icao_t": [
+666.1
+],
+"cat": [
+"V.*"
+],
+"cat_t": [
+666.1
+],
+"town": [
+"Békéscsaba"
+],
+"town_t": [
+666.1
+],
+"n": [
+"46°40'57.40\""
+],
+"n_t": [
+666.1
+],
+"e": [
+"21°6'23.40\""
+],
+"e_t": [
+666.1
+],
+"op": [
+"Békés Megyei Központi Kórház"
+],
+"op_t": [
+666.1
+],
+"addr": [
+"5700 Gyula, Semmelweis u. 1."
+],
+"addr_t": [
+666.1
+],
+"tel": [
+"+36 30/530-3825"
+],
+"tel_t": [
+666.1
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+666.1
+],
+"elev": [
+"85"
+],
+"elev_t": [
+666.1
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+666.1
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 4,
+"top": 704.4293513999999,
+"rwy": [
+"FATO:",
+"N/A",
+"17,5x17,5m"
+],
+"rwy_t": [
+691.3,
+704.4,
+717.5
+],
+"size": [
+"27x27m",
+"TLOF:"
+],
+"size_t": [
+691.3,
+704.4
+],
+"name": [
+"Budapest Szent Imre",
+"Kórház"
+],
+"name_t": [
+697.8,
+710.9
+],
+"tel": [
+"+36 1/464-8701",
+"+36 20/220-0603"
+],
+"tel_t": [
+697.8,
+710.9
+],
+"no": [
+"13"
+],
+"no_t": [
+704.4
+],
+"icao": [
+"-"
+],
+"icao_t": [
+704.4
+],
+"cat": [
+"V.*"
+],
+"cat_t": [
+704.4
+],
+"town": [
+"Budapest"
+],
+"town_t": [
+704.4
+],
+"n": [
+"47°28'09.23\""
+],
+"n_t": [
+704.4
+],
+"e": [
+"19°02'06.16\""
+],
+"e_t": [
+704.4
+],
+"op": [
+"Fővárosi Szent Imre Kórház"
+],
+"op_t": [
+704.4
+],
+"addr": [
+"1115 Budapest, Tétényi út 12-16."
+],
+"addr_t": [
+704.4
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+704.4
+],
+"elev": [
+"122"
+],
+"elev_t": [
+704.4
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+704.4
+],
+"web": [
+"www.szentimrekorhaz.hu"
+],
+"web_t": [
+704.4
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 4,
+"top": 750.8693386499999,
+"rwy": [
+"FATO:",
+"N/A TLOF:",
+"átmérőjű"
+],
+"rwy_t": [
+737.8,
+750.9,
+763.9
+],
+"size": [
+"17x17m",
+"12m",
+"kör"
+],
+"size_t": [
+737.8,
+750.9,
+763.9
+],
+"name": [
+"Budapest Uzsoki Utcai",
+"Kórház"
+],
+"name_t": [
+744.4,
+757.5
+],
+"no": [
+"14"
+],
+"no_t": [
+750.9
+],
+"icao": [
+"-"
+],
+"icao_t": [
+750.9
+],
+"cat": [
+"V.*"
+],
+"cat_t": [
+750.9
+],
+"town": [
+"Budapest"
+],
+"town_t": [
+750.9
+],
+"n": [
+"47°31'15.56\""
+],
+"n_t": [
+750.9
+],
+"e": [
+"19°06'04.22\""
+],
+"e_t": [
+750.9
+],
+"op": [
+"Uzsoki Utcai Kórház"
+],
+"op_t": [
+750.9
+],
+"addr": [
+"1145 Budapest, Uzsoki utca 29-41."
+],
+"addr_t": [
+750.9
+],
+"tel": [
+"+36 70/641-2238"
+],
+"tel_t": [
+750.9
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+750.9
+],
+"elev": [
+"113"
+],
+"elev_t": [
+750.9
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+750.9
+],
+"web": [
+"www.uzsoki.hu"
+],
+"web_t": [
+750.9
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 4,
+"top": 797.4293056500001,
+"name": [
+"Fejér Vármegyei Szent",
+"György Egyetemi Oktató",
+"Kórház"
+],
+"name_t": [
+784.3,
+797.4,
+810.5
+],
+"op": [
+"Fejér Vármegyei Szent György",
+"Egyetemi Oktató Kórház"
+],
+"op_t": [
+790.8,
+803.9
+],
+"rwy": [
+"FATO:",
+"21-32",
+"TLOF:"
+],
+"rwy_t": [
+790.8,
+797.4,
+803.9
+],
+"size": [
+"15x15m",
+"15x15m"
+],
+"size_t": [
+790.8,
+803.9
+],
+"no": [
+"15"
+],
+"no_t": [
+797.4
+],
+"icao": [
+"-"
+],
+"icao_t": [
+797.4
+],
+"cat": [
+"V.*"
+],
+"cat_t": [
+797.4
+],
+"town": [
+"Székesfehérvár"
+],
+"town_t": [
+797.4
+],
+"n": [
+"47° 11' 32\""
+],
+"n_t": [
+797.4
+],
+"e": [
+"018° 26' 14\""
+],
+"e_t": [
+797.4
+],
+"addr": [
+"8000 Székesfehérvár, Seregélyes út 3."
+],
+"addr_t": [
+797.4
+],
+"tel": [
+"+36 22/535-500"
+],
+"tel_t": [
+797.4
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+797.4
+],
+"elev": [
+"118"
+],
+"elev_t": [
+797.4
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+797.4
+],
+"web": [
+"NIL"
+],
+"web_t": [
+797.4
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 4,
+"top": 835.7093348999999,
+"size": [
+"FATO:",
+"15x15m"
+],
+"size_t": [
+822.6,
+848.8
+],
+"op": [
+"Győr Petz Aladár Megyei",
+"Oktató Kórház"
+],
+"op_t": [
+829.1,
+842.2
+],
+"tel": [
+"+36 96/507-950",
+"+36 70/411-5579"
+],
+"tel_t": [
+829.1,
+842.2
+],
+"no": [
+"16"
+],
+"no_t": [
+835.7
+],
+"name": [
+"Győr Petz Aladár Kórház"
+],
+"name_t": [
+835.7
+],
+"icao": [
+"-"
+],
+"icao_t": [
+835.7
+],
+"cat": [
+"V.*"
+],
+"cat_t": [
+835.7
+],
+"town": [
+"Győr"
+],
+"town_t": [
+835.7
+],
+"n": [
+"47°40'15.29\""
+],
+"n_t": [
+835.7
+],
+"e": [
+"17°38'57.03\""
+],
+"e_t": [
+835.7
+],
+"addr": [
+"9002 Győr Pf. 92"
+],
+"addr_t": [
+835.7
+],
+"rwy": [
+"N/A 19,5x19,5m",
+"TLOF:"
+],
+"rwy_t": [
+835.7,
+848.8
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+835.7
+],
+"elev": [
+"138"
+],
+"elev_t": [
+835.7
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+835.7
+],
+"web": [
+"www.petz.gyor.hu"
+],
+"web_t": [
+835.7
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 4,
+"top": 873.98936415,
+"name": [
+"Gyula Pándy Kálmán",
+"Kórház"
+],
+"name_t": [
+867.4,
+880.5
+],
+"op": [
+"Békés Megyei Pándy Kálmán",
+"Kórház"
+],
+"op_t": [
+867.4,
+880.5
+],
+"tel": [
+"+36 66/526-526",
+"+36 30/627-4477"
+],
+"tel_t": [
+867.4,
+880.5
+],
+"rwy": [
+"FATO:",
+"N/A",
+"TLOF:"
+],
+"rwy_t": [
+867.4,
+874.0,
+880.5
+],
+"size": [
+"15x15m",
+"15x15m"
+],
+"size_t": [
+867.4,
+880.5
+],
+"no": [
+"17"
+],
+"no_t": [
+874.0
+],
+"icao": [
+"-"
+],
+"icao_t": [
+874.0
+],
+"cat": [
+"V.*"
+],
+"cat_t": [
+874.0
+],
+"town": [
+"Gyula"
+],
+"town_t": [
+874.0
+],
+"n": [
+"46°38'25.24\""
+],
+"n_t": [
+874.0
+],
+"e": [
+"21°16'33.028\""
+],
+"e_t": [
+874.0
+],
+"addr": [
+"5700 Gyula, Semmelweis u. 1."
+],
+"addr_t": [
+874.0
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+874.0
+],
+"elev": [
+"113"
+],
+"elev_t": [
+874.0
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+874.0
+],
+"web": [
+"https://bmkk.eu/"
+],
+"web_t": [
+874.0
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 4,
+"top": 912.2693019000001,
+"name": [
+"Hatvan Albert Schweitzer",
+"Kórház - Rendelőintézet"
+],
+"name_t": [
+905.7,
+918.7
+],
+"op": [
+"Albert Schweitzer Kórház -",
+"Rendelőintézet"
+],
+"op_t": [
+905.7,
+918.7
+],
+"tel": [
+"+36 37/341-033",
+"+36 70/421-6125"
+],
+"tel_t": [
+905.7,
+918.7
+],
+"rwy": [
+"FATO:",
+"N/A",
+"TLOF:"
+],
+"rwy_t": [
+905.7,
+912.3,
+918.7
+],
+"size": [
+"27x27m",
+"9x9m"
+],
+"size_t": [
+905.7,
+918.7
+],
+"no": [
+"18"
+],
+"no_t": [
+912.3
+],
+"icao": [
+"-"
+],
+"icao_t": [
+912.3
+],
+"cat": [
+"V.*"
+],
+"cat_t": [
+912.3
+],
+"town": [
+"Hatvan"
+],
+"town_t": [
+912.3
+],
+"n": [
+"47°40'18.719\""
+],
+"n_t": [
+912.3
+],
+"e": [
+"19°40'52.862\""
+],
+"e_t": [
+912.3
+],
+"addr": [
+"3000 Hatvan, Balassi Bálint u. 16."
+],
+"addr_t": [
+912.3
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+912.3
+],
+"elev": [
+"117"
+],
+"elev_t": [
+912.3
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+912.3
+],
+"web": [
+"www.askhatvan.hu"
+],
+"web_t": [
+912.3
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 4,
+"top": 950.54933115,
+"name": [
+"Kaposvár Kaposi Mór",
+"Kórház"
+],
+"name_t": [
+943.9,
+957.0
+],
+"op": [
+"Kaposvári Kaposi Mór Oktató",
+"Kórház"
+],
+"op_t": [
+943.9,
+957.0
+],
+"tel": [
+"+36 82/501-300",
+"+36 20/484-7706"
+],
+"tel_t": [
+943.9,
+957.0
+],
+"rwy": [
+"FATO:",
+"N/A",
+"TLOF:"
+],
+"rwy_t": [
+943.9,
+950.5,
+957.0
+],
+"size": [
+"Ø19m",
+"Ø19m"
+],
+"size_t": [
+943.9,
+957.0
+],
+"no": [
+"19"
+],
+"no_t": [
+950.5
+],
+"icao": [
+"-"
+],
+"icao_t": [
+950.5
+],
+"cat": [
+"V.*"
+],
+"cat_t": [
+950.5
+],
+"town": [
+"Kaposvár"
+],
+"town_t": [
+950.5
+],
+"n": [
+"46°21'36.82\""
+],
+"n_t": [
+950.5
+],
+"e": [
+"17°47'54.57\""
+],
+"e_t": [
+950.5
+],
+"addr": [
+"7400 Kaposvár, Tallián Gy. u. 30-32."
+],
+"addr_t": [
+950.5
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+950.5
+],
+"elev": [
+"173"
+],
+"elev_t": [
+950.5
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+950.5
+],
+"web": [
+"www.kmmk.hu"
+],
+"web_t": [
+950.5
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 4,
+"top": 988.8293604,
+"op": [
+"Bács-Kiskun Megyei",
+"Oktatókórház"
+],
+"op_t": [
+982.2,
+995.3
+],
+"tel": [
+"+36 76/516-700",
+"+36 76/516-727"
+],
+"tel_t": [
+982.2,
+995.3
+],
+"rwy": [
+"FATO:",
+"N/A",
+"TLOF:"
+],
+"rwy_t": [
+982.2,
+988.8,
+995.3
+],
+"size": [
+"35x35m",
+"Ø15m"
+],
+"size_t": [
+982.2,
+995.3
+],
+"no": [
+"20"
+],
+"no_t": [
+988.8
+],
+"name": [
+"Kecskemét Kórház"
+],
+"name_t": [
+988.8
+],
+"icao": [
+"-"
+],
+"icao_t": [
+988.8
+],
+"cat": [
+"V.*"
+],
+"cat_t": [
+988.8
+],
+"town": [
+"Kecskemét"
+],
+"town_t": [
+988.8
+],
+"n": [
+"46°54'29\""
+],
+"n_t": [
+988.8
+],
+"e": [
+"19°40'24\""
+],
+"e_t": [
+988.8
+],
+"addr": [
+"6000 Kecskemét, Nyíri út 38."
+],
+"addr_t": [
+988.8
+],
+"surf": [
+"beton 116,73"
+],
+"surf_t": [
+988.8
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+988.8
+],
+"web": [
+"www.kmk.hu"
+],
+"web_t": [
+988.8
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 4,
+"top": 1027.1092981499999,
+"name": [
+"Kiskunhalas Semmelweis",
+"Kórház"
+],
+"name_t": [
+1020.5,
+1033.6
+],
+"op": [
+"Semmelweis Halasi Kórház",
+"Nonprofit Kft."
+],
+"op_t": [
+1020.5,
+1033.6
+],
+"tel": [
+"+36 77/522-000",
+"+36 77/522-067"
+],
+"tel_t": [
+1020.5,
+1033.6
+],
+"rwy": [
+"FATO:",
+"N/A",
+"TLOF:"
+],
+"rwy_t": [
+1020.5,
+1027.1,
+1033.6
+],
+"size": [
+"27x27m",
+"10x10m"
+],
+"size_t": [
+1020.5,
+1033.6
+],
+"no": [
+"21"
+],
+"no_t": [
+1027.1
+],
+"icao": [
+"-"
+],
+"icao_t": [
+1027.1
+],
+"cat": [
+"V.*"
+],
+"cat_t": [
+1027.1
+],
+"town": [
+"Kiskunhalas"
+],
+"town_t": [
+1027.1
+],
+"n": [
+"46°25'59.8\""
+],
+"n_t": [
+1027.1
+],
+"e": [
+"19°28'26.8\""
+],
+"e_t": [
+1027.1
+],
+"addr": [
+"6400 Kiskunhalas, Dr. Monszpart L. u. 1."
+],
+"addr_t": [
+1027.1
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+1027.1
+],
+"elev": [
+"127"
+],
+"elev_t": [
+1027.1
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+1027.1
+],
+"web": [
+"www.halasi-korhaz.hu"
+],
+"web_t": [
+1027.1
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 4,
+"top": 1081.7093349,
+"op": [
+"Szabolcs-Szatmár-Bereg Megyei",
+"Kórházak és Egyetemi",
+"Oktatókórház Jósa András",
+"Oktatókórház"
+],
+"op_t": [
+1062.1,
+1075.2,
+1088.3,
+1101.4
+],
+"size": [
+"FATO:",
+"TLOF:"
+],
+"size_t": [
+1062.1,
+1088.3
+],
+"rwy": [
+"21,3x21,3m",
+"N/A",
+"21,3x21,3m"
+],
+"rwy_t": [
+1075.2,
+1081.7,
+1101.4
+],
+"no": [
+"22"
+],
+"no_t": [
+1081.7
+],
+"name": [
+"Nyíregyházi Kórház"
+],
+"name_t": [
+1081.7
+],
+"icao": [
+"-"
+],
+"icao_t": [
+1081.7
+],
+"cat": [
+"V.*"
+],
+"cat_t": [
+1081.7
+],
+"town": [
+"Nyíregyháza"
+],
+"town_t": [
+1081.7
+],
+"n": [
+"47°57'4.47\""
+],
+"n_t": [
+1081.7
+],
+"e": [
+"21°43'46.70\""
+],
+"e_t": [
+1081.7
+],
+"addr": [
+"4400 Nyíregyháza, Szent István u. 68."
+],
+"addr_t": [
+1081.7
+],
+"tel": [
+"+36 20/773-4391"
+],
+"tel_t": [
+1081.7
+],
+"surf": [
+"beton 132,96"
+],
+"surf_t": [
+1081.7
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+1081.7
+],
+"web": [
+"www.szszbmk.hu"
+],
+"web_t": [
+1081.7
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 5,
+"top": 69.74933564999992,
+"op": [
+"Pécsi Tudományegyetem",
+"Klinikai Központ"
+],
+"op_t": [
+63.1,
+76.2
+],
+"rwy": [
+"FATO:",
+"N/A",
+"TLOF:"
+],
+"rwy_t": [
+63.1,
+69.7,
+76.2
+],
+"size": [
+"26x26m",
+"15x15m"
+],
+"size_t": [
+63.1,
+76.2
+],
+"no": [
+"23"
+],
+"no_t": [
+69.7
+],
+"name": [
+"Pécs Klinikai Központ"
+],
+"name_t": [
+69.7
+],
+"icao": [
+"-"
+],
+"icao_t": [
+69.7
+],
+"cat": [
+"V.*"
+],
+"cat_t": [
+69.7
+],
+"town": [
+"Pécs"
+],
+"town_t": [
+69.7
+],
+"n": [
+"46°04'30.02\""
+],
+"n_t": [
+69.7
+],
+"e": [
+"18°12'18.14\""
+],
+"e_t": [
+69.7
+],
+"addr": [
+"7623 Pécs, Ifjuság u. 13."
+],
+"addr_t": [
+69.7
+],
+"tel": [
+"+36 20/982-3123"
+],
+"tel_t": [
+69.7
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+69.7
+],
+"elev": [
+"183"
+],
+"elev_t": [
+69.7
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+69.7
+],
+"web": [
+"www.kk.pte.hu"
+],
+"web_t": [
+69.7
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 5,
+"top": 108.02933114999996,
+"size": [
+"FATO:",
+"TLOF:"
+],
+"size_t": [
+94.9,
+121.1
+],
+"name": [
+"Siófok Kórház-",
+"Rendelőintézet"
+],
+"name_t": [
+101.4,
+114.5
+],
+"tel": [
+"+36 84/501-700",
+"+36 20/982-3123"
+],
+"tel_t": [
+101.4,
+114.5
+],
+"no": [
+"24"
+],
+"no_t": [
+108.0
+],
+"icao": [
+"-"
+],
+"icao_t": [
+108.0
+],
+"cat": [
+"V.*"
+],
+"cat_t": [
+108.0
+],
+"town": [
+"Siófok"
+],
+"town_t": [
+108.0
+],
+"n": [
+"46°54'03.455\""
+],
+"n_t": [
+108.0
+],
+"e": [
+"18°02'38.168\""
+],
+"e_t": [
+108.0
+],
+"op": [
+"Siófok Kórház-Rendelőintézet"
+],
+"op_t": [
+108.0
+],
+"addr": [
+"8600 Siófok, Semmelweis u. 1."
+],
+"addr_t": [
+108.0
+],
+"rwy": [
+"N/A 19,41x20m"
+],
+"rwy_t": [
+108.0
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+108.0
+],
+"elev": [
+"127"
+],
+"elev_t": [
+108.0
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+108.0
+],
+"web": [
+"www.siokorhaz.hu"
+],
+"web_t": [
+108.0
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 5,
+"top": 146.30933714999992,
+"size": [
+"FATO:",
+"11x11m"
+],
+"size_t": [
+133.2,
+159.4
+],
+"op": [
+"Csongrád Megyei Dr. Bugyi",
+"István Kórház"
+],
+"op_t": [
+139.7,
+152.8
+],
+"tel": [
+"+36 63/313-244",
+"+36 20/925-3277"
+],
+"tel_t": [
+139.7,
+152.8
+],
+"no": [
+"25"
+],
+"no_t": [
+146.3
+],
+"name": [
+"Szentes Bugyi István Kórház"
+],
+"name_t": [
+146.3
+],
+"icao": [
+"-"
+],
+"icao_t": [
+146.3
+],
+"cat": [
+"V.*"
+],
+"cat_t": [
+146.3
+],
+"town": [
+"Szentes"
+],
+"town_t": [
+146.3
+],
+"n": [
+"46°39'45\""
+],
+"n_t": [
+146.3
+],
+"e": [
+"20°15'14\""
+],
+"e_t": [
+146.3
+],
+"addr": [
+"6600 Szentes, Sima Ferenc u. 44-58., Pf. 60"
+],
+"addr_t": [
+146.3
+],
+"rwy": [
+"N/A 19,5x19,5m",
+"TLOF:"
+],
+"rwy_t": [
+146.3,
+159.4
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+146.3
+],
+"elev": [
+"80"
+],
+"elev_t": [
+146.3
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+146.3
+],
+"web": [
+"www.szentesi-korhaz.hu"
+],
+"web_t": [
+146.3
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 5,
+"top": 184.58933190000005,
+"name": [
+"Szolnok Hetényi Géza",
+"Kórház"
+],
+"name_t": [
+178.0,
+191.1
+],
+"tel": [
+"+36 56/503-710",
+"+36 56/503-660"
+],
+"tel_t": [
+178.0,
+191.1
+],
+"rwy": [
+"FATO:",
+"N/A",
+"TLOF:"
+],
+"rwy_t": [
+178.0,
+184.6,
+191.1
+],
+"size": [
+"20x20m",
+"Ø15m"
+],
+"size_t": [
+178.0,
+191.1
+],
+"no": [
+"26"
+],
+"no_t": [
+184.6
+],
+"icao": [
+"-"
+],
+"icao_t": [
+184.6
+],
+"cat": [
+"V.*"
+],
+"cat_t": [
+184.6
+],
+"town": [
+"Szolnok"
+],
+"town_t": [
+184.6
+],
+"n": [
+"47°09'20.725\""
+],
+"n_t": [
+184.6
+],
+"e": [
+"20°10'6.359\""
+],
+"e_t": [
+184.6
+],
+"op": [
+"Szolnoki Hetényi Kórház"
+],
+"op_t": [
+184.6
+],
+"addr": [
+"5000 Szolnok, Tószegi út 21."
+],
+"addr_t": [
+184.6
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+184.6
+],
+"elev": [
+"88"
+],
+"elev_t": [
+184.6
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+184.6
+],
+"web": [
+"www.hetenyikorhaz.hu"
+],
+"web_t": [
+184.6
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 5,
+"top": 222.86933865000003,
+"size": [
+"FATO:",
+"11x11m"
+],
+"size_t": [
+209.8,
+235.9
+],
+"name": [
+"Tatabánya Szent Borbála",
+"Kórház"
+],
+"name_t": [
+216.3,
+229.3
+],
+"addr": [
+"2800 Tatabánya II., Dózsa Gy. u. 77., Pf.",
+"1313"
+],
+"addr_t": [
+216.3,
+229.3
+],
+"tel": [
+"+36 34/515-444",
+"+36 34/515-476"
+],
+"tel_t": [
+216.3,
+229.3
+],
+"no": [
+"27"
+],
+"no_t": [
+222.9
+],
+"icao": [
+"-"
+],
+"icao_t": [
+222.9
+],
+"cat": [
+"V.*"
+],
+"cat_t": [
+222.9
+],
+"town": [
+"Tatabánya"
+],
+"town_t": [
+222.9
+],
+"n": [
+"47°34'51.591\""
+],
+"n_t": [
+222.9
+],
+"e": [
+"18°23'42.360\""
+],
+"e_t": [
+222.9
+],
+"op": [
+"Szent Borbála Kórház"
+],
+"op_t": [
+222.9
+],
+"rwy": [
+"N/A 19,41x19,41m",
+"TLOF:"
+],
+"rwy_t": [
+222.9,
+235.9
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+222.9
+],
+"elev": [
+"146"
+],
+"elev_t": [
+222.9
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+222.9
+],
+"web": [
+"www.tatabanyakorhaz.hu"
+],
+"web_t": [
+222.9
+]
+},
+{
+"sec": "Mentőhelikopter-leszállóhelyek",
+"page": 5,
+"top": 261.14934465,
+"name": [
+"Veszprémi Csolnoky Ferenc",
+"Kórház"
+],
+"name_t": [
+254.5,
+267.6
+],
+"rwy": [
+"FATO:",
+"N/A",
+"TLOF:"
+],
+"rwy_t": [
+254.5,
+261.1,
+267.6
+],
+"size": [
+"Ø24m",
+"Ø24m"
+],
+"size_t": [
+254.5,
+267.6
+],
+"no": [
+"28"
+],
+"no_t": [
+261.1
+],
+"icao": [
+"-"
+],
+"icao_t": [
+261.1
+],
+"cat": [
+"V.*"
+],
+"cat_t": [
+261.1
+],
+"town": [
+"Veszprém"
+],
+"town_t": [
+261.1
+],
+"n": [
+"47°05'23.186\""
+],
+"n_t": [
+261.1
+],
+"e": [
+"17°54'37.287\""
+],
+"e_t": [
+261.1
+],
+"op": [
+"Csolnoky Ferenc Kórház"
+],
+"op_t": [
+261.1
+],
+"addr": [
+"8200 Veszprém, Kórház u. 1."
+],
+"addr_t": [
+261.1
+],
+"tel": [
+"+36 88/556-000"
+],
+"tel_t": [
+261.1
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+261.1
+],
+"elev": [
+"273,4"
+],
+"elev_t": [
+261.1
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+261.1
+],
+"web": [
+"www.vmkorhaz.hu"
+],
+"web_t": [
+261.1
+]
+},
+{
+"sec": "Feltöltőhelyek",
+"page": 5,
+"top": 375.98934165000003,
+"icao": [
+"kód",
+"-"
+],
+"icao_t": [
+341.1,
+376.0
+],
+"n": [
+"ARP N",
+"46°56'58\""
+],
+"n_t": [
+341.1,
+376.0
+],
+"e": [
+"ARP E",
+"17°52'25.4\""
+],
+"e_t": [
+341.1,
+376.0
+],
+"rwy": [
+"azonosító",
+"FATO:",
+"N/A",
+"TLOF:"
+],
+"rwy_t": [
+341.1,
+369.4,
+376.0,
+382.5
+],
+"size": [
+"mérete",
+"21x21m TLOF:",
+"12x12m FATO:"
+],
+"size_t": [
+341.1,
+369.4,
+382.5
+],
+"surf": [
+"felülete",
+"beton",
+"fű"
+],
+"surf_t": [
+341.1,
+369.4,
+382.5
+],
+"freq": [
+"[MHz]",
+"128,150"
+],
+"freq_t": [
+341.1,
+376.0
+],
+"elev": [
+"Elev/m",
+"133"
+],
+"elev_t": [
+347.1,
+376.0
+],
+"name": [
+"Balatonfüred Légimentő",
+"Bázis"
+],
+"name_t": [
+369.4,
+382.5
+],
+"op": [
+"Magyar Légimentő Nonprofit",
+"Kft."
+],
+"op_t": [
+369.4,
+382.5
+],
+"tel": [
+"+36 23/804-810",
+"+36 70/642-0880"
+],
+"tel_t": [
+369.4,
+382.5
+],
+"no": [
+"1"
+],
+"no_t": [
+376.0
+],
+"cat": [
+"feltöltőhely"
+],
+"cat_t": [
+376.0
+],
+"town": [
+"Balatonfüred"
+],
+"town_t": [
+376.0
+],
+"addr": [
+"2040 Budaörs, Légimentő út 8."
+],
+"addr_t": [
+376.0
+],
+"web": [
+"heliport@airambulance.hu"
+],
+"web_t": [
+376.0
+]
+},
+{
+"sec": "Feltöltőhelyek",
+"page": 5,
+"top": 414.26934765,
+"op": [
+"Magyar Légimentő Nonprofit",
+"Kft."
+],
+"op_t": [
+407.7,
+420.7
+],
+"rwy": [
+"FATO:",
+"N/A",
+"TLOF:"
+],
+"rwy_t": [
+407.7,
+414.3,
+420.7
+],
+"size": [
+"21x21m",
+"15x15m"
+],
+"size_t": [
+407.7,
+420.7
+],
+"no": [
+"2"
+],
+"no_t": [
+414.3
+],
+"name": [
+"Budaörs Légimentő Bázis"
+],
+"name_t": [
+414.3
+],
+"icao": [
+"-"
+],
+"icao_t": [
+414.3
+],
+"cat": [
+"feltöltőhely"
+],
+"cat_t": [
+414.3
+],
+"town": [
+"Budapest"
+],
+"town_t": [
+414.3
+],
+"n": [
+"47° 27’16 ”"
+],
+"n_t": [
+414.3
+],
+"e": [
+"18° 54’ 26”"
+],
+"e_t": [
+414.3
+],
+"addr": [
+"2040 Budaörs, Légimentő út 8."
+],
+"addr_t": [
+414.3
+],
+"tel": [
+"+36 23/804-810"
+],
+"tel_t": [
+414.3
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+414.3
+],
+"elev": [
+"152"
+],
+"elev_t": [
+414.3
+],
+"freq": [
+"128,150"
+],
+"freq_t": [
+414.3
+],
+"web": [
+"heliport@airambulance.hu"
+],
+"web_t": [
+414.3
+]
+},
+{
+"sec": "Feltöltőhelyek",
+"page": 5,
+"top": 452.54933115000006,
+"op": [
+"Magyar Légimentő Nonprofit",
+"Kft"
+],
+"op_t": [
+445.9,
+459.0
+],
+"rwy": [
+"FATO:",
+"35-17",
+"TLOF:"
+],
+"rwy_t": [
+445.9,
+452.5,
+459.0
+],
+"size": [
+"Ø20m",
+"Ø20m"
+],
+"size_t": [
+445.9,
+459.0
+],
+"no": [
+"3"
+],
+"no_t": [
+452.5
+],
+"name": [
+"Marcali Légimentő Bázis"
+],
+"name_t": [
+452.5
+],
+"icao": [
+"-"
+],
+"icao_t": [
+452.5
+],
+"cat": [
+"feltöltőhely"
+],
+"cat_t": [
+452.5
+],
+"town": [
+"Marcali"
+],
+"town_t": [
+452.5
+],
+"n": [
+"46°35’22”"
+],
+"n_t": [
+452.5
+],
+"e": [
+"017°25’18\""
+],
+"e_t": [
+452.5
+],
+"addr": [
+"2040 Budaörs, Légimentő út 8."
+],
+"addr_t": [
+452.5
+],
+"tel": [
+"+36 23/804-810"
+],
+"tel_t": [
+452.5
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+452.5
+],
+"elev": [
+"125,2"
+],
+"elev_t": [
+452.5
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+452.5
+],
+"web": [
+"heliport@airambulance.hu"
+],
+"web_t": [
+452.5
+]
+},
+{
+"sec": "Feltöltőhelyek",
+"page": 5,
+"top": 490.82931465000013,
+"op": [
+"Magyar Légimentő Nonprofit",
+"Kft."
+],
+"op_t": [
+484.2,
+497.3
+],
+"rwy": [
+"FATO:",
+"34-13",
+"TLOF:"
+],
+"rwy_t": [
+484.2,
+490.8,
+497.3
+],
+"size": [
+"Ø20m",
+"Ø20m"
+],
+"size_t": [
+484.2,
+497.3
+],
+"no": [
+"4"
+],
+"no_t": [
+490.8
+],
+"name": [
+"Miskolc Légimentő Bázis"
+],
+"name_t": [
+490.8
+],
+"icao": [
+"-"
+],
+"icao_t": [
+490.8
+],
+"cat": [
+"feltöltőhely"
+],
+"cat_t": [
+490.8
+],
+"town": [
+"Miskolc I."
+],
+"town_t": [
+490.8
+],
+"n": [
+"48°07'50.57\""
+],
+"n_t": [
+490.8
+],
+"e": [
+"20°47'29.77\""
+],
+"e_t": [
+490.8
+],
+"addr": [
+"2040 Budaörs, Légimentő út 8."
+],
+"addr_t": [
+490.8
+],
+"tel": [
+"+36 23/804-810"
+],
+"tel_t": [
+490.8
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+490.8
+],
+"elev": [
+"118,4"
+],
+"elev_t": [
+490.8
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+490.8
+],
+"web": [
+"heliport@airambulance.hu"
+],
+"web_t": [
+490.8
+]
+},
+{
+"sec": "Feltöltőhelyek",
+"page": 5,
+"top": 529.1093439,
+"op": [
+"Magyar Légimentő Nonprofit",
+"Kft"
+],
+"op_t": [
+522.5,
+535.6
+],
+"rwy": [
+"FATO:",
+"01-14",
+"TLOF:"
+],
+"rwy_t": [
+522.5,
+529.1,
+535.6
+],
+"size": [
+"Ø20m",
+"Ø20m"
+],
+"size_t": [
+522.5,
+535.6
+],
+"no": [
+"5"
+],
+"no_t": [
+529.1
+],
+"name": [
+"Szekszárd Légimentő Bázis"
+],
+"name_t": [
+529.1
+],
+"icao": [
+"-"
+],
+"icao_t": [
+529.1
+],
+"cat": [
+"feltöltőhely"
+],
+"cat_t": [
+529.1
+],
+"town": [
+"Szekszárd"
+],
+"town_t": [
+529.1
+],
+"n": [
+"46°21’22”"
+],
+"n_t": [
+529.1
+],
+"e": [
+"18°43’36”"
+],
+"e_t": [
+529.1
+],
+"addr": [
+"2040 Budaörs, Légimentő út 8."
+],
+"addr_t": [
+529.1
+],
+"tel": [
+"+36 23/804-810"
+],
+"tel_t": [
+529.1
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+529.1
+],
+"elev": [
+"90,93"
+],
+"elev_t": [
+529.1
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+529.1
+],
+"web": [
+"heliport@airambulance.hu"
+],
+"web_t": [
+529.1
+]
+},
+{
+"sec": "Feltöltőhelyek",
+"page": 5,
+"top": 567.3893274000001,
+"op": [
+"Magyar Légimentő Nonprofit",
+"Kft"
+],
+"op_t": [
+560.8,
+573.9
+],
+"rwy": [
+"FATO:",
+"15-33",
+"TLOF:"
+],
+"rwy_t": [
+560.8,
+567.4,
+573.9
+],
+"size": [
+"21x21m",
+"8x8m"
+],
+"size_t": [
+560.8,
+573.9
+],
+"no": [
+"6"
+],
+"no_t": [
+567.4
+],
+"name": [
+"Szentes Légimentő Bázis"
+],
+"name_t": [
+567.4
+],
+"icao": [
+"-"
+],
+"icao_t": [
+567.4
+],
+"cat": [
+"feltöltőhely"
+],
+"cat_t": [
+567.4
+],
+"town": [
+"Szentes"
+],
+"town_t": [
+567.4
+],
+"n": [
+"46°37'00\""
+],
+"n_t": [
+567.4
+],
+"e": [
+"20°17'01\""
+],
+"e_t": [
+567.4
+],
+"addr": [
+"2040 Budaörs, Légimentő út 8."
+],
+"addr_t": [
+567.4
+],
+"tel": [
+"+36 23/804-810"
+],
+"tel_t": [
+567.4
+],
+"surf": [
+"beton"
+],
+"surf_t": [
+567.4
+],
+"elev": [
+"83,6"
+],
+"elev_t": [
+567.4
+],
+"freq": [
+"NIL"
+],
+"freq_t": [
+567.4
+],
+"web": [
+"heliport@airambulance.hu"
+],
+"web_t": [
+567.4
+]
+}
+]

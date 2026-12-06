@@ -1,0 +1,668 @@
+# FIC térkép – automatikus tesztek (pytest + Playwright).
+# Futtatás helyben:  cd public && SRVDIR=. python3 ../tests/srv3.py &   majd   pytest -q tests/ci
+# A BASE környezeti változóval más cím is tesztelhető (pl. BASE=https://bryellecollection.com/fic/).
+import os, re, pytest
+from playwright.sync_api import sync_playwright
+
+BASE = os.environ.get('BASE', 'http://localhost:8791/')
+IGNORE = ('arcgis', 'openstreetmap', 'opentopomap', 'wikipedia', 'wikimedia', 'api/', 'tile')
+
+
+@pytest.fixture(scope='module')
+def browser():
+    with sync_playwright() as p:
+        b = p.chromium.launch()
+        yield b
+        b.close()
+
+
+def open_page(browser, path='', w=1400, h=900, theme=None):
+    pg = browser.new_page(viewport={'width': w, 'height': h})
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(BASE + path)
+    pg.evaluate("t => { localStorage.clear(); if (t !== null) localStorage.setItem('ficTheme', t); }", theme)
+    pg.reload()
+    pg.wait_for_timeout(2500)
+    return pg, errs
+
+
+def test_home_loads_and_nav(browser):
+    pg, errs = open_page(browser)
+    assert 'AIRAC' in pg.inner_text('#ftr')
+    strips = pg.evaluate("document.querySelectorAll('#tabs.home button.strip').length")
+    assert strips == 11  # a Források fül csak admin kóddal látszik
+    groups = pg.evaluate("[...document.querySelectorAll('#tabs.home .grp')].map(g => g.textContent)")
+    assert groups == ['Térkép', 'Eszközök', 'Adatok', 'Tanulás', 'Egyéb']
+    assert not errs, errs
+
+
+def test_sources_tab_admin_only(browser):
+    pg = browser.new_page(viewport={'width': 1400, 'height': 900})
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    mock_api(pg)
+    pg.goto(BASE)
+    pg.evaluate("localStorage.clear(); sessionStorage.clear(); localStorage.setItem('ficTab', 'info')")
+    pg.reload()
+    pg.wait_for_timeout(2500)
+    has_info = "[...document.querySelectorAll('#tabs.home button.strip .cd')].some(e => e.textContent === 'AIS')"
+    # látogató: nincs Források a menüben, a mentett fül sem nyílik meg, közvetlen hívásra is a menü marad
+    assert pg.evaluate("document.getElementById('tabs').className") == 'home'
+    assert pg.evaluate(has_info) is False
+    pg.evaluate("window.__showTabN('info')")
+    assert pg.evaluate("document.getElementById('tabs').className") == 'home'
+    pg.keyboard.press('/')
+    pg.keyboard.type('forras')
+    pg.wait_for_timeout(300)
+    assert pg.locator('#qr .qcmd').count() == 0
+    pg.keyboard.press('Escape')
+    # admin (mockolt API, helyi tesztkód): megjelenik és megnyitható
+    pg.evaluate("window.__showTabN('admin')")
+    pg.wait_for_timeout(300)
+    pg.fill('#admC', 'teszt-kod-lokalis')  # helyi, mockolt teszt – nem valódi kód
+    pg.click('#admGo')
+    pg.wait_for_timeout(600)
+    pg.evaluate("window.__showTab(-1)")
+    assert pg.evaluate(has_info) is True
+    pg.evaluate("window.__showTabN('info')")
+    assert pg.evaluate("(document.querySelector('#tabs.in .tx') || {}).textContent") == 'Források'
+    # újratöltés admin nélkül: a menü marad; a fejléc 🔒 gombjával belépve a mentett Források fül megnyílik
+    pg.evaluate("sessionStorage.clear()")
+    pg.reload()
+    pg.wait_for_timeout(2500)
+    assert pg.evaluate("document.getElementById('tabs').className") == 'home'
+    pg.click('#admLock')
+    pg.fill('#admMi', 'teszt-kod-lokalis')  # helyi, mockolt teszt – nem valódi kód
+    pg.click('#admMo')
+    pg.wait_for_timeout(600)
+    assert pg.evaluate("(document.querySelector('#tabs.in .tx') || {}).textContent") == 'Források'
+    # kilépés után visszaesik a menübe
+    pg.click('#admLock')
+    pg.wait_for_timeout(200)
+    assert pg.evaluate("document.getElementById('tabs').className") == 'home'
+    assert pg.evaluate(has_info) is False
+    assert not errs, errs
+
+
+def test_search_menu_command(browser):
+    pg, errs = open_page(browser)
+    pg.keyboard.press('/')
+    pg.keyboard.type('frek')
+    pg.wait_for_timeout(300)
+    pg.keyboard.press('Enter')
+    pg.wait_for_timeout(600)
+    assert pg.evaluate("(document.querySelector('#tabs.in .tx') || {}).textContent") == 'Frekvenciák'
+    assert not errs, errs
+
+
+def test_layer_filter_and_tiz_layer(browser):
+    pg, errs = open_page(browser)
+    pg.evaluate("window.__showTabN('map')")
+    pg.wait_for_timeout(300)
+    assert pg.locator('input[data-l=aptT]').count() == 1
+    pg.fill('#lyq', 'TRA')
+    pg.wait_for_timeout(300)
+    vis = pg.evaluate("[...document.querySelectorAll('#layers details.lg')].filter(d => d.style.display !== 'none').length")
+    assert 1 <= vis <= 3
+    pg.fill('#lyq', 'xyzqw')
+    pg.wait_for_timeout(200)
+    assert pg.evaluate("getComputedStyle(document.getElementById('lyqn')).display") == 'block'
+    pg.evaluate("i => { i = document.querySelector('input[data-l=aptT]'); i.checked = true; i.dispatchEvent(new Event('change', { bubbles:true })); }")
+    pg.fill('#lyq', '')
+    pg.wait_for_timeout(600)
+    codes = pg.evaluate("[...new Set([...document.querySelectorAll('#map text')].map(t => (t.textContent.match(/\\bLH(BC|DC|NY|PP|PR|SM|UD)\\b/) || [''])[0]).filter(Boolean))].sort()")
+    assert codes == ['LHBC', 'LHDC', 'LHNY', 'LHPP', 'LHPR', 'LHSM', 'LHUD']
+    assert not errs, errs
+
+
+def test_box_pinning(browser):
+    pg, errs = open_page(browser)
+    pg.evaluate("document.getElementById('smartBox').click()")
+    m = pg.locator('#map').bounding_box()
+    for _ in range(6):
+        pg.mouse.move(m['x'] + m['width'] * .5, m['y'] + m['height'] * .5)
+        pg.mouse.wheel(0, -300)
+        pg.wait_for_timeout(100)
+    pg.evaluate("document.getElementById('pinBox').click()")
+    pg.wait_for_timeout(700)
+    assert pg.evaluate("document.querySelectorAll('#map line[id^=ld]').length") == 54
+    assert not errs, errs
+
+
+def test_sector_default_alt_and_flash(browser):
+    pg, errs = open_page(browser)
+    pg.evaluate("window.__showTabN('sec')")
+    pg.wait_for_timeout(300)
+    assert pg.input_value('#sxA') == '2000'
+    pg.fill('#sxP', 'ABULI')
+    pg.dispatch_event('#sxP', 'input')
+    pg.locator('#sxJ0').click()
+    pg.wait_for_timeout(600)
+    assert pg.evaluate("document.querySelectorAll('#map animate').length") >= 2
+    assert not errs, errs
+
+
+def test_sector_select_highlights_without_zoom(browser):
+    pg, errs = open_page(browser)
+    pg.evaluate("window.__showTabN('sec')")
+    pg.wait_for_timeout(300)
+    # a LoA-jegyzetek a Források fülön vannak, nem a Szektor fülön
+    assert pg.evaluate("!!document.querySelector('.tabpane.on details.sec[data-k=\"LoA-jegyzetek\"]')") is False
+    vb0 = pg.evaluate("document.getElementById('map').getAttribute('viewBox')")
+    pg.click('#sxP')
+    pg.keyboard.type('ABU')
+    pg.wait_for_timeout(200)
+    pg.locator('#sxM .sxi').first.dispatch_event('mousedown')
+    pg.wait_for_timeout(400)
+    assert pg.evaluate("document.getElementById('map').getAttribute('viewBox')") == vb0
+    assert pg.evaluate("document.querySelectorAll('#map animate').length") >= 2
+    # nézeten kívüli pont: nyíl a térkép szélén
+    pg.evaluate("window.__setView([0, 0, 0.5, 0.35])")
+    pg.fill('#sxP', 'DIMLO')
+    pg.keyboard.press('Enter')
+    pg.wait_for_timeout(400)
+    assert pg.evaluate("[...document.querySelectorAll('#map circle')].some(c => c.getAttribute('fill') === '#e91e63')")
+    assert not errs, errs
+
+
+def test_route_planner(browser):
+    pg, errs = open_page(browser)
+    pg.evaluate("window.__rtAuto()")
+    pg.wait_for_timeout(400)
+    pg.fill('#rtad', 'LHBP'); pg.dispatch_event('#rtad', 'change'); pg.wait_for_timeout(200)
+    pg.fill('#rtas', 'LHSM'); pg.dispatch_event('#rtas', 'change'); pg.wait_for_timeout(300)
+    assert pg.input_value('#rtad') == 'LHBP' and pg.input_value('#rtas') == 'LHSM'
+    pg.fill('#rttx', 'N0100A030 LHBP DCT GYR DCT LHSM')
+    pg.click('#rtgo')
+    pg.wait_for_timeout(600)
+    labels = pg.evaluate("[...document.querySelectorAll('#rtsvg text')].map(t => t.textContent).join(' ')")
+    assert 'A005' in labels and 'A030' in labels   # LHBP 495 ft terepszintről indul
+    assert not errs, errs
+
+
+def test_subpages(browser):
+    pg, errs = open_page(browser, 'repterek')
+    chips = pg.evaluate("[...document.querySelectorAll('#fl button')].map(b => b.textContent).join('|')")
+    assert 'TIZ-ek (7)' in chips
+    pg.fill('#q', 'LHUD'); pg.dispatch_event('#q', 'input'); pg.wait_for_timeout(400)
+    assert 'VFR érkező' in pg.inner_text('.card')
+    assert pg.evaluate("document.documentElement.classList.contains('fsub')")
+    for path in ('frekvenciak', 'lajstrom', 'tipusok'):
+        p2, e2 = open_page(browser, path)
+        assert p2.evaluate("document.querySelectorAll('header h1 .cd').length") == 1
+        assert not e2, e2
+    assert not errs, errs
+
+
+def test_dark_theme_and_mobile(browser):
+    pg, errs = open_page(browser, theme='th-dark')
+    assert pg.evaluate("document.body.classList.contains('th-dark')")
+    m, e2 = open_page(browser, w=400, h=820)
+    m.locator('#fab').click(); m.wait_for_timeout(400)
+    m.locator('#ctlX').click(); m.wait_for_timeout(400)
+    assert not m.evaluate("document.body.classList.contains('menu')")
+    assert not errs and not e2, (errs, e2)
+
+
+def mock_api(pg, review=None, scores=None):
+    """Worker-API helyettesítése a statikus tesztszerveren (state/admin/review/scores)."""
+    import json
+    rv = {'items': dict(review or {})}
+
+    def h(route):
+        u, m = route.request.url, route.request.method
+        if '/api/state' in u:
+            return route.fulfill(json={'rev': 0, 'adm': True, 'json': '{}', 'layout': '{}'})
+        if '/api/admin' in u:
+            return route.fulfill(json={'ok': True})
+        if '/api/review' in u:
+            if m == 'POST':
+                b = json.loads(route.request.post_data or '{}')
+                if b.get('st') == 'clear':
+                    rv['items'].pop(b['k'], None)
+                else:
+                    rv['items'][b['k']] = {'st': b['st'], 'note': b.get('note', ''), 'by': b.get('by', ''), 'at': 1764800000000}
+            return route.fulfill(json={'items': rv['items'], 'adm': True})
+        if '/api/scores' in u:
+            return route.fulfill(json=scores or {})
+        return route.continue_()
+    pg.route('**/api/**', h)
+    return rv
+
+
+def test_review_mode(browser):
+    pg = browser.new_page(viewport={'width': 1400, 'height': 900})
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    rv = mock_api(pg, review={'pt:ABULI': {'st': 'ok', 'at': 1764800000000}})
+    pg.goto(BASE)
+    pg.evaluate("localStorage.clear(); sessionStorage.clear()")
+    pg.reload()
+    pg.wait_for_timeout(2500)
+    # látogató: a lektorált pont jelvénye látszik a kattintási ablakban (név/megjegyzés nélkül)
+    h = pg.evaluate("window.__infoAt(48.4842, 20.486666666666668)")
+    assert 'Lektorálva' in h and 'ABULI' in h and 'Lektorálás' not in h
+    pg.evaluate("window.__showTabN('admin')")
+    pg.wait_for_timeout(300)
+    pg.fill('#admC', 'teszt-kod-lokalis')  # helyi, mockolt teszt – nem valódi kód
+    pg.click('#admGo')
+    pg.wait_for_timeout(800)
+    assert pg.locator('#rvOn').count() == 1
+    assert 'Ki-/belépő pontok' in pg.inner_text('#rvAdm')
+    assert re.search(r'Ki-/belépő pontok 1/\d+', pg.inner_text('#rvAdm'))
+    pg.fill('#rvBy', 'Teszt Lektor')
+    pg.dispatch_event('#rvBy', 'change')
+    pg.check('#rvOn')
+    pg.wait_for_timeout(300)
+    # hibás jelölés megjegyzés nélkül nem megy át
+    first = pg.locator('#rvAdm .rvc').first
+    first.locator('[data-rvs=err]').click()
+    pg.wait_for_timeout(300)
+    assert not any(v['st'] == 'err' for v in rv['items'].values())
+    first.locator('.rvn').fill('LoA szerint 5500 ft')
+    first.locator('[data-rvs=err]').click()
+    pg.wait_for_timeout(600)
+    errs_items = [k for k, v in rv['items'].items() if v['st'] == 'err']
+    assert len(errs_items) == 1 and rv['items'][errs_items[0]]['by'] == 'Teszt Lektor'
+    assert 'Jelzett hibák (1)' in pg.inner_text('#rvAdm')
+    # térképes jelölők lektori módban
+    pg.evaluate("window.__showTabN('map')")
+    pg.wait_for_timeout(400)
+    assert pg.evaluate("document.querySelectorAll('svg circle[fill=\"#1e8449\"]').length") >= 1
+    assert not errs, errs
+
+
+def test_quiz_leaderboards(browser):
+    pg = browser.new_page(viewport={'width': 1400, 'height': 900})
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    sc = {'nb': [{'n': 'Anna', 'p': 90, 's': 9, 't': 10, 'at': 1764800000000}, {'n': 'Béla', 'p': 70, 's': 7, 't': 10, 'at': 1764800000001}]}
+    mock_api(pg, scores=sc)
+    pg.goto(BASE)
+    pg.evaluate("localStorage.clear()")
+    pg.reload()
+    pg.wait_for_timeout(2500)
+    pg.evaluate("window.__showTabN('quiz')")
+    pg.wait_for_timeout(600)
+    g = pg.inner_text('#qzG')
+    assert 'Anna' in g and '90%' in g and 'Béla' in g
+    assert not errs, errs
+
+
+def test_traffic_info_drill(browser):
+    pg = browser.new_page(viewport={'width': 1400, 'height': 950})
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    posted = []
+    mock_api(pg)
+    pg.on('request', lambda r: posted.append(r.post_data) if '/api/scores' in r.url and r.method == 'POST' else None)
+    pg.goto(BASE + '#forgalom')
+    pg.evaluate("localStorage.clear()")
+    pg.reload()
+    pg.wait_for_timeout(3000)
+    assert pg.locator('#tiGo').count() == 1
+    # generátor: óraállás és irány konzisztens a geometriával
+    bad = pg.evaluate("""(() => { let n = 0; for (let i = 0; i < 300; i++) { const g = window.__tiGen(2);
+        const rel = ((Math.atan2(g.tx, g.ty) * 180 / Math.PI - g.ot) % 360 + 360) % 360; const cl = Math.round(rel / 30) % 12 || 12;
+        if (cl !== g.cl || g.d < 2 || g.d > 9) n++; } return n; })()""")
+    assert bad == 0
+    # konfliktus-arány és -feltétel; címkebecslés: nincs átfedés, a szkópon belül marad
+    st = pg.evaluate("""(() => { let nc = 0, badc = 0, ovl = 0, out = 0; for (let i = 0; i < 400; i++) { const g = window.__tiGen(2); if (g.nc) nc++; else if (!(g.cpa.t > 0.8 && g.cpa.t < 6 && g.cpa.d < 2 && Math.abs(g.cpa.dz) <= 900)) badc++;
+        const L = window.__tiLay(g), a = L.own, b = L.tgt; if (!(a.x1 < b.x0 || b.x1 < a.x0 || a.y1 < b.y0 || b.y1 < a.y0)) ovl++; [a, b].forEach(q => { [[q.x0,q.y0],[q.x1,q.y1],[q.x0,q.y1],[q.x1,q.y0]].forEach(p => { if (Math.hypot(p[0], p[1]) > 10.4) out++; }); }); }
+        const n = window.__tiGen(2, null, true); return { nc, badc, ovl, out, ncOk: n.nc && (n.cpa.t <= 0 || n.cpa.d > 4) }; })()""")
+    assert st['badc'] == 0 and st['ovl'] == 0 and st['out'] == 0 and st['ncOk'] and st['nc'] <= 20, st
+    # valós helyszín: a saját gép a G légtér plafonja alatt (BFIC), Magyarországon belül
+    lc = pg.evaluate("""(() => { let bad = 0, n = 0; for (let i = 0; i < 40; i++) { const l = window.__tiLoc(); if (!l) continue; n++; const g = window.__tiGen(2, null, false, l.ceil); if (!(g.oalt <= l.ceil - 500 && l.ceil >= 2500)) bad++; } return { n, bad }; })()""")
+    assert lc['n'] >= 35 and lc['bad'] == 0, lc
+    pg.select_option('#tiN', '5')
+    pg.fill('#tiNm', 'Teszt')
+    pg.click('#tiGo')
+    pg.wait_for_timeout(150)
+    # távolságkörök: alapból ki, feladat közben kapcsolható (R / gomb), megjegyzi
+    assert pg.locator('#tiSvg circle.tirg').count() == 0 and pg.locator('#tiSvg .tisb').count() == 1
+    pg.click('#tiRg')
+    assert pg.locator('#tiSvg circle.tirg').count() == 5
+    pg.keyboard.press('r')
+    assert pg.locator('#tiSvg circle.tirg').count() == 0
+    pg.keyboard.press('r')
+    assert pg.evaluate("localStorage.getItem('ficTiRing')") == '1'
+    # QDM: saját gép, majd a forgalom – vonal, távolság, irányszög az elsőtől a második felé
+    c = pg.evaluate("window.__tiCur()")
+    to_px = "([x, y]) => { const sv = document.querySelector('#tiSvg svg'), p = sv.createSVGPoint(); p.x = x; p.y = -y; const q = p.matrixTransform(sv.getScreenCTM()); return [q.x, q.y]; }"
+    pg.click('#tiQd')
+    pg.mouse.click(*pg.evaluate(to_px, [0.25, -0.2]))
+    pg.mouse.click(*pg.evaluate(to_px, [c['tx'] + 0.2, c['ty'] + 0.15]))
+    import math
+    brg = round(math.degrees(math.atan2(c['tx'], c['ty'])) % 360) % 360 or 360
+    txt = pg.inner_text('#tiQdTx')
+    assert c['ocs'] in txt and c['tcs'] in txt and ('%03d°' % brg) in txt and ('%.1f NM' % c['d']).replace('.', ',') in txt, txt
+    assert pg.locator('#tiSvg g.tiqd line').count() == 1
+    pg.click('#tiQd')
+    assert pg.locator('#tiSvg g.tiqd').count() == 0
+    for i in range(5):
+        pg.wait_for_timeout(150)
+        c = pg.evaluate("window.__tiCur()")
+        # a címkék nem fedik egymást (valódi, kirajzolt méretekkel)
+        ov = pg.evaluate("""(() => { const a = document.querySelector('#tiSc g.tlo').getBBox(), b = document.querySelector('#tiSc g.tlt').getBBox();
+            return !(a.x + a.width < b.x || b.x + b.width < a.x || a.y + a.height < b.y || b.y + b.height < a.y); })()""")
+        assert not ov
+        if c['nc']:
+            pg.click('.tinc')
+            assert 'nem mérvadó' in pg.inner_text('#tiPh')
+        else:
+            pg.click('g.cb[data-cl="%d"]' % c['cl'])
+            pg.click('.tich[data-g=alt] button[data-v="%d"]' % c['talt'])
+            pg.click('.tich[data-g=dir] button[data-v="%s"]' % c['dir'])
+            pg.click('.tich[data-g=typ] button[data-v="%s"]' % c['tac'][0])
+            if i % 2:
+                pg.click('.tich[data-g=dm] button[data-v="%d"]' % max(1, round(c['cpa']['t'])))
+            else:
+                pg.click('.tich[data-g=d] button[data-v="%d"]' % round(c['d']))
+            if c['vt'] != 'lvl':
+                pg.click('.tich[data-g=vt] button[data-v="%s"]' % c['vt'])
+            ph = pg.inner_text('#tiPh')
+            # sorrend: óraállás, magasság, jelleg, típus, távolság, (emelkedik/süllyed)
+            assert ph.index("O'CLOCK") < ph.index('FEET') < ph.index(c['tac'][1]) < ph.index('MI'), ph
+        pg.keyboard.press('Enter')
+        pg.wait_for_timeout(150)
+        assert pg.locator('.tirs .n').count() == 0
+        assert 'mérvadó?' in pg.inner_text('#tiRs')
+        pg.keyboard.press('Enter')
+    pg.wait_for_timeout(500)
+    assert 'Eredmény: 100%' in pg.inner_text('#tiBox')
+    assert posted and '"topic":"ti"' in posted[0]
+    assert not errs, errs
+
+
+def test_traffic_info_hard_multi(browser):
+    pg = browser.new_page(viewport={'width': 1400, 'height': 950})
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    mock_api(pg)
+    pg.goto(BASE + '#forgalom')
+    pg.evaluate("localStorage.clear()")
+    pg.reload()
+    pg.wait_for_timeout(3000)
+    # nehéz szint: 2–3 konfliktusos forgalom, eltérő típus és óraállás, egyértelmű sorrend, átfedésmentes címkék
+    st = pg.evaluate("""(() => { let bad = 0, ov = 0, n3 = 0; for (let i = 0; i < 80; i++) { const s = window.__tiScene(9500); if (s.length < 2 || s.length > 3) bad++; if (s.length === 3) n3++;
+        if (new Set(s.map(z => z.tac[0])).size !== s.length || new Set(s.map(z => z.cl)).size !== s.length) bad++;
+        const ts = s.map(z => z.cpa.t).sort((a, b) => a - b); for (let k = 1; k < ts.length; k++) if (ts[k] - ts[k-1] < 1) bad++;
+        s.forEach(z => { if (z.nc || !(z.cpa.t > 0.8 && z.cpa.t < 6 && z.cpa.d < 2 && Math.abs(z.cpa.dz) <= 900) || z.ot !== s[0].ot || z.oalt !== s[0].oalt) bad++; });
+        const B = [s.lay.own].concat(s.lay.tg.map(q => q.b)); for (let a = 0; a < B.length; a++) for (let b = a + 1; b < B.length; b++) { const x = B[a], y = B[b]; if (!(x.x1 < y.x0 || y.x1 < x.x0 || x.y1 < y.y0 || y.y1 < x.y0)) ov++; } }
+        return { bad, ov, n3 }; })()""")
+    assert st['bad'] == 0 and st['ov'] == 0 and st['n3'] > 5, st
+    pg.select_option('#tiN', '5')
+    pg.select_option('#tiL', '3')
+    pg.click('#tiGo')
+    for task in range(2):
+        pg.wait_for_timeout(150)
+        s = pg.evaluate("window.__tiSet().map(z => ({ cl:z.cl, d:z.d, dir:z.dir, talt:z.talt, vt:z.vt, typ:z.tac[0], nm:z.tac[1], t:z.cpa.t, tcs:z.tcs }))")
+        assert len(s) >= 2 and pg.locator('.tinc').count() == 0
+        sol = sorted(range(len(s)), key=lambda i: s[i]['t'])
+        order = sol if task == 0 else list(reversed(sol))
+        for i in order:
+            pg.click('.tich[data-g=ord] button[data-v="%d"]' % i)
+        for i, z in enumerate(s):
+            pg.click('[data-g=tab] button[data-v="%d"]' % i)
+            pg.click('g.cb[data-cl="%d"]' % z['cl'])
+            pg.click('.tich[data-g=alt] button[data-v="%d"]' % z['talt'])
+            pg.click('.tich[data-g=dir] button[data-v="%s"]' % z['dir'])
+            pg.click('.tich[data-g=typ] button[data-v="%s"]' % z['typ'])
+            pg.click('.tich[data-g=d] button[data-v="%d"]' % round(z['d']))
+            if z['vt'] != 'lvl':
+                pg.click('.tich[data-g=vt] button[data-v="%s"]' % z['vt'])
+        ph = pg.inner_text('#tiPh')
+        assert ph.count('ADDITIONAL TRAFFIC') == len(s) - 1 and s[order[0]]['nm'] in ph.split('\n')[0], ph
+        pg.keyboard.press('Enter')
+        pg.wait_for_timeout(150)
+        rs = pg.inner_text('#tiRs')
+        if task == 0:
+            assert pg.locator('.tirs .n').count() == 0 and 'Sorrend' in rs
+            assert pg.locator('#tiSvg g.tirk').count() == len(s)
+        else:
+            assert '(te: ' in rs and pg.locator('.tich[data-g=ord] button.bad').count() >= 2
+        pg.keyboard.press('Enter')
+    pts = pg.evaluate("window.__tiPts()")
+    assert abs(pts - 1.75) < 1e-6, pts
+    assert not errs, errs
+
+
+def test_msa_layer(browser):
+    pg, errs = open_page(browser)
+    pg.evaluate("window.__showTabN('map')")
+    pg.wait_for_timeout(300)
+    pg.evaluate("(() => { const i = document.querySelector('input[data-l=msa]'); let d = i.closest('details'); while (d) { d.open = true; d = d.parentElement.closest('details'); } i.click(); })()")
+    pg.wait_for_timeout(600)
+    assert pg.evaluate("document.querySelectorAll('#msalayer path').length") >= 20
+    txt = pg.evaluate("document.getElementById('msalayer').textContent")
+    for v in ('3800', '2200', '3600', '3100', '2100', '3500', '2900'):
+        assert v in txt
+    # TPS-től ÉK-re 7–8 NM: belső ív (2200), 19–20 NM: 3800
+    import re
+    a = re.sub('<[^>]+>', ' ', pg.evaluate("window.__infoAt(47.6, 19.55)"))
+    b = re.sub('<[^>]+>', ' ', pg.evaluate("window.__infoAt(47.75, 19.75)"))
+    assert 'MSA 2200 ft' in a and 'MSA 3800 ft' in b
+    assert not errs, errs
+
+
+def test_ama_in_boxes_and_layer(browser):
+    pg, errs = open_page(browser)
+    txt = pg.evaluate("document.getElementById('map').textContent")
+    assert 'AMA 7000 ft' in txt and 'AMA 9100 ft' in txt and 'AMA 4300 ft' in txt
+    pg.evaluate("window.__showTabN('map')")
+    pg.evaluate("(() => { const i = document.querySelector('input[data-l=ama]'); let d = i.closest('details'); while (d) { d.open = true; d = d.parentElement.closest('details'); } i.click(); })()")
+    pg.wait_for_timeout(500)
+    assert pg.evaluate("document.querySelectorAll('#amalayer rect').length") == 18
+    assert not errs, errs
+
+
+def test_min_ifr_admin_edit(browser):
+    pg = browser.new_page(viewport={'width': 1400, 'height': 900})
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    mock_api(pg)
+    pg.goto(BASE)
+    pg.evaluate("localStorage.clear(); sessionStorage.clear()")
+    pg.reload()
+    pg.wait_for_timeout(2600)
+    pg.evaluate("window.__showTabN('admin')")
+    pg.wait_for_timeout(300)
+    pg.fill('#admC', 'teszt-kod-lokalis')  # helyi, mockolt teszt – nem valódi kód
+    pg.click('#admGo')
+    pg.wait_for_timeout(600)
+    pg.evaluate("window.__showTabN('map')")
+    pg.wait_for_timeout(300)
+    # MIN IFR sor kattintása (SOPRO, AMA 7000 ft) → szerkesztő, kézi érték felülírja
+    pg.evaluate("document.querySelector('#map rect.mcell[data-p=\"SOPRO\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))")
+    pg.wait_for_timeout(200)
+    ed = pg.evaluate("(() => { const e = [...document.querySelectorAll('input')].find(i => i.style.display === 'block' && /AMA 7000/.test(i.placeholder)); if (!e) return null; e.value = '3500 ft'; e.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); return true; })()")
+    assert ed
+    pg.wait_for_timeout(300)
+    t = pg.evaluate("[...document.querySelectorAll('#map g')].map(g => g.textContent).find(x => x.includes('SOPRO') && x.includes('MIN IFR')) || ''")
+    assert '3500 ft' in t and 'AMA 7000' not in t
+    assert not errs, errs
+
+
+def test_procedures_layer(browser):
+    pg, errs = open_page(browser)
+    pg.evaluate("window.__showTabN('map')")
+    pg.wait_for_timeout(300)
+    pg.evaluate("(() => { const d = document.querySelector('details.sec[data-k=\"Eljárások\"]'); d.open = true; })()")
+    assert pg.locator('#prcB .prcC').count() >= 8
+    pg.click('.prcZ')
+    pg.wait_for_timeout(600)
+    assert pg.evaluate("document.querySelectorAll('#proclayer path').length") > 30
+    import re
+    h = re.sub('<[^>]+>', ' ', pg.evaluate("window.__infoAt(47.5822222, 17.9256667)"))
+    assert 'PR133' in h and 'FAF' in h and '≥2100' in h
+    # egy eljárás kikapcsolása
+    pg.evaluate("(() => { const c = document.querySelector('.prcC[data-k=\"LHPR|RNP 29\"]'); c.click(); })()")
+    pg.wait_for_timeout(300)
+    assert pg.evaluate("JSON.parse(localStorage.getItem('ficProcSel'))['LHPR|RNP 29']") == 0
+    assert not errs, errs
+
+
+def test_search_small_villages(browser):
+    pg, errs = open_page(browser)
+    pg.click('#q')
+    pg.keyboard.type('Vácrátót')
+    pg.wait_for_timeout(1500)
+    t = pg.inner_text('#qres')
+    assert 'Vácrátót' in t and 'kisebb' in t
+    pg.fill('#q', '')
+    pg.keyboard.type('Mánfa')
+    pg.wait_for_timeout(500)
+    assert 'Mánfa' in pg.inner_text('#qres')
+    assert not errs, errs
+
+
+def test_type_reference(browser):
+    pg, errs = open_page(browser, 'tipusok')
+    n = pg.evaluate("document.querySelectorAll('.card').length")
+    assert n >= 65
+    # a lajstromból számolt darabszámok megjelennek, a leggyakoribb típus elöl van
+    assert pg.evaluate("__typ.BY.C172.ha") > 40
+    assert pg.evaluate("__typ.BY.KA26.ha") >= 15
+    assert pg.evaluate("__typ.BY.GLID.ha") > 100
+    first = pg.evaluate("document.querySelector('.card').dataset.k")
+    assert first == 'A21N'  # a lajstrom leggyakoribb típusa (A321neo)
+    assert pg.evaluate("__typ.BY.A21N.ha") > 50 and pg.evaluate("__typ.BY.MI8.ha") >= 2
+    # keresés ICAO-jelölőre és névre
+    pg.fill('#q', 'kamov'); pg.dispatch_event('#q', 'input'); pg.wait_for_timeout(200)
+    assert pg.evaluate("[...document.querySelectorAll('.card')].map(c => c.dataset.k)") == ['KA26']
+    pg.fill('#q', ''); pg.dispatch_event('#q', 'input')
+    pg.click('#fl button[data-c="hel"]'); pg.wait_for_timeout(200)
+    ks = pg.evaluate("[...document.querySelectorAll('.card')].map(c => c.dataset.k)")
+    assert set(ks) == {'KA26', 'EC35', 'ALO2', 'GAZL', 'B06', 'R44', 'AS50', 'AS55', 'AS65', 'EC45', 'EC25', 'MI8', 'MI24', 'H60', 'H47'}
+    # adatlap: FIC-blokk elöl, FPL 9. mező, leíráskód feloldása, lajstromjelek
+    pg.click('.card[data-k="KA26"]'); pg.wait_for_timeout(300)
+    t = pg.inner_text('#dd')
+    assert 'KA26/L' in t and 'FPL 9. mező' in t and 'helikopter, 2 dugattyús' in t
+    assert t.index('FIC-szempontból') < t.index('Részletes adatok') < t.index('Magyar lajstrom') < t.index('Források')
+    assert pg.evaluate("document.querySelectorAll('#dd .regs span').length") >= 15
+    assert pg.evaluate("[...document.querySelectorAll('#dd .lk a')].some(a => a.href.includes('faa.gov'))")
+    pg.click('#dd [data-x]')
+    # összehasonlítás: 2 kell, 4 a maximum, összezáródási idők
+    pg.click('#fl button[data-c="all"]'); pg.wait_for_timeout(200)
+    assert pg.evaluate("document.getElementById('cgo').disabled")
+    for k in ('C152', 'R44', 'AN2', 'SF25'):
+        pg.check(f'[data-cmp="{k}"]')
+    pg.click('[data-cmp="DA40"]')
+    assert not pg.is_checked('[data-cmp="DA40"]')
+    pg.click('#cgo'); pg.wait_for_timeout(300)
+    c = pg.inner_text('#dc')
+    assert 'Összezáródás' in c and 'C152 – R44' in c and '216 kt' in c
+    assert pg.evaluate("document.querySelectorAll('#dc .bar').length") == 4
+    pg.fill('#cdist', '10'); pg.dispatch_event('#cdist', 'input'); pg.wait_for_timeout(100)
+    assert '2 perc 47 mp' in pg.inner_text('#ccls')
+    # mélylink
+    p2, e2 = open_page(browser, 'tipusok#SF25')
+    assert p2.evaluate("document.getElementById('dd').open")
+    assert 'SF25/L' in p2.inner_text('#ddh')
+    assert not errs and not e2, (errs, e2)
+
+
+def test_type_sort_and_military(browser):
+    pg, errs = open_page(browser, 'tipusok')
+    keys = lambda: pg.evaluate("[...document.querySelectorAll('.card')].map(c => c.dataset.k)")
+    # rendezés MTOW szerint: alapból csökkenő, a kártyán az MTOW kiemelve
+    pg.select_option('#so', 'mtow'); pg.wait_for_timeout(200)
+    assert keys()[:3] == ['C17', 'B2', 'A400']
+    assert pg.inner_text('#sd').startswith('Csökkenő')
+    assert pg.evaluate("document.querySelector('.card .kv dt').textContent") == 'MTOW'
+    assert pg.evaluate("document.querySelector('.card .kv dd').classList.contains('on')")
+    assert 'nincs adat' in pg.inner_text('#cnt')
+    # irányváltás: a legkönnyebb elöl, az adat nélküliek a végén
+    pg.click('#sd'); pg.wait_for_timeout(200)
+    k = keys()
+    assert k[0] == 'PIAT' and pg.evaluate(f"__typ.BY['{k[-1]}'].mtow == null")
+    # a választás megmarad újratöltés után
+    pg.reload(); pg.wait_for_timeout(1500)
+    assert pg.input_value('#so') == 'mtow' and keys()[0] == 'PIAT'
+    # szöveges rendezés és WTC
+    pg.select_option('#so', 'k'); pg.wait_for_timeout(200)
+    assert pg.inner_text('#sd') == 'A → Z' and keys()[0] == 'A21N'
+    pg.select_option('#so', 'wtc'); pg.wait_for_timeout(200)
+    assert keys()[0] == 'C17'
+    # katonai szűrő
+    pg.click('#ml button[data-ml="mil"]'); pg.wait_for_timeout(200)
+    k = keys()
+    assert {'SB39', 'C17', 'H60', 'EC45', 'Z42', 'F15'} <= set(k) and 'C172' not in k
+    assert pg.evaluate("__typ.T.filter(x => x.mil >= 1).length") == len(k)
+    assert 'MH14' in pg.inner_text('.card[data-k="SB39"] .sp').replace('\n', '').replace(' ', '')
+    pg.click('#ml button[data-ml="civ"]'); pg.wait_for_timeout(200)
+    k = keys()
+    assert 'SB39' not in k and 'EC45' in k and 'C172' in k
+    # ellenőrizetlen jelölő nem jelenik meg FPL-jelölőként
+    pg.click('#ml button[data-ml="all"]'); pg.wait_for_timeout(200)
+    pg.click('.card[data-k="C390"]'); pg.wait_for_timeout(300)
+    t = pg.inner_text('#dd')
+    assert 'ellenőrizendő' in t and 'C390/M' not in t and 'C390?' in pg.inner_text('#ddh') and 'Katonai üzemeltetés' in t
+    pg.click('#dd [data-x]')
+    pg.click('.card[data-k="SB39"]'); pg.wait_for_timeout(300)
+    t = pg.inner_text('#dd')
+    assert 'SB39/M' in t and 'Kecskemét' in t and 'polgári lajstromban nem szerepel' in t and 'SERA' in t
+    assert not errs, errs
+
+
+def test_type_performance_marks(browser):
+    pg, errs = open_page(browser, 'tipusok')
+    mt = lambda k: pg.evaluate(f"""[...document.querySelectorAll('.card[data-k="{k}"] .pf .mt')].map(m => m.className + ':' + m.querySelectorAll('i.f').length + (m.querySelector('i.u') ? 'u' : ''))""")
+    # sebesség 5 fokozat (100/130/180/300 kt), emelkedés 5 fokozat (600/900/1300/2000 ft/min)
+    assert mt('C172') == ['mt s s2:2', 'mt r r2:2']
+    assert mt('A320') == ['mt s s5:5', 'mt r r5:5']
+    assert mt('PZ01') == ['mt s s1:1', 'mt r r1:1']
+    assert mt('KA26') == ['mt s s1:1u', 'mt r:0']      # csak max. sebesség ismert: csíkozott
+    assert mt('SB39')[0] == 'mt s s5:5'                 # M2 max. sebesség
+    assert mt('F15') == ['mt s s5:5', 'mt r r5:5']       # F-15E: M2,5+, 8000 ft/min
+    assert mt('DC6') == ['mt s s4:4', 'mt r r3:3'] and mt('B2')[0] == 'mt s s5:5'
+    # F-15EX: saját kártya, de az ICAO-jelölő F15; L-39: WTC L (Doc 8643)
+    assert pg.inner_text('.card[data-k="F15X"] .ic').replace('\n', '').startswith('F15/M')
+    assert pg.inner_text('.card[data-k="L39"] .ic').replace('\n', '').startswith('L39/L')
+    assert pg.evaluate("document.querySelectorAll('.card[data-k=\"GLID\"] .pf').length") == 0
+    assert 'nincs adat' in pg.inner_text('.card[data-k="SB39"] .pf')
+    # skála a lista fölött és a jelmagyarázatban
+    assert pg.evaluate("document.querySelectorAll('#pkey .st i').length") == 10
+    assert pg.evaluate("document.querySelectorAll('#pleg .pscale tr').length") == 5
+    # rendezés sebesség szerint: a teljesítményjel sora kiemelve, a kv-ben nincs ismétlés
+    pg.select_option('#so', 'tas'); pg.wait_for_timeout(200)
+    assert pg.evaluate("document.querySelector('.card .pf dt').classList.contains('on')")
+    assert 'Utazó' not in pg.inner_text('.card .kv')
+    # adatlap és összehasonlítás
+    pg.click('.card[data-k="C172"]'); pg.wait_for_timeout(300)
+    t = pg.inner_text('#ddb')
+    assert 'Sebességjel' in t and '2/5' in t and 'Emelkedésjel' in t
+    pg.click('#dd [data-x]')
+    pg.evaluate("__typ.tog('C172', true); __typ.tog('A320', true); __typ.openC()")
+    pg.wait_for_timeout(300)
+    assert pg.evaluate("document.querySelectorAll('#dcb .ct .mt').length") >= 4
+    assert pg.evaluate("document.querySelectorAll('#dcb .bar i.s2, #dcb .bar i.s5').length") >= 2
+    assert not errs, errs
+
+
+def test_type_tab_in_app(browser):
+    pg, errs = open_page(browser)
+    pg.keyboard.press('/')
+    pg.keyboard.type('tipussegedlet')
+    pg.wait_for_timeout(300)
+    pg.keyboard.press('Enter')
+    pg.wait_for_timeout(800)
+    assert pg.evaluate("(document.querySelector('#tabs.in .tx') || {}).textContent") == 'Típusok'
+    assert pg.evaluate("(document.querySelector('iframe.tabfr[data-src=\"tipusok\"]') || {}).getAttribute('src')") == 'tipusok'
+    assert not errs, errs
+
+
+def test_runway_geometry_filled():
+    """Pótolt pályageometria: magyar mezők a VFR-kézikönyv szerint, becsült helyzet jelölve."""
+    import json, pathlib
+    pub = pathlib.Path(__file__).resolve().parents[2] / 'public'
+    rw = json.loads((pub / 'runways.json').read_text(encoding='utf-8'))
+    ap = json.loads((pub / 'airports.json').read_text(encoding='utf-8'))
+    drawn = [a['i'] for a in ap if a['i'] in rw and any(r[7] for r in rw[a['i']]['r'])]
+    assert len(drawn) >= 225
+    sk = {r[0]: r for r in rw['LHSK']['r']}
+    assert sk['15L'][3] == 50 and sk['15R'][3] == 18 and sk['15L'][7] and sk['15L'][10] == 1
+    pa = rw['LHPA']['r'][0]
+    assert pa[3] == 60 and pa[7] and pa[10] == 0
+    assert all(r[3] for k in ('LHEM', 'LHER', 'LHKK', 'LHSZ') for r in rw[k]['r'])

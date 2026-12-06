@@ -1,0 +1,36 @@
+name: Tesztek
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Worker szintaxis
+        run: node --check src/worker.js || (cp src/worker.js /tmp/w.mjs && node --check /tmp/w.mjs)
+
+      - name: Wrangler próbatelepítés (dry-run)
+        run: npx --yes wrangler@4 deploy --dry-run --outdir /tmp/wrout
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Playwright telepítése
+        run: |
+          pip install pytest playwright
+          python -m playwright install --with-deps chromium
+
+      - name: Helyi szerver
+        run: |
+          cd public && SRVDIR=. nohup python3 ../tests/srv3.py > /tmp/srv.log 2>&1 &
+          sleep 2
+
+      - name: Tesztek
+        run: pytest -q tests/ci

@@ -1,0 +1,25 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(args=['--no-sandbox']); m=[]
+    pg=b.new_page(viewport={'width':1500,'height':950}); pg.on('pageerror',lambda e:m.append(str(e))); pg.route('**/elevation-tiles-prod/**',lambda r:r.abort())
+    pg.goto('http://localhost:8765/index.html'); pg.wait_for_timeout(3500)
+    pg.click('#tabs button[data-i="4"]'); pg.wait_for_timeout(300)
+    pg.click('.edGo[data-id="h2"]'); pg.wait_for_timeout(900)
+    print('hidden', pg.evaluate("document.getElementById('rtHost').textContent.indexOf('Gyakorló mód')>=0"))
+    print('cands', pg.evaluate("window.__edu.EDU.cand"), 'right', pg.evaluate("window.RT.callSeq"))
+    pg.screenshot(path='/home/claude/work/edu1.png')
+    right=pg.evaluate("window.RT.callSeq"); cand=pg.evaluate("window.__edu.EDU.cand")
+    for r in right[:-1]: pg.click('.edC[data-i="%d"]'%cand.index(r)); pg.wait_for_timeout(100)
+    pg.click('#edChk'); pg.wait_for_timeout(500); print('res', pg.evaluate("window.__edu.EDU.res"))
+    pg.screenshot(path='/home/claude/work/edu2.png')
+    pg.click('#edPlay'); pg.wait_for_timeout(1800); pg.screenshot(path='/home/claude/work/edu3.png')
+    pg.wait_for_timeout(2500); pg.screenshot(path='/home/claude/work/edu4.png')
+    print('anon',pg.evaluate("window.__edu.AN.on"), pg.evaluate("window.__edu.AN.d"))
+    # pack roundtrip
+    code=pg.evaluate("window.__edu.packEnc(window.__edu.packMake('Teszt óra','Jegyzet: figyeld a BFIC szektorokat',true,true,true))")
+    print('code len',len(code))
+    pg2=b.new_page(viewport={'width':1200,'height':900}); pg2.on('pageerror',lambda e:m.append('P2 '+str(e))); pg2.route('**/elevation-tiles-prod/**',lambda r:r.abort())
+    pg2.goto('http://localhost:8765/index.html#pack='+code); pg2.wait_for_timeout(4000)
+    print('pack2', pg2.evaluate("window.__edu.EDU.pack && window.__edu.EDU.pack.t"), pg2.evaluate("window.RT.pts.length"))
+    pg2.screenshot(path='/home/claude/work/edu5.png')
+    print('ERR',m); b.close()

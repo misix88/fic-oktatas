@@ -1,0 +1,15 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(args=["--use-gl=swiftshader","--enable-unsafe-swiftshader","--ignore-gpu-blocklist"]);pg=b.new_page(viewport={'width':1500,'height':900})
+    errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.goto('http://localhost:8790/fic-99b916ca/');pg.wait_for_selector('#map .bx',timeout=20000);pg.wait_for_timeout(1500)
+    print(pg.evaluate("[...document.querySelectorAll('#map .bx')].filter(g=>g.textContent.includes('KARIL')).map(g=>g.textContent)"))
+    chk=pg.query_selector("input[data-l='spBuf'], #L_spBuf")
+    print('chk',bool(chk))
+    ids=pg.evaluate("[...document.querySelectorAll('input[type=checkbox]')].filter(e=>/Puffer/.test(e.parentNode.textContent)).map(e=>e.id||e.name||e.dataset.k)");print(ids)
+    pg.evaluate("[...document.querySelectorAll('input[type=checkbox]')].filter(e=>/Puffer 2,5/.test(e.parentNode.textContent)).forEach(e=>{if(!e.checked)e.click()})");pg.wait_for_timeout(800)
+    print('buf paths',pg.evaluate("document.querySelectorAll('#map .spbuf path').length"))
+    pg.evaluate("[...document.querySelectorAll('input[type=checkbox]')].filter(e=>/Puffer 2,5/.test(e.parentNode.textContent)).forEach(e=>{})")
+    pg.click('#z3d');pg.wait_for_timeout(3000)
+    print(pg.evaluate("JSON.stringify(Object.keys((window.__v3items||[{}])[0]))"), pg.evaluate("(window.__v3items||[]).filter(i=>JSON.stringify(i).indexOf('puffer')>=0).length"), pg.evaluate("(window.__v3items||[]).filter(i=>/LHD53|LHR36/.test(JSON.stringify(i.name||i.n||i.id||''))).map(i=>i.name||i.n)"));print('3d items buf',pg.evaluate("(window.__v3items||[]).filter(i=>/puffer/.test(i.n||i.name||'')).length"),pg.evaluate("(window.__v3items||[]).length"))
+    pg.screenshot(path='/tmp/s42.png');print(errs);b.close()

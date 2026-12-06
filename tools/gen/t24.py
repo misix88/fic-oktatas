@@ -1,0 +1,15 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch(args=['--no-sandbox','--use-gl=swiftshader','--enable-unsafe-swiftshader','--ignore-gpu-blocklist']); pg=b.new_page(viewport={'width':1500,'height':900})
+    errs=[]; pg.on('dialog',lambda d:d.accept()); pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.goto('http://localhost:8790/fic-99b916ca/'); pg.wait_for_timeout(4000)
+    pg.click('#tabs button:nth-child(3)'); pg.wait_for_timeout(1500)
+    print('route pane has input:', pg.evaluate("!!document.querySelector('#rtHost #rttx')"))
+    pg.click('#tabs button:nth-child(1)'); pg.wait_for_timeout(500)
+    pg.click('#pE2'); pg.wait_for_timeout(800)
+    print('checked layers', pg.evaluate("document.querySelectorAll('[data-l]:checked').length"))
+    pg.evaluate("document.getElementById('pG').click()"); pg.wait_for_timeout(500)
+    print('checked after factory', pg.evaluate("document.querySelectorAll('[data-l]:checked').length"))
+    print('tra checks', pg.evaluate("document.querySelectorAll('[data-tr]').length"))
+    pg.evaluate("document.getElementById('pDS').click()")
+    print(errs); b.close()

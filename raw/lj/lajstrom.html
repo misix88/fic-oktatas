@@ -1,0 +1,92 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Légijármű lajstrom – kereshető</title>
+<style>
+:root{--bg:#0f1720;--c:#17212d;--c2:#1f2c3a;--t:#e6edf3;--m:#8fa1b3;--a:#4aa3ff;--ok:#3fb950;--w:#e3b341;--bad:#f85149}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 12px;border-bottom:1px solid #263545}
+h1{font-size:16px;margin:0 0 8px}h1 small{color:var(--m);font-weight:400}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,button{background:var(--c);color:var(--t);border:1px solid #2c3d50;border-radius:8px;padding:8px 10px;font:inherit}
+#q{flex:1;min-width:200px}button{cursor:pointer}button:hover{border-color:var(--a)}
+.chips button.on{background:var(--a);color:#001;border-color:var(--a)}
+#cnt{color:var(--m);margin:8px 12px}
+table{width:100%;border-collapse:collapse}th,td{padding:7px 10px;text-align:left;border-bottom:1px solid #1d2a38;vertical-align:top}
+th{position:sticky;top:96px;background:#13202c;color:var(--m);cursor:pointer;white-space:nowrap;font-weight:600}
+tr.r{cursor:pointer}tr.r:hover{background:var(--c)}
+.reg{font-weight:700;color:var(--a);white-space:nowrap}
+.b{display:inline-block;padding:1px 7px;border-radius:9px;font-size:12px;white-space:nowrap}
+.b.ok{background:#12351c;color:var(--ok)}.b.w{background:#3b3010;color:var(--w)}.b.bad{background:#3d1614;color:var(--bad)}.b.n{background:#26323f;color:var(--m)}
+.ph{width:38px;height:26px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:6px}
+mark{background:#5a4a00;color:#fff;border-radius:3px}
+dialog{background:var(--c);color:var(--t);border:1px solid #33475c;border-radius:12px;padding:0;width:min(720px,96vw);max-height:92vh;overflow:auto}
+dialog::backdrop{background:#000a}.dh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #2c3d50;position:sticky;top:0;background:var(--c)}
+.dh b{font-size:18px;color:var(--a)}.db{padding:14px 16px}
+.g{display:grid;grid-template-columns:150px 1fr;gap:6px 12px}.g div:nth-child(odd){color:var(--m)}
+#pic{margin:10px 0;background:var(--c2);border:2px dashed #34495f;border-radius:10px;min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--m);padding:8px;position:relative}
+#pic img{max-width:100%;max-height:360px;border-radius:8px}
+.lk a{color:var(--a);margin-right:12px}
+@media(max-width:760px){th:nth-child(n+5),td:nth-child(n+5){display:none}.g{grid-template-columns:110px 1fr}}
+</style></head><body>
+<header><h1>Magyar légijármű lajstrom <small id="ver"></small></h1>
+<div class="row"><input id="q" type="search" placeholder="Keresés: lajstromjel, típus, gyári szám, tulajdonos, üzembentartó, cím… (több szó = mind)" autofocus>
+<select id="ty"><option value="">Minden típus</option></select>
+<span class="chips row" id="ch"><button data-f="">Mind</button><button data-f="ok">ARC érvényes</button><button data-f="soon">≤90 napon belül lejár</button><button data-f="exp">Lejárt</button><button data-f="none">Nincs ARC</button><button data-f="pic">Van képe</button></span>
+<button id="bk">Képek mentése/betöltése</button></div></header>
+<div id="cnt"></div>
+<table><thead><tr><th data-k="r">Lajstromjel</th><th data-k="t">Típus</th><th data-k="s">Gyári szám</th><th data-k="y">Év</th><th data-k="o">Tulajdonos</th><th data-k="u">Üzembentartó</th><th data-k="e">ARC érv. vége</th></tr></thead><tbody id="tb"></tbody></table>
+<dialog id="dlg"><div class="dh"><b id="dr"></b><button id="dx">✕ Bezár</button></div><div class="db"><div id="dg" class="g"></div>
+<div id="pic"></div><div class="row"><button id="add">📷 Kép hozzáadása</button><button id="del">Kép törlése</button><input id="fi" type="file" accept="image/*" hidden>
+<span style="color:var(--m);font-size:12px">Húzd ide a képet, vagy Ctrl+V. A kép csak ebben a böngészőben tárolódik (nincs feltöltés).</span></div>
+<p class="lk" id="lk"></p></div></dialog>
+<dialog id="bd"><div class="dh"><b>Képek mentése / betöltése</b><button onclick="bd.close()">✕</button></div><div class="db">
+<p>A képek ebben a böngészőben vannak. Mentsd le fájlba, ha másik gépre vinnéd, vagy betöltéshez válaszd ki a mentett fájlt.</p>
+<div class="row"><button id="ex">⬇ Képek mentése (JSON)</button><button id="im">⬆ Betöltés</button><input id="imf" type="file" accept=".json" hidden></div><p id="bm" style="color:var(--m)"></p></div></dialog>
+<script>
+var L=[],PIC={},flt='',srt='r',dir=1,TD=new Date(),cur=null;
+var $=function(i){return document.getElementById(i)};
+var db;function idb(){return new Promise(function(res){var r=indexedDB.open('lajstrom',1);r.onupgradeneeded=function(){r.result.createObjectStore('p')};r.onsuccess=function(){db=r.result;res()};r.onerror=function(){res()}})}
+function pget(){return new Promise(function(res){if(!db)return res();var o=db.transaction('p').objectStore('p'),q=o.openCursor();q.onsuccess=function(){var c=q.result;if(c){PIC[c.key]=c.value;c.continue()}else res()}})}
+function pset(k,v){if(db){var t=db.transaction('p','readwrite').objectStore('p');v?t.put(v,k):t.delete(k)}if(v)PIC[k]=v;else delete PIC[k]}
+function pd(s){var m=/^(\d{4})\.(\d\d)\.(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null}
+function st(x){var d=pd(x.e);if(!x.e)return['none','nincs'];if(!d)return['n','?'];var n=(d-TD)/864e5;return n<0?['exp','lejárt']:n<=90?['soon','≤90 nap']:['ok','érvényes']}
+var CL={ok:'ok',soon:'w',exp:'bad',none:'n',n:'n'};
+function tyOf(t){return (t||'').split(' ')[0].replace(/[-,]+$/,'')}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function nrm(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function hl(s,ts){s=esc(s);ts.forEach(function(t){if(t.length>1)s=s.replace(new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>')});return s}
+function render(){var ts=nrm($('q').value).split(/\s+/).filter(Boolean),ty=$('ty').value;
+ var a=L.filter(function(x){if(ty&&tyOf(x.t)!==ty)return false;
+  if(flt==='pic'){if(!PIC[x.r])return false}else if(flt&&st(x)[0]!==flt)return false;
+  return ts.every(function(t){return x._n.indexOf(t)>=0})});
+ a.sort(function(p,q){var A=p[srt]||'',B=q[srt]||'';return A<B?-dir:A>B?dir:0});
+ $('cnt').textContent=a.length+' találat / '+L.length+' légijármű';
+ var h='',v=a.slice(0,400);v.forEach(function(x){var s=st(x);
+  h+='<tr class="r" data-r="'+x.r+'"><td class="reg">'+(PIC[x.r]?'<img class="ph" src="'+PIC[x.r]+'">':'')+hl(x.r,ts)+'</td><td>'+hl(x.t,ts)+'</td><td>'+hl(x.s,ts)+'</td><td>'+hl(x.y,ts)+'</td><td>'+hl(x.o,ts)+'</td><td>'+hl(x.u,ts)+'</td><td>'+esc(x.e)+' <span class="b '+CL[s[0]]+'">'+s[1]+'</span></td></tr>'});
+ if(a.length>v.length)h+='<tr><td colspan="7" style="color:var(--m)">… további '+(a.length-v.length)+' találat – szűkítsd a keresést.</td></tr>';
+ $('tb').innerHTML=h}
+function open(r){var x=L.find(function(z){return z.r===r});if(!x)return;cur=x;$('dr').textContent=x.r;var s=st(x);
+ var F=[['Típus',x.t],['Gyári szám',x.s],['Gyártás éve',x.y],['Tulajdonos',x.o],['Üzembentartó',x.u],['Lajstromba vétel',x.d],['ARC érvényes (vége)',x.e+' <span class="b '+CL[s[0]]+'">'+s[1]+'</span>'],['ARC kiadva/kezdete',x.a]];
+ $('dg').innerHTML=F.map(function(f){return'<div>'+f[0]+'</div><div>'+(f[0].indexOf('ARC érv')===0?f[1]:esc(f[1]))+'</div>'}).join('');
+ var q=encodeURIComponent(x.r);
+ $('lk').innerHTML='Képek máshol: <a target="_blank" rel="noopener" href="https://www.jetphotos.com/registration/'+q+'">JetPhotos</a><a target="_blank" rel="noopener" href="https://www.planespotters.net/search?q='+q+'">Planespotters</a><a target="_blank" rel="noopener" href="https://www.airport-data.com/aircraft/'+q+'.html">airport-data</a><a target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q='+encodeURIComponent(x.r+' '+x.t)+'">Google Képek</a>';
+ pic();$('dlg').showModal()}
+function pic(){$('pic').innerHTML=PIC[cur.r]?'<img src="'+PIC[cur.r]+'">':'Nincs kép – húzd ide, vagy kattints a „Kép hozzáadása” gombra'}
+function shrink(f,cb){var r=new FileReader();r.onload=function(){var im=new Image();im.onload=function(){var m=1280,k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',.82))};im.src=r.result};r.readAsDataURL(f)}
+function setPic(f){if(!f||!cur||!/^image/.test(f.type))return;shrink(f,function(u){pset(cur.r,u);pic();render()})}
+$('add').onclick=function(){$('fi').click()};$('fi').onchange=function(){setPic(this.files[0]);this.value=''};
+$('del').onclick=function(){if(cur&&PIC[cur.r]&&confirm('Törlöd a képet: '+cur.r+'?')){pset(cur.r,null);pic();render()}};
+$('dx').onclick=function(){$('dlg').close()};
+['dragover','drop'].forEach(function(e){$('dlg').addEventListener(e,function(ev){ev.preventDefault();if(e==='drop')setPic(ev.dataTransfer.files[0])})});
+document.addEventListener('paste',function(e){if(!$('dlg').open)return;var it=[].find.call(e.clipboardData.items,function(i){return/^image/.test(i.type)});if(it)setPic(it.getAsFile())});
+$('tb').onclick=function(e){var t=e.target.closest('tr.r');if(t)open(t.dataset.r)};
+$('q').oninput=render;$('ty').onchange=render;
+$('ch').onclick=function(e){var b=e.target.closest('button');if(!b)return;flt=b.dataset.f;[].forEach.call($('ch').children,function(c){c.classList.toggle('on',c===b)});render()};
+document.querySelector('thead').onclick=function(e){var k=e.target.dataset.k;if(!k)return;dir=(srt===k)?-dir:1;srt=k;render()};
+$('bk').onclick=function(){$('bm').textContent=Object.keys(PIC).length+' kép van tárolva.';$('bd').showModal()};
+$('ex').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(PIC)],{type:'application/json'}));a.download='lajstrom_kepek.json';a.click()};
+$('im').onclick=function(){$('imf').click()};
+$('imf').onchange=function(){var f=this.files[0];if(!f)return;f.text().then(function(t){var o=JSON.parse(t),n=0;for(var k in o){pset(k,o[k]);n++}$('bm').textContent=n+' kép betöltve.';render()})};
+fetch('lj.json').then(function(r){return r.json()}).then(function(j){L=j;var T={};L.forEach(function(x){x._n=nrm([x.r,x.t,x.s,x.y,x.o,x.u].join(' '));T[tyOf(x.t)]=(T[tyOf(x.t)]||0)+1});
+ $('ty').innerHTML='<option value="">Minden típus</option>'+Object.keys(T).sort().map(function(k){return'<option value="'+esc(k)+'">'+esc(k)+' ('+T[k]+')</option>'}).join('');
+ $('ver').textContent='– állapot: 2026.11.26.';return idb()}).then(pget).then(render);
+</script></body></html>

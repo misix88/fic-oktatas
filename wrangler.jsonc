@@ -1,0 +1,21 @@
+{
+  // FIC térkép – Worker + statikus oldal egy egységben (Workers Builds: minden push a main ágra telepít).
+  "name": "fic-oktatas",
+  "main": "src/worker.js",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": true,
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "none"
+  },
+  "kv_namespaces": [{ "binding": "FIC_KV", "id": "aeaec39ca5af40dc8f419022d911f960" }],
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  "triggers": { "crons": ["17 5 * * *"] },
+  // Az útvonal (bryellecollection.com/fic*) a Cloudflare-felületen marad; ezért nincs itt "routes", és a workers.dev ki van kapcsolva.
+  "workers_dev": false,
+  // A felületen beállított változók és titkok (pl. ADMIN_CODE) megmaradnak.
+  "keep_vars": true,
+  "observability": { "enabled": true }
+}

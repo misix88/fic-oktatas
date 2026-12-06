@@ -1,0 +1,25 @@
+from playwright.sync_api import sync_playwright
+with sync_playwright() as p:
+    b=p.chromium.launch();pg=b.new_page(viewport={'width':1400,'height':900})
+    errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.goto('http://localhost:8791/');pg.wait_for_timeout(2500)
+    pg.evaluate("window.__rtAuto()");pg.wait_for_timeout(500)
+    ad=pg.locator('#rtad');ad.fill('LHBP');ad.dispatch_event('change');pg.wait_for_timeout(300)
+    print('1pt: adep',ad.input_value(),'ades',pg.locator('#rtas').input_value())
+    a=pg.locator('#rtas');a.fill('LHSM');a.dispatch_event('change');pg.wait_for_timeout(300)
+    print('after ades: adep',pg.locator('#rtad').input_value(),'ades',pg.locator('#rtas').input_value(),'tx',pg.locator('#rttx').input_value())
+    pg.locator('#rtadd').fill('LHPR');pg.locator('#rtadd').press('Enter');pg.wait_for_timeout(300)
+    print('add',pg.locator('#rttx').input_value())
+    pg.locator('.rtin').first.click();pg.wait_for_timeout(300);print('ins',pg.locator('#rttx').input_value())
+    pg.locator('.rtdn').first.click();pg.wait_for_timeout(300);print('dn',pg.locator('#rttx').input_value())
+    pg.locator('.rtrm').nth(1).click();pg.wait_for_timeout(300);print('rm',pg.locator('#rttx').input_value())
+    n=pg.locator('.rtnm').nth(1);n.fill('GYR');n.dispatch_event('change');pg.wait_for_timeout(300);print('rename',pg.locator('#rttx').input_value())
+    pg.locator('#rtrev').click();pg.wait_for_timeout(300);print('rev',pg.locator('#rttx').input_value())
+    # drag
+    c=pg.locator('circle.rtpt').nth(1);bb=c.bounding_box();print('circle',bb)
+    pg.mouse.move(bb['x']+bb['width']/2,bb['y']+bb['height']/2);pg.mouse.down();pg.mouse.move(bb['x']+60,bb['y']+40,steps=6);pg.mouse.up();pg.wait_for_timeout(500)
+    print('drag',pg.locator('#rttx').input_value(),'pts',pg.locator('circle.rtpt').count())
+    # seg click
+    pg.locator('#rtseg').check();m=pg.locator('#map').bounding_box()
+    pg.mouse.click(m['x']+m['width']*0.5,m['y']+m['height']*0.5);pg.wait_for_timeout(400);print('segclick pts',pg.locator('circle.rtpt').count())
+    pg.screenshot(path='/tmp/rt.png');print('errs',errs);b.close()

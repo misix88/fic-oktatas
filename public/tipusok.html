@@ -1,0 +1,655 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Típussegédlet – légijármű-típusok FIC-szemmel</title>
+<style>
+:root{--bg:#0f1720;--c:#17212d;--c2:#1f2c3a;--t:#e6edf3;--m:#8fa1b3;--a:#4aa3ff;--ok:#3fb950;--w:#e3b341;--bad:#f85149}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 12px;border-bottom:1px solid #263545}
+h1{font-size:16px;margin:0 0 8px}h1 small{color:var(--m);font-weight:400}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,button{background:var(--c);color:var(--t);border:1px solid #2c3d50;border-radius:8px;padding:8px 10px;font:inherit}
+#q{flex:1;min-width:220px}button{cursor:pointer}button:hover{border-color:var(--a)}button:disabled{opacity:.45;cursor:default}
+.chips{margin-top:8px}.chips button.on{background:var(--a);color:#001;border-color:var(--a)}
+a{color:var(--a);text-decoration:none}a:hover{text-decoration:underline}
+#cnt{color:var(--m);margin:8px 12px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;padding:0 12px 18px}
+.card{background:var(--c);border:1px solid #243445;border-radius:6px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;position:relative}
+.card:hover,.card:focus-visible{border-color:var(--sc,#a87a12)}
+.card.sel{box-shadow:0 0 0 2px var(--a)}
+.ph{height:132px;background:#0b1118 center/cover no-repeat;position:relative}
+.ph .no{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#2a3b4d}
+.ph .no svg{width:64px;height:64px;fill:none;stroke:currentColor;stroke-width:1.4}
+/* járatszalag-sor: TÍPUS/WTC + leíráskód + HA-darabszám */
+.sp{display:flex;align-items:stretch;border-top:1px solid #243445;border-bottom:1px solid #243445;background:var(--c2);font-family:'Barlow Semi Condensed','Barlow',sans-serif}
+.sp>*{padding:5px 9px;display:flex;align-items:center;border-right:1px solid #2c3d50}
+.sp>*:last-child{border-right:0;margin-left:auto}
+.sp .ic{font-size:21px;font-weight:700;letter-spacing:.04em;color:var(--t);box-shadow:inset 4px 0 0 var(--sc,#a87a12)}
+.sp .ic i{font-style:normal;color:var(--m);font-weight:600;font-size:16px;margin-left:1px}
+.sp .dc{font-size:14px;font-weight:600;color:var(--m)}
+.sp .ha{font-size:12.5px;color:var(--m);white-space:nowrap}.sp .ha b{color:var(--t);font-size:14px;margin-left:4px}
+.cb{padding:8px 10px 2px}.cn{font-weight:700;font-size:15px}.cm{color:var(--m);font-size:12.5px;margin-top:1px}
+.kv{display:grid;grid-template-columns:repeat(3,1fr);gap:2px 8px;padding:6px 10px 8px;margin:0}
+.kv div{min-width:0}.kv dt{color:var(--m);font-size:11.5px}.kv dd{margin:0;font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.cmp{display:flex;align-items:center;gap:6px;padding:6px 10px 9px;margin-top:auto;color:var(--m);font-size:12.5px;cursor:pointer;border-top:1px dashed #243445}
+.cmp input{margin:0;width:16px;height:16px;accent-color:var(--a)}
+.cmp:hover{color:var(--t)}
+dialog{background:var(--c);color:var(--t);border:1px solid #34495e;border-radius:10px;padding:0;width:min(920px,96vw);max-height:92vh}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 14px;border-bottom:1px solid #263545;position:sticky;top:0;background:var(--c);z-index:2}
+.dh h2{margin:0;font-size:17px;font-family:'Barlow Semi Condensed','Barlow',sans-serif}
+.dh h2 .ic{font-size:22px;letter-spacing:.04em;margin-right:8px}
+.db{padding:12px 14px 16px;overflow:auto;max-height:80vh}
+.top{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:14px}
+@media (max-width:720px){.top{grid-template-columns:1fr}}
+.pic{background:#0b1118;border-radius:6px;min-height:120px;overflow:hidden;display:flex;align-items:center;justify-content:center;color:var(--m)}
+.pic img{width:100%;display:block}
+.pic>svg{width:96px;height:96px;fill:none;stroke:currentColor;stroke-width:1.3;margin:40px 0;color:#3a4d61}
+.cap{font-size:11.5px;color:var(--m);margin-top:4px;line-height:1.35}
+h3{font-size:14px;margin:16px 0 6px;font-weight:600}
+.fic{border-left:4px solid var(--sc,#a87a12);background:var(--c2);border-radius:0 6px 6px 0;padding:8px 10px}
+.fic h3{margin-top:0}
+.dg{display:grid;grid-template-columns:150px 1fr;gap:4px 12px}.dg>div:nth-child(odd){color:var(--m)}
+.dg b{font-variant-numeric:tabular-nums}
+.note{color:var(--m);font-size:12.5px;line-height:1.45}
+.regs{display:flex;flex-wrap:wrap;gap:4px}.regs span{background:var(--c2);border:1px solid #2c3d50;border-radius:4px;padding:1px 6px;font-size:12px;font-variant-numeric:tabular-nums}
+.lk a{display:inline-block;margin:0 6px 6px 0;padding:4px 9px;border:1px solid #2c3d50;border-radius:6px;font-size:13px}
+.legend{margin:0 12px 30px;padding:10px 12px;border:1px solid #243445;border-radius:6px;background:var(--c)}
+.legend h2{font-size:15px;margin:0 0 6px}
+.legend .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:6px 18px}
+.legend p{margin:4px 0}
+/* összehasonlítás */
+#cbar{position:sticky;bottom:0;z-index:4;display:none;align-items:center;gap:8px;padding:8px 12px;background:var(--c);border-top:1px solid #2c3d50;box-shadow:0 -6px 18px rgba(0,0,0,.25)}
+#cbar.on{display:flex}#cbar .lst{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+#cbar .lst span{font-family:'Barlow Semi Condensed','Barlow',sans-serif;font-weight:700;border:1px solid var(--sc,#a87a12);border-radius:4px;padding:2px 6px}
+#cbar .lst span button{background:none;border:0;padding:0 0 0 5px;color:var(--m)}
+.ct{width:100%;border-collapse:collapse;font-size:13px}
+.ct th,.ct td{border-bottom:1px solid #223244;padding:5px 8px;text-align:left;vertical-align:top}
+.ct thead th{font-family:'Barlow Semi Condensed','Barlow',sans-serif;font-size:17px;letter-spacing:.03em}
+.ct tbody th{color:var(--m);font-weight:500;white-space:nowrap}
+.ct td{font-variant-numeric:tabular-nums}
+.bars{display:grid;gap:10px}
+.bar h4{margin:0 0 4px;font-size:13px;font-weight:600}
+.bar .r{display:grid;grid-template-columns:56px 1fr 92px;gap:8px;align-items:center;margin:2px 0;font-size:12.5px}
+.bar .r b{font-family:'Barlow Semi Condensed','Barlow',sans-serif;letter-spacing:.03em}
+.bar .tr{height:12px;background:var(--c2);border-radius:3px;overflow:hidden}
+.bar .tr i{display:block;height:100%;background:var(--a);border-radius:3px}
+.bar .r span{color:var(--m);text-align:right;font-variant-numeric:tabular-nums}
+.cls{font-size:13px}.cls td,.cls th{padding:4px 8px}
+.cls input{width:64px;padding:4px 6px}
+mark{background:#5a4a00;color:#fff;border-radius:3px}
+.sort{display:inline-flex;align-items:center;gap:6px}.sort label{color:var(--m);font-size:13px}
+#sd{min-width:118px;white-space:nowrap}
+.chips+.chips{margin-top:6px}
+.sp .bg{display:flex;gap:10px;margin-left:auto}
+.sp .ml b{color:var(--t)}
+.sp .ic sup{font-size:12px;color:var(--w);margin-left:2px;cursor:help}
+.cb .cm{line-height:1.35;min-height:2.7em}
+.kv dd.on{color:var(--a)}.kv dt.on{color:var(--t)}
+/* teljesítményjel: sebesség (kék) és emelkedés (narancs) 5 fokozatú, egyszínű, sorrendi skálán; a skálák ellenőrizve (dataviz validator, --ordinal) */
+.pf{display:grid;grid-template-columns:auto 1fr;gap:4px 8px;align-items:center;margin:8px 0 0;font-size:12px}
+.pf dt{color:var(--m)}.pf dt.on{color:var(--t);font-weight:600}
+.pf dd{margin:0;display:flex;align-items:center;gap:8px;min-width:0}
+.pf .v{color:var(--t);font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pf dd.on .v{font-weight:700}.pf .na{color:var(--m)}
+.mt{display:inline-flex;gap:2px;flex:none;vertical-align:middle}
+.mt i{width:13px;height:8px;border-radius:2px;background:var(--trk)}
+.mt i.f{background:var(--fc)}
+.mt i.f.u{background:repeating-linear-gradient(135deg,var(--fc) 0 2px,var(--trk) 2px 4px)}
+.mt.s{--trk:#22344b}.mt.r{--trk:#3b2a21}
+.s1{--fc:#1757ac}.s2{--fc:#2370cd}.s3{--fc:#338ced}.s4{--fc:#6aabf1}.s5{--fc:#b6d5f8}
+.r1{--fc:#ac4401}.r2{--fc:#cf550a}.r3{--fc:#eb6f31}.r4{--fc:#fd9566}.r5{--fc:#fdc6af}
+html.lt .mt.s,html.hc .mt.s{--trk:#dbeafc}html.lt .mt.r,html.hc .mt.r{--trk:#ffe4d7}
+html.lt .s1,html.hc .s1{--fc:#84b9f3}html.lt .s2,html.hc .s2{--fc:#519ced}html.lt .s3,html.hc .s3{--fc:#257de0}html.lt .s4,html.hc .s4{--fc:#1b64be}html.lt .s5,html.hc .s5{--fc:#0e3d7e}
+html.lt .r1,html.hc .r1{--fc:#ff9768}html.lt .r2,html.hc .r2{--fc:#f07436}html.lt .r3,html.hc .r3{--fc:#d45a14}html.lt .r4,html.hc .r4{--fc:#af4707}html.lt .r5,html.hc .r5{--fc:#833406}
+html.hc .mt i{outline:1px solid #000}
+.bar .tr i[class]{background:var(--fc)}
+#pkey{display:flex;flex-wrap:wrap;gap:6px 22px;padding:0 12px 8px;color:var(--m);font-size:12px;align-items:center}
+#pkey .k{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}#pkey .k b{color:var(--t);font-weight:600}
+#pkey .st{display:inline-flex;gap:2px}#pkey .st i{width:22px;height:8px;border-radius:2px;background:var(--fc)}
+.pscale{border-collapse:collapse;font-size:12.5px;margin:4px 0 8px}.pscale td{padding:2px 10px 2px 0;vertical-align:middle}
+.pscale td:first-child{white-space:nowrap}
+@media (max-width:600px){header{position:static}#pkey .st i{width:14px}#pkey{gap:6px 14px}.sort{flex:1 1 100%}.sort select{flex:1;min-width:0}#sd{min-width:0}.chips{flex-wrap:nowrap;overflow-x:auto;padding-bottom:2px}.chips button{white-space:nowrap}.dg{grid-template-columns:118px 1fr}.ph{height:150px}}
+</style><link rel="stylesheet" href="fic-sub.css"><script src="fic-sub.js" defer></script><script>(function(){var d=document.documentElement;function ap(t){d.classList.toggle("lt",t!=="th-dark");d.classList.toggle("hc",t==="th-hc")}var t="";try{t=localStorage.getItem("ficTheme")||""}catch(e){}ap(t);addEventListener("storage",function(e){if(e.key==="ficTheme")ap(e.newValue||"")})})();</script></head><body>
+<header>
+ <h1>Típussegédlet <small>ICAO-jelölő, FIC-szempontú adatok, képek, összehasonlítás</small></h1>
+ <div class="row">
+  <input id="q" type="search" placeholder="Típus, ICAO-jelölő vagy gyártó – pl. C152, Kamov, Falke" aria-label="Keresés a típusok között" autocomplete="off">
+  <span class="sort"><label for="so">Sorrend</label><select id="so"></select><button type="button" id="sd" aria-describedby="so"></button></span>
+ </div>
+ <div class="row chips" id="fl" aria-label="Kategória"></div>
+ <div class="row chips" id="ml" aria-label="Polgári vagy katonai"></div>
+</header>
+<div id="cnt"></div>
+<div id="pkey" aria-label="Teljesítményjel skálája"></div>
+<main id="grid"></main>
+<section class="legend" aria-labelledby="lgh">
+ <h2 id="lgh">Jelölések</h2>
+ <div class="cols">
+  <div><p><b>Típusjelölő/WTC</b> – így szerepel a repülési terv 9. mezőjében, pl. <b>C152/L</b>. A jelölőt az ICAO Doc 8643 adja ki; ha egy típusnak nincs jelölője, ZZZZ kerül a 9. mezőbe, a típus pedig a 18. mezőbe (TYP/).</p>
+  <p><b>WTC</b> (wake turbulence category): L – könnyű, legfeljebb 7 000 kg MTOM; M – közepes; H – nehéz; J – szuper (A380).</p></div>
+  <div><p><b>Leíráskód</b>, pl. <b>L1P</b>: 1. betű – L szárazföldi gép, S hidroplán, A kétéltű, H helikopter, G autogiro, T billenőrotoros; számjegy – hajtóművek száma; 3. betű – P dugattyús, T turbólégcsavaros/gázturbinás, J sugárhajtású, E elektromos.</p>
+  <p><b>HA</b> – hány gép szerepel ezzel a típussal a magyar lajstrom betöltött kivonatában (a Lajstrom fül adatai). Becslés: a típusnév szöveges egyezése alapján.</p>
+  <p><b>MH</b> – a Magyar Honvédségnél rendszeresített típus (szám: gépek száma, ha ismert). <b>HAW</b> – a pápai NATO Nehéz Légiszállító Ezred gépe. <b>katonai</b> – szövetséges vagy szomszédos ország légiereje üzemelteti; magyar légtérben gyakorlatokon, átrepüléskor fordul elő.</p></div>
+  <div><p><b>Teljesítményadatok</b> – tájékoztató értékek (változattól, tömegtől, magasságtól, hőmérséklettől függnek). Forrásuk típusonként az adatlap alján. Éles használatra a gép repülési kézikönyve (AFM/POH) az irányadó.</p>
+  <div id="pleg"></div>
+  <p><b>Sorrend</b> – a lista bármelyik adat szerint rendezhető, az irány a mellette lévő gombbal fordítható meg; a választás megmarad. A rendezés szerinti adat a kártyán kiemelve jelenik meg, az adat nélküli típusok a lista végére kerülnek. A <b>?</b> jel: az ICAO-jelölőt nem sikerült hiteles forrásból ellenőrizni.</p>
+  <p><b>Képek</b> – a Wikipédia-szócikk vezetőképe a Wikimedia Commonsról, a szerző és a licenc feltüntetésével. A képen látható változat eltérhet.</p></div>
+ </div>
+</section>
+<div id="cbar" role="region" aria-label="Összehasonlítás"><span class="note">Összehasonlítás:</span><div class="lst"></div><button id="cgo" type="button">Összehasonlítás megnyitása</button><button id="cclr" type="button">Ürítés</button></div>
+<dialog id="dd" aria-labelledby="ddh"><div class="dh"><h2 id="ddh"></h2><div class="row"><label class="note"><input type="checkbox" id="ddc"> összehasonlításba</label><button type="button" data-x>Bezárás</button></div></div><div class="db" id="ddb"></div></dialog>
+<dialog id="dc" aria-labelledby="dch"><div class="dh"><h2 id="dch">Összehasonlítás</h2><button type="button" data-x>Bezárás</button></div><div class="db" id="dcb"></div></dialog>
+<script>
+(function(){
+'use strict';
+var ICAO=function(m){return['ICAO Doc 8643 – '+m,'https://cfapps.icao.int/doc8643/8643_List3.cfm?mfc='+m]};
+var FAA=function(l){return['FAA JO 7360.1 (ICAO-jelölők) – '+l,'https://www.faa.gov/air_traffic/publications/atpubs/cnt/5-2-'+l+'.htm']};
+var SKY=function(c){return['SKYbrary (EUROCONTROL) – '+c.toUpperCase(),'https://skybrary.aero/aircraft/'+c]};
+var WIK=function(t){return['Wikipedia – '+t.replace(/_/g,' '),'https://en.wikipedia.org/wiki/'+t]};
+var EASA=function(n,u){return['EASA TCDS – '+n,u]};
+var SPEC='https://www.icao.int/publications/doc-8643-aircraft-type-designators/special-designators';
+var SERA='https://regulatorylibrary.caa.co.uk/923-2012/Content/Regs/00850_SERA3210_Right-of-way.htm';
+var SERA1='https://eur-lex.europa.eu/eli/reg_impl/2012/923/oj';
+var FAA51=function(l){return['FAA JO 7340.2E – 5-1. szakasz ('+l+'): emelkedési érték','https://www.faa.gov/air_traffic/publications/atpubs/cnt/5-1-'+l+'.htm']};
+var DOC8643=['ICAO Doc 8643 – 1. rész (gyártó szerint)','https://cfapps.icao.int/doc8643/reports/Part1-By%20Manufacturer%20(Encode).pdf'];
+var FAAJ=function(l){return['FAA JO 7340.2E – 5-1. szakasz ('+l+'): jelölő','https://www.faa.gov/air_traffic/publications/atpubs/cnt/5-1-'+l+'.htm']};
+var OAP=['OpenAP – légijármű-adatbázis (TU Delft)','https://github.com/TUDelft-CNS-ATM/openap'];
+var HUAF=['Wikipedia – Magyar Légierő (állomány)','https://en.wikipedia.org/wiki/Hungarian_Air_Force'];
+/* c: csak tmg (motoros vitorlázó) és spec (speciális jelölő) kell; a többi kategória a leíráskódból (d) adódik. mil: 1 = katonai, 2 = polgári és katonai; hu = MH-állomány (szám vagy true); fm = külföldi katonai; nv = ellenőrizetlen jelölő
+   wing: f = felsőszárnyas, a = alsószárnyas, b = kétfedelű, h = helikopter, s = ballon */
+var T=[
+{k:'C152',n:'Cessna 152',m:'Cessna; Reims F152, FA152 Aerobat',c:'fw1',d:'L1P',w:'L',wing:'f',gear:'orrfutós, fix',seats:'2',eng:'1 × Lycoming, 110 LE',tas:107,roc:715,ceil:14700,mtow:757,span:10.2,len:7.3,
+ use:'Alapképzés, iskolakörök, rövid túrák.',look:'Felsőszárny merevítővel, orrfutó, egy oldalablak hátul.',ps:'Plane & Pilot (Cessna-adatok); SKYbrary (méretek)',wp:'Cessna_152',rx:'\\b(F ?|FA ?)?152\\b',
+ src:[ICAO('CESSNA'),SKY('c152'),['Plane & Pilot – Cessna 152','https://planeandpilotmag.com/article/cessna-152-152-aerobat/']]},
+{k:'C150',roc:670,rocN:'FAA JO 7340.2E, ATC-tervezési érték',n:'Cessna 150',m:'Cessna; Reims F150, FA150/FRA150 Aerobat',c:'fw1',d:'L1P',w:'L',wing:'f',gear:'orrfutós, fix',seats:'2',eng:'1 × Continental O-200-A, 100 LE',tas:100,tasN:'150M POH: 106 kt (75 %, 7000 ft)',ceil:15500,mtow:700,span:10.2,len:6.6,hgt:2.1,rng:270,
+ use:'Alapképzés, magánrepülés.',look:'A C152 elődje, kívülről nagyon hasonló; felsőszárny merevítővel.',ps:'SKYbrary',wp:'Cessna_150',rx:'CESSNA (F-?|FA|FRA)? ?150|\\bF-?150',
+ src:[FAA51('C'),ICAO('CESSNA'),SKY('c150')]},
+{k:'C172',n:'Cessna 172 Skyhawk',m:'Cessna; Reims F172, FR172',c:'fw1',d:'L1P',w:'L',wing:'f',gear:'orrfutós, fix',seats:'4',eng:'1 × Lycoming O-320 / IO-360 (változattól függően)',tas:114,tasN:'172N POH: 122 kt (75 %, 8000 ft); 172S: max. 124 kt',roc:645,rocN:'172S: 730 ft/min',ceil:15000,mtow:1100,span:10.9,len:8.2,hgt:2.7,rng:580,
+ use:'Képzés, túrarepülés, megfigyelés, fotózás.',look:'Felsőszárny merevítővel, négyüléses kabin, orrfutó.',ps:'SKYbrary; Plane & Pilot; Cessna-termékkártya',wp:'Cessna_172',rx:'\\b(FR?|R)? ?-?172(?!\\d)',
+ src:[ICAO('CESSNA'),SKY('c172'),['Cessna Skyhawk termékkártya','https://cessna.txtav.com/-/media/cessna/files/product-cards/piston/skyhawk_product_card.pdf']]},
+{k:'C182',roc:890,rocN:'FAA JO 7340.2E, ATC-tervezési érték',n:'Cessna 182 Skylane',m:'Cessna; Reims F182',c:'fw1',d:'L1P',w:'L',wing:'f',gear:'orrfutós, fix',seats:'4',eng:'1 × 230 LE (O-470 / IO-540, változattól függően)',tas:140,ceil:18100,span:11.0,len:8.6,hgt:2.8,
+ use:'Túrarepülés, ejtőernyős ugratás, vontatás.',look:'Mint a C172, de nagyobb, erősebb; háromtollú légcsavar is előfordul.',ps:'SKYbrary; Plane & Pilot; AOPA',wp:'Cessna_182_Skylane',rx:'CESSNA (F|T)? ?182(?! ?RG)|\\bF182',
+ src:[FAA51('C'),ICAO('CESSNA'),SKY('c182')]},
+{k:'P28A',n:'Piper PA-28 Cherokee / Warrior / Archer',m:'Piper (PA-28-140 … -181)',c:'fw1',d:'L1P',w:'L',wing:'a',gear:'orrfutós, fix',seats:'2–4',eng:'1 × Lycoming O-320 / O-360',tas:117,tasN:'PA-28-150; Archer TX: max. 128 kt',roc:631,ceil:14300,mtow:1156,span:10.7,len:7.2,hgt:2.25,
+ use:'Képzés, túrarepülés.',look:'Alsószárny, alacsonyan ülő vízszintes vezérsík, orrfutó.',ps:'SKYbrary (méretek, MTOW); GlobalAir (PA-28-150 teljesítmény)',wp:'Piper_PA-28_Cherokee',rx:'PA-?28-(1[4-8]\\d)',
+ src:[ICAO('PIPER'),SKY('p28a'),['GlobalAir – PA-28-150','https://www.globalair.com/aircraft-specifications/piper/cherokee-pa-28-150-specifications/583']]},
+{k:'DA40',n:'Diamond DA40 Diamond Star',m:'Diamond Aircraft',c:'fw1',d:'L1P',w:'L',wing:'a',gear:'orrfutós, fix',seats:'4',eng:'1 × dugattyús (benzin vagy dízel – DA40 D/NG)',tas:137,ceil:16400,ceilN:'max. üzemi magasság',span:11.9,len:8.1,hgt:1.98,
+ use:'Képzés, túrarepülés.',look:'Kompozit, alsószárny, T-farok, vitorlázógépre emlékeztető hosszú szárny.',ps:'Diamond; SKYbrary; AOPA',wp:'Diamond_DA40_Diamond_Star',rx:'\\bDA ?-?40',
+ src:[SKY('da40')]},
+{k:'DV20',roc:730,rocN:'FAA JO 7340.2E, ATC-tervezési érték',n:'Diamond DV20 / DA20 Katana',m:'Diamond Aircraft (Ausztria: DV20; Kanada: DA20)',c:'fw1',d:'L1P',w:'L',wing:'a',gear:'orrfutós, fix',seats:'2',eng:'1 × Rotax 912 (DV20, DA20-A1) vagy Continental IO-240 (DA20-C1)',tas:120,tasN:'DA20i: max. 122 kt',ceil:14000,mtow:700,mtowN:'DA20i: 800 kg',span:10.87,len:7.16,hgt:2.18,rng:520,
+ use:'Képzés.',look:'Kompozit, alsószárny, T-farok, szárnyvégi winglet.',ps:'SKYbrary; Diamond',wp:'Diamond_DA20_Katana',rx:'\\bD[AV] ?-?20',
+ src:[FAA51('D'),SKY('dv20'),['Diamond – DA20 műszaki adatok','https://www.diamondaircraft.com/en/private-owners/da20-series/tech-specs/'],EASA('A.439 Diamond DV 20','https://easa.europa.eu/cs/downloads/7134/en')]},
+{k:'SR20',n:'Cirrus SR20',m:'Cirrus Aircraft',c:'fw1',d:'L1P',w:'L',wing:'a',gear:'orrfutós, fix',seats:'4–5',tas:155,roc:830,ceil:17500,mtow:1361,span:11.68,len:7.92,rng:785,
+ use:'Túrarepülés, képzés.',look:'Kompozit, alsószárny, mentőernyő (CAPS) a törzsben.',ps:'SKYbrary',wp:'Cirrus_SR20',rx:'CIRRUS SR ?20',
+ src:[SKY('sr20')]},
+{k:'SR22',roc:1270,rocN:'MTOW, tengerszint, ISA (Cirrus POH, útvonali emelkedés)',n:'Cirrus SR22',m:'Cirrus Aircraft',c:'fw1',d:'L1P',w:'L',wing:'a',gear:'orrfutós, fix',seats:'4–5',eng:'1 × 310 LE',tas:180,tasN:'kb. 75 %-os teljesítményen',mtow:1500,span:11.68,len:7.92,hgt:2.72,
+ use:'Gyors túrarepülés; a FIR-en átrepülő külföldi forgalomban gyakori.',look:'Mint az SR20, erősebb motorral.',ps:'SKYbrary; Plane & Pilot',wp:'Cirrus_SR22',rx:'CIRRUS SR ?22(?!T)',
+ src:[['Cirrus SR22 POH – útvonali emelkedés (ManualsLib)','https://www.manualslib.com/manual/1068331/Cirrus-Sr22.html?page=160'],SKY('sr22')]},
+{k:'TAMP',n:'Socata TB-9 Tampico',m:'Socata (Daher)',c:'fw1',d:'L1P',w:'L',wing:'a',gear:'orrfutós, fix',seats:'4',eng:'1 × Lycoming O-320, 160 LE',tas:127,roc:800,ceil:14000,mtow:1150,span:9.8,len:7.7,hgt:3.2,rng:580,
+ use:'Képzés, túrarepülés.',look:'Alsószárny, nagy, lekerekített kabin két felnyíló (sirály) ajtóval.',ps:'SKYbrary',wp:'SOCATA_TB_family',rx:'TAMPICO|TB-?9\\b',alt:[['TOBA','TB-10 Tobago','TB-?10|TOBAGO']],
+ src:[SKY('tamp'),EASA('A.378 TB Series','https://easa.europa.eu/cs/downloads/7156/en')]},
+{k:'BDOG',n:'Scottish Aviation Bulldog',m:'Beagle / Scottish Aviation (Sk 61)',c:'fw1',d:'L1P',w:'L',wing:'a',gear:'orrfutós, fix',seats:'2 (egymás mellett)',eng:'1 × Lycoming (AE)IO-360',tas:130,tmx:1,tasN:'max. sebesség (241 km/h); utazósebesség-adat nem áll rendelkezésre',ceil:16000,span:10.11,len:7.09,hgt:2.73,
+ use:'Volt katonai alapkiképző; műrepülésre is alkalmas.',look:'Alsószárny, buborékkabin, katonai festés gyakori.',ps:'Wikipedia (Bulldog 120 kézikönyv); globalmilitary',wp:'Scottish_Aviation_Bulldog',rx:'BULLDOG',
+ src:[FAA('B'),WIK('Scottish_Aviation_Bulldog')]},
+{k:'Z42',n:'Zlin Z 42 / Z 142 / Z 242',m:'Moravan / Zlin Aircraft',c:'fw1',d:'L1P',w:'L',wing:'a',gear:'orrfutós, fix',seats:'2 (egymás mellett)',eng:'1 × Avia/LOM M 337 AK, 210 LE (Z 142)',tas:116,tasN:'600 m-en',ceil:13900,mtow:1090,span:9.16,len:7.33,hgt:2.75,
+ mil:2,hu:6,op:'Magyar Honvédség: 6 Z 242L alapkiképzésre (mellettük 2 Z 143LSi).',
+ use:'Képzés, műrepülés; a Magyar Honvédség alapkiképző gépe (Z 242L).',look:'Alsószárny, előre csúszó buborékkabin, orrfutó.',ps:'Wikipedia (Jane’s); GlobalAir; all-aero',wp:'Zlín_Z_42',rx:'Z ?-?[12]?42\\b',
+ src:[ICAO('ZLIN'),EASA('A.027 Z 42 series','https://www.easa.europa.eu/nl/downloads/7471/en'),HUAF]},
+{k:'Z26',n:'Zlin Z 26 család (Trener, Trener Master, Akrobat)',m:'Moravan / Zlin – Z 126 … Z 726',c:'fw1',d:'L1P',w:'L',wing:'a',gear:'farokkerekes',seats:'2 (tandem) vagy 1',eng:'Walter Minor / Avia M 137 (változattól függően)',tas:112,tasN:'Z 526, 70 %',span:10.6,len:7.8,hgt:2.06,rng:310,
+ use:'Klasszikus műrepülő- és oktatógép.',look:'Alsószárny, tandem kabin, farokkerék.',ps:'Wikipedia (Jane’s 1968–69)',wp:'Zlín_Z_526',rx:'Z ?-?[1-7]26\\b',
+ src:[ICAO('ZLIN'),EASA('A.353 Z 26 series','https://easa.europa.eu/en/downloads/7180/en')]},
+{k:'YK52',n:'Jakovlev Jak-52',m:'Yakovlev; gyártó: Aerostar (Románia)',c:'fw1',d:'L1P',w:'L',wing:'a',gear:'orrfutós, behúzható (a kerekek részben kilógnak)',seats:'2 (tandem)',eng:'1 × Vedenyejev M-14P csillagmotor, 360 LE',tas:100,tasN:'gazdaságos utazás 1000 m-en',roc:1378,ceil:13100,span:9.3,len:7.745,hgt:2.7,
+ use:'Műrepülés, oktatás, élményrepülés.',look:'Alsószárny, tandem kabin, csillagmotor, jellegzetes hangja van.',ps:'Wikipedia (Jane’s); GlobalAir',wp:'Yakovlev_Yak-52',rx:'YAK-?52',
+ src:[SKY('yk52'),WIK('Yakovlev_Yak-52')]},
+{k:'AN2',n:'Antonov An-2',m:'Antonov; PZL-Mielec',c:'fw1',d:'L1P',w:'L',wing:'b',gear:'farokkerekes, fix',seats:'2 + 12',eng:'1 × Svecov ASh-62IR csillagmotor, 1000 LE',tas:103,tasN:'190 km/h; SKYbrary: 120 kt',roc:1000,ceil:14800,mtow:5500,span:18.18,spanN:'felső szárny; alsó 14,24 m',len:12.4,rng:480,
+ use:'Ejtőernyős ugratás, mezőgazdasági munka, teherszállítás.',look:'Nagy kétfedelű, farokkerék, csillagmotor.',ps:'SKYbrary; Eesti Lennundusmuuseum; migflug',wp:'Antonov_An-2',rx:'AN-?2\\b',
+ src:[FAA('A'),SKY('an2')]},
+{k:'PA25',n:'Piper PA-25 Pawnee',m:'Piper',c:'fw1',d:'L1P',w:'L',wing:'a',gear:'farokkerekes, fix',seats:'1',eng:'1 × Lycoming, 235 LE (PA-25-235)',tas:87,tasN:'100 mph (Pawnee D, permetezővel)',roc:500,mtow:1315,len:7.49,
+ use:'Vitorlázógép-vontatás, mezőgazdasági munka.',look:'Alsószárny merevítőkkel, magasan ülő pilótafülke, farokkerék.',ps:'Plane & Pilot; flugzeuginfo',wp:'Piper_PA-25_Pawnee',rx:'PA-? ?25|PAWNEE',
+ src:[ICAO('PIPER'),FAA('P')]},
+{k:'RALL',n:'Morane-Saulnier / Socata Rallye',m:'Morane-Saulnier MS 880–894, Socata; PZL Koliber',c:'fw1',d:'L1P',w:'L',wing:'a',gear:'orrfutós, fix',seats:'2–4',eng:'1 × Continental / Lycoming, 100–235 LE',tas:121,tasN:'Rallye 180 (MS 893); SKYbrary: 150 kt',roc:758,ceil:11800,mtow:1050,span:9.6,len:7.0,hgt:2.7,
+ use:'Vitorlázógép-vontatás, túrarepülés. Rövid fel- és leszállásra képes (STOL).',look:'Alsószárny orrlécekkel, nagy üvegezett kabin.',ps:'Wikipedia (Jane’s 1976–77); SKYbrary',wp:'SOCATA_Rallye',rx:'\\bMS[ -]?8[89]\\d',
+ src:[FAA('R'),SKY('rall'),EASA('MS 890 / Rallye 235','https://easa.europa.eu/cs/downloads/7154/en')]},
+{k:'PZ01',n:'PZL-101 Gawron',m:'WSK-Okęcie (PZL)',c:'fw1',d:'L1P',w:'L',wing:'f',gear:'farokkerekes, fix',seats:'1 + 3',eng:'1 × AI-14R csillagmotor, 260 LE',tas:70,tasN:'130 km/h; munkasebesség 110–130 km/h',roc:482,ceil:11800,mtow:1660,span:12.68,len:9.0,hgt:3.12,
+ use:'Mezőgazdasági és általános célú gép.',look:'Felsőszárny merevítővel, szárnyvégi lapok, csillagmotor.',ps:'Wikipedia; all-aero; flugzeuginfo',wp:'PZL-101_Gawron',rx:'PZL-?101',
+ src:[FAA('P'),WIK('PZL-101_Gawron')]},
+{k:'Z37P',n:'Zlin (Let) Z-37 Čmelák',m:'Let / Moravan',c:'fw1',d:'L1P',w:'L',wing:'a',gear:'farokkerekes, fix',seats:'1 (+1 szerelő)',eng:'1 × M 462 RF csillagmotor, 315 LE',tas:92,tasN:'170 km/h 1500 m-en',roc:728,ceil:13100,ceilN:'max. üzemi magasság, mezőgazdasági felszerelés nélkül',mtow:1850,span:12.22,len:8.55,hgt:2.9,
+ use:'Mezőgazdasági repülés, alacsony magasságon.',look:'Alsószárny, a pilótafülke mögött nagy vegyszertartály, csillagmotor.',ps:'EASA TCDS A.445; Wikipedia (Jane’s)',wp:'Zlin_Z-37_Čmelák',rx:'Z-?37(?! ?T)',alt:[['Z37T','Z-37T Agro Turbo (turbólégcsavaros, L1T)','Z-?37 ?T']],
+ src:[FAA('Z'),EASA('A.445 Z-37 series','https://easa.europa.eu/hu/downloads/7124/en')]},
+{k:'SIRA',n:'Tecnam P2002 Sierra',m:'Tecnam',c:'fw1',d:'L1P',w:'L',wing:'a',gear:'orrfutós, fix',seats:'2',eng:'1 × Rotax 912 S, 100 LE',tas:122,roc:812,ceil:14000,span:8.56,len:6.73,hgt:2.49,rng:620,
+ use:'Képzés.',look:'Kis alsószárnyas, buborékkabin, orrfutó.',ps:'Tecnam (P2002-JF MkII adatlap); AOPA',wp:'Tecnam_P2002_Sierra',rx:'P ?2002',
+ src:[ICAO('TECNAM'),EASA('A.006 Tecnam P2002','https://www.easa.europa.eu/es/downloads/7514/en'),['AOPA – Tecnam P2002','https://www.aopa.org/go-fly/aircraft-and-ownership/aircraft-guide/aircraft/tecnam-p2002']]},
+{k:'P208',n:'Tecnam P2008',m:'Tecnam',c:'fw1',d:'L1P',w:'L',wing:'f',gear:'orrfutós, fix',seats:'2',eng:'1 × Rotax 912 ULS, 100 LE',roc:1152,ceil:14000,mtow:650,mtowN:'módosítással',
+ use:'Képzés.',look:'Felsőszárnyas, merevítő nélkül; a „kis C172”.',ps:'EASA TCDS A.583; Wikipedia',wp:'Tecnam_P2008',rx:'P ?2008',
+ src:[ICAO('TECNAM'),EASA('A.583 P2008 JC','https://easa.europa.eu/cs/downloads/7062/en')]},
+{k:'PIAT',n:'Pipistrel Alpha Trainer',m:'Pipistrel',c:'fw1',d:'L1P',w:'L',wing:'f',gear:'orrfutós, fix',seats:'2',eng:'1 × Rotax 912 UL, 80 LE',tas:106,roc:948,ceil:18000,ceilN:'max. magasság',mtow:550,span:10.5,len:6.5,hgt:2.05,rng:329,
+ use:'Képzés.',look:'Felsőszárnyas, karcsú kompozit törzs, orrfutó.',ps:'Pipistrel (Alpha Trainer 550 adatlap)',wp:'Pipistrel_Alpha_Trainer',rx:'ALPHA TRAINER',
+ src:[ICAO('PIPISTREL'),['Pipistrel – Alpha Trainer','https://www.pipistrel-aircraft.com/products/alpha-trainer/']]},
+{k:'SF25',n:'Scheibe SF-25 Falke',m:'Scheibe; Sportavia-Pützer, Slingsby T61',c:'tmg',d:'L1P',w:'L',wing:'a',gear:'farokkerekes, egy főkerékkel',seats:'2 (egymás mellett)',eng:'1 × Limbach / Stamo / Rotax (változattól függően)',tas:97,tasN:'max. utazás (180 km/h); SKYbrary: 114 kt',ceil:15000,mtow:580,span:15.3,len:7.6,hgt:1.68,
+ use:'Motoros vitorlázó: képzés, vitorlázás motorral, vontatás (Superschlepper).',look:'Hosszú, egyenes szárny, alacsonyan ülő kabin, kis motor az orrban.',fic:'A motort repülés közben leállíthatja, ilyenkor vitorlázóként termikel.',ps:'SKYbrary; Wikipedia (Jane’s)',wp:'Scheibe_Falke',rx:'SF-? ?25',
+ src:[FAA('S'),SKY('sf25'),EASA('A.098 Scheibe powered sailplanes','https://www.easa.europa.eu/nl/downloads/7333/en')]},
+{k:'PA34',n:'Piper PA-34 Seneca',m:'Piper; Embraer EMB-810',c:'fw2',d:'L2P',w:'L',wing:'a',gear:'orrfutós, behúzható',seats:'6',eng:'2 × 200–220 LE (Seneca II–V turbós)',tas:200,tasN:'Seneca V, magasan; Seneca I: kb. 160 kt',roc:1462,ceil:25000,mtow:2154,rng:826,
+ use:'Többmotoros képzés, túra- és üzleti repülés; gyakran IFR.',look:'Alsószárny, két motor a szárnyon, behúzható futó.',ps:'SKYbrary; Plane & Pilot; GlobalAir',wp:'Piper_PA-34_Seneca',rx:'PA-?34',
+ src:[ICAO('PIPER'),SKY('pa34')]},
+{k:'P06T',n:'Tecnam P2006T',m:'Tecnam',c:'fw2',d:'L2P',w:'L',wing:'f',gear:'orrfutós, behúzható',seats:'4',eng:'2 × Rotax 912 S3, 98 LE',tas:139,tasN:'Wikipedia: 145 kt',roc:1036,ceil:14000,mtow:1230,span:11.35,len:8.69,hgt:2.82,rng:650,
+ use:'Többmotoros képzés.',look:'Felsőszárnyas, két motor a szárnyon, behúzható futó a törzs oldalába.',ps:'GlobalAir; AOPA; Wikipedia; EASA',wp:'Tecnam_P2006T',rx:'P ?2006',
+ src:[ICAO('TECNAM'),['AOPA – Tecnam P2006T','https://www.aopa.org/go-fly/aircraft-and-ownership/aircraft-guide/aircraft/tecnam-p2006']]},
+{k:'KA26',n:'Kamov Ka-26',m:'Kamov',c:'hel',d:'H2P',w:'L',wing:'h',gear:'négy kerék, fix',seats:'1–2 + kabinmodul',eng:'2 × Vedenyejev M-14V-26 csillagmotor, 242,5 kW',tas:92,tmx:1,tasN:'max. sebesség (170 km/h); utazósebesség-adat nem áll rendelkezésre',mtow:3250,span:13.0,spanN:'két koaxiális rotor',len:7.75,hgt:4.05,
+ use:'Mezőgazdasági munka (pl. permetezés), alacsony magasságon.',look:'Két, egymás fölötti, ellentétesen forgó rotor, nincs farokrotor; két oldalsó motorgondola, kettős függőleges vezérsík.',ps:'Deutsches Museum; Eesti Lennundusmuuseum; globalmilitary',wp:'Kamov_Ka-26',rx:'KA-?26',
+ src:[FAA('K'),['Deutsches Museum – Ka-26','https://deutsches-museum.de/en/flugwerft-schleissheim/exhibition/helicopter-and-vtol-aircraft/kamow-ka-26']]},
+{k:'EC35',n:'Eurocopter EC135 / Airbus H135',m:'Airbus Helicopters (Eurocopter)',c:'hel',d:'H2T',w:'L',wing:'h',gear:'csúszótalp',seats:'1–2 + 5–7',eng:'2 × gázturbina',tas:129,roc:1500,ceil:17000,mtow:2950,span:10.4,len:12.26,hgt:3.9,rng:430,
+ use:'Légimentés (HEMS), rendészet, szállítás.',look:'Burkolt farokrotor (Fenestron), két hajtómű, hátul kagylóajtó.',ps:'SKYbrary; Airbus Helicopters',wp:'Eurocopter_EC135',rx:'EC ?135|H135',
+ src:[FAA('E'),SKY('ec35'),['Airbus – H135 műszaki adatok','https://www.airbus.com/en/products-services/helicopters/civil-helicopters/h135/h135-technical-information'],EASA('R.009 EC135','https://easa.europa.eu/cs/downloads/7943/en')]},
+{k:'ALO2',roc:1280,rocN:'FAA JO 7340.2E, ATC-tervezési érték',n:'Aérospatiale Alouette II',m:'Sud Aviation / Aérospatiale (SE 3130, SA 318)',c:'hel',d:'H1T',w:'L',wing:'h',gear:'csúszótalp',seats:'1 + 4',eng:'1 × Turboméca Artouste, 410 kW',span:10.2,len:9.7,hgt:2.75,
+ use:'Könnyű általános célú helikopter.',look:'Nyitott rácsos farokrész, üvegezett gömbkabin, háromlapátos főrotor.',ps:'SKYbrary',wp:'Aérospatiale_Alouette_II',rx:'ALOUETTE|SA-? ?318',
+ src:[FAA51('A'),FAA('A'),SKY('alo2')]},
+{k:'GAZL',n:'Aérospatiale Gazelle',m:'Aérospatiale / Westland (SA 341, SA 342)',c:'hel',d:'H1T',w:'L',wing:'h',gear:'csúszótalp',seats:'1–2 + 3–4',eng:'1 × Turboméca Astazou IIIA, 440 kW',tas:129,tasN:'SKYbrary; max. utazás 143 kt',roc:1620,rocN:'FAA',ceil:16500,mtow:1860,span:10.5,len:11.97,hgt:3.15,rng:360,
+ use:'Könnyű általános célú helikopter, volt katonai példányok.',look:'Csepp alakú üvegezett kabin, burkolt farokrotor (Fenestron).',ps:'SKYbrary; FAA JO 7110.65 B függelék; GlobalAir',wp:'Aérospatiale_Gazelle',rx:'GAZELL?[EA]|SA-? ?34[12]',
+ src:[FAA('G'),SKY('gazl')]},
+{k:'B06',roc:1200,rocN:'FAA JO 7340.2E, ATC-tervezési érték',n:'Bell 206 JetRanger / LongRanger',m:'Bell; Agusta-Bell AB 206',c:'hel',d:'H1T',w:'L',wing:'h',gear:'csúszótalp',seats:'1 + 4',eng:'1 × Allison 250-C20J, 420 LE',tas:120,ceil:13500,mtow:1451,mtowN:'206B-3',span:10.16,len:12.09,lenN:'rotorral',hgt:2.84,rng:374,
+ use:'Általános célú, személyszállítás, munkarepülés.',look:'Kétlapátos főrotor, két lapátú farokrotor, csúszótalp.',ps:'SKYbrary; GlobalAir',wp:'Bell_206',rx:'(AGUSTA )?BELL 206|AB ?206',
+ src:[FAA51('B'),FAA('B'),SKY('b06')]},
+{k:'R44',n:'Robinson R44',m:'Robinson Helicopter (Raven I/II, Clipper, Cadet)',c:'hel',d:'H1P',w:'L',wing:'h',gear:'csúszótalp',seats:'4',eng:'1 × Lycoming O-540 / IO-540, 245 LE felszálló',tas:109,tasN:'Raven II, max. tömegen',roc:1000,rocN:'„1000 ft/min felett”',ceil:14000,ceilN:'max. üzemi magasság',mtow:1134,mtowN:'Raven II',span:10.1,len:9.0,hgt:3.3,rng:300,
+ use:'Képzés, magánrepülés, sétarepülés.',look:'Kétlapátos főrotor, vékony farokcső, csúszótalp.',ps:'Robinson; SKYbrary',wp:'Robinson_R44',rx:'R-? ?44\\b',
+ src:[FAA('R'),SKY('r44'),['Robinson – R44 Raven II','https://www.robinsonheli.com/helicopters/r44-raven-ii-clipper-ii']]},
+{k:'GLID',n:'Vitorlázó repülőgép',m:'Speciális ICAO-jelölő (pl. Góbé, K-7, Jantár, Astir, Discus)',c:'spec',d:'–',w:'L',wing:'g',gear:'egy főkerék',
+ use:'Termikelés, távrepülés; csörlős vagy vontatott indítás.',look:'Nagyon hosszú, keskeny szárny, motor nélkül; körözés termikben.',
+ fic:'Kitérési elsőbbség: a motoros, levegőnél nehezebb légijárműnek ki kell térnie a vitorlázó elől (SERA.3210 c) 2) i)). Figyelem: az R-22 „Futár” magyar vitorlázógép, nem Robinson R22 helikopter.',
+ wp:'Glider_(sailplane)',rx:'G[ÓO]B[ÉE]|R-26|R-22|R-11|R-07|\\bK ?-?7\\b|\\bK ?-?8|\\bKA-?6|SZD|ASW|ASK|ASTIR|CIRRUS(?! SR)|\\bLS ?-?\\d|DG-|DISCUS|VENTUS|NIMBUS|JANUS|PIRAT|JANT[ÁA]R|COBRA|MUCHA|F[ÓO]KA|PW-?5|SPATZ|IS-?2[89]|MDM-?1|BLANIK|L-?13|L-?23|LAK-|DUO|ARCUS|PUCHACZ|BOCIAN|KOBRA|ZUGVOGEL|SWIFT|GRUNAU|BERGFALKE|LIBELLE|PIK ?-?\\d|PERKOZ',
+ src:[['ICAO – speciális jelölők',SPEC],['SERA.3210 Kitérési szabályok',SERA]]},
+{k:'BALL',n:'Ballon (hőlégballon, gázballon)',m:'Speciális ICAO-jelölő (pl. Cameron, Kubicek, Ultramagic, Tomi)',c:'spec',d:'–',w:'L',wing:'s',gear:'kosár',
+ use:'Sétarepülés, verseny; jellemzően kora reggel és késő délután.',look:'Nagy burok, alatta kosár; a széllel sodródik.',
+ fic:'Vízszintesen nem kormányozható, csak magasságot vált. Mindenki kitér előle: a motoros gép, a léghajó és a vitorlázó is (SERA.3210 c) 2)). A burok miatt fölfelé a ballonból gyakorlatilag nincs kilátás.',
+ wp:'Hot_air_balloon',rx:'\\bAX-?\\d|BALL?OON|CAMERON|SCHROEDER|ULTRAMAGIC|LINDSTRAND|KUBICEK|\\bBB ?\\d|THUNDER|COLT \\d|SUP-AIR|N-355',
+ src:[['ICAO – speciális jelölők',SPEC],['SERA.3210 Kitérési szabályok',SERA]]},
+{k:'ULAC',n:'Mikrokönnyű / ultrakönnyű repülőgép',m:'Speciális ICAO-jelölő (pl. Apollo Fox, Ikarus C42)',c:'spec',d:'–',w:'L',wing:'f',gear:'változó',
+ use:'Szabadidős repülés, kis repülőterekről.',look:'Kis, könnyű gép; sokféle kialakítás.',
+ fic:'Az ICAO Doc 8643 értelmében mikro-/ultrakönnyű: legfeljebb 454 kg felszálló tömeg és legfeljebb 35 kt átesési sebesség. Ha egy könnyű gépnek van saját jelölője, azt kell használni.',
+ wp:'Ultralight_aviation',rx:'APOLL[OÓ] FOX|C42|IKARUS|EUROSTAR|DYNAMIC|SAVAGE|SKYRANGER|ZEPHYR|VIPERSD|SPORTSTAR|SHARK',
+ src:[['ICAO – speciális jelölők',SPEC]]},
+{k:'GYRO',n:'Mikrokönnyű autogiro',m:'Speciális ICAO-jelölő (pl. MTO Sport, Cavalon, ELA)',c:'spec',d:'–',w:'L',wing:'h',gear:'orrfutós, fix',
+ use:'Szabadidős repülés.',look:'Szabadon forgó (nem hajtott) főrotor, tolólégcsavar hátul.',
+ fic:'Lassan is képes repülni, de lebegni nem tud – nem helikopter.',
+ wp:'Autogyro',rx:'MTO|CAVALON|CALIDUS|\\bMT ?-?0?3\\b|ELA-? ?0?[17]|ELA-10|AUTOGYRO|GIRO|MAGNI|\\bM ?24\\b',
+ src:[['ICAO – speciális jelölők',SPEC]]},
+/* --- Utasszállítók, regionális és üzleti gépek --- */
+{k:'A21N',n:'Airbus A321neo',m:'Airbus (A321-251N, -271N, -271NX stb.)',d:'L2J',w:'M',wing:'a',gear:'orrfutós, behúzható',eng:'2 × CFM LEAP-1A vagy P&W PW1100G',tas:450,tasN:'M0,79 (SKYbrary)',roc:2500,rocN:'kezdeti emelkedés 5000 ft-ig (SKYbrary)',ceil:39000,mtow:93500,mtowN:'alapváltozat; az LR/XLR nehezebb',span:35.8,len:44.51,hgt:11.76,rng:3500,
+ use:'Kereskedelmi utasszállítás; a magyar lajstromban is sok van belőle.',look:'Hosszú törzs, két nagy átmérőjű hajtómű a szárny alatt, felfelé hajló szárnyvég (sharklet).',ps:'SKYbrary',wp:'Airbus_A321neo',rx:'A321-? ?2\\d\\dN',
+ src:[SKY('a21n')]},
+{k:'A321',roc:3500,rocN:'FAA JO 7340.2E, ATC-tervezési érték',n:'Airbus A321 (ceo)',m:'Airbus (A321-100, -200)',d:'L2J',w:'M',wing:'a',gear:'orrfutós, behúzható',eng:'2 × CFM56-5B vagy IAE V2500-A5',tas:447,tasN:'M0,78 kb. FL360-on (OpenAP; számított TAS)',mtow:89000,mtowN:'SKYbrary; változattól függően 93,5 t-ig (OpenAP)',span:35.8,len:44.51,hgt:11.76,
+ use:'Kereskedelmi utasszállítás.',look:'Mint az A321neo, de kisebb átmérőjű hajtóművekkel.',ps:'SKYbrary; OpenAP (TU Delft)',wp:'Airbus_A321',rx:'A321-? ?[12]\\d\\d\\b',
+ src:[FAA51('A'),FAA('A'),SKY('a321'),OAP]},
+{k:'A320',roc:3500,rocN:'FAA JO 7340.2E, ATC-tervezési érték',n:'Airbus A320 (ceo)',m:'Airbus (A320-200)',d:'L2J',w:'M',wing:'a',gear:'orrfutós, behúzható',eng:'2 × CFM56-5 vagy IAE V2500',tas:447,tasN:'M0,78 kb. FL360-on (OpenAP; számított TAS)',mtow:78000,span:35.8,len:37.57,
+ use:'Kereskedelmi utasszállítás.',look:'Az A320-család középső tagja; két hajtómű a szárny alatt.',ps:'OpenAP (TU Delft)',wp:'Airbus_A320_family',rx:'A320-? ?2\\d\\d\\b',
+ src:[FAA51('A'),FAA('A'),OAP]},
+{k:'A319',roc:3500,rocN:'FAA JO 7340.2E, ATC-tervezési érték',n:'Airbus A319',m:'Airbus (A319-100, ACJ319)',d:'L2J',w:'M',wing:'a',gear:'orrfutós, behúzható',eng:'2 × CFM56-5 vagy IAE V2500',tas:447,tasN:'M0,78 kb. FL360-on (OpenAP; számított TAS)',ceil:41000,ceilN:'12 500 m (OpenAP)',mtow:75500,span:35.8,len:33.84,
+ mil:2,hu:2,op:'Magyar Honvédség: 2 A319 (szállítás, kormányzati utak).',
+ use:'Kereskedelmi utasszállítás; a Magyar Honvédség szállító- és kormányzati gépe is.',look:'Az A320-család rövid törzsű tagja.',ps:'OpenAP (TU Delft)',wp:'Airbus_A319',rx:'A319-? ?1\\d\\d\\b',
+ src:[FAA51('A'),FAA('A'),OAP,HUAF]},
+{k:'B738',roc:4000,rocN:'FAA JO 7340.2E, ATC-tervezési érték',n:'Boeing 737-800',m:'Boeing (737 Next Generation)',d:'L2J',w:'M',wing:'a',gear:'orrfutós, behúzható',eng:'2 × CFM56-7B',tas:452,tasN:'M0,789 kb. FL360-on (OpenAP; számított TAS)',mtow:79000,span:34.32,len:39.47,
+ use:'Kereskedelmi utasszállítás.',look:'Hosszú, keskeny törzs; a hajtóműgondolák alja lapított.',ps:'OpenAP (TU Delft)',wp:'Boeing_737_Next_Generation',rx:'\\b737-8\\d\\d',
+ src:[FAA51('B'),FAA('B'),OAP]},
+{k:'AT72',roc:2000,rocN:'FAA JO 7340.2E, ATC-tervezési érték',n:'ATR 72 (-200 sorozat)',m:'ATR (Aérospatiale–Alenia)',d:'L2T',w:'M',wing:'f',gear:'orrfutós, behúzható',eng:'2 × P&W Canada PW124B',mtow:21500,span:27.1,len:27.2,hgt:7.7,
+ use:'Regionális utas- és teherszállítás.',look:'Felsőszárnyas, két turbólégcsavaros hajtómű, T-farok.',fic:'A 72-500 (AT75) és a 72-600 (AT76) saját jelölőt kapott.',ps:'SKYbrary',wp:'ATR_72',rx:'ATR[ -]?72-20',
+ src:[FAA51('A'),FAA('A'),SKY('at72')]},
+{k:'L410',n:'Let L-410 Turbolet',m:'Let / Aircraft Industries (L-410, L-420, L 410 NG)',d:'L2T',w:'L',wing:'f',gear:'orrfutós, behúzható',eng:'2 × turbólégcsavaros (Walter M601 vagy GE H80/H85, változattól függően)',ceil:19700,ceilN:'max. üzemi magasság 6000 m (EASA TCDS)',mtow:6400,mtowN:'L-420: 6600 kg',span:20.0,spanN:'SKYbrary; EASA TCDS: 17,48 m (szárnyvégi tartály nélkül)',len:14.4,hgt:5.8,
+ use:'Regionális utas- és teherszállítás, ejtőernyős ugratás.',look:'Felsőszárnyas, két turbólégcsavaros hajtómű, magasan ülő vízszintes vezérsík.',ps:'SKYbrary; EASA TCDS',wp:'Let_L-410_Turbolet',rx:'L-? ?410',
+ src:[FAA('L'),SKY('l410'),EASA('L-410 Turbolet','https://www.easa.europa.eu/fr/downloads/7473/en')]},
+{k:'C650',roc:3900,rocN:'FAA JO 7340.2E, ATC-tervezési érték',n:'Cessna Citation III / VI / VII',m:'Cessna (Model 650)',d:'L2J',w:'M',wing:'a',gear:'orrfutós, behúzható',eng:'2 × Garrett (Honeywell) TFE731',tas:473,tasN:'RocketRoute; utazás M0,83 körül',ceil:51000,ceilN:'RocketRoute',mtow:9900,mtowN:'SKYbrary; Citation VII: 10 183 kg',span:16.31,len:16.9,hgt:5.11,rng:2038,
+ use:'Üzleti repülés, légitaxi.',look:'Nyilazott szárny, T-farok, két hajtómű a törzs végén.',ps:'SKYbrary (méretek, MTOW); RocketRoute (teljesítmény)',wp:'Cessna_Citation_III',rx:'650 CITI?ATION|CITATION (III|VI|VII)\\b',
+ src:[FAA51('C'),FAA('C'),SKY('c650'),['RocketRoute – Cessna 650','https://www.rocketroute.com/aircraft/cessna-650-citation-iii']]},
+{k:'E55P',n:'Embraer Phenom 300',m:'Embraer (EMB-505)',d:'L2J',w:'M',wing:'a',gear:'orrfutós, behúzható',eng:'2 × P&W Canada PW535E',tas:453,tasN:'nagy sebességű utazás (Embraer-adat)',ceil:45000,mtow:7950,mtowN:'SKYbrary; FAA TCDS: 8150 kg',span:15.9,len:15.6,hgt:5.1,
+ use:'Üzleti repülés, légitaxi.',look:'Kis üzleti sugárhajtású: T-farok, két hajtómű a törzs végén, winglet.',ps:'SKYbrary; Embraer (flyradius.com)',wp:'Embraer_Phenom_300',rx:'EMB-? ?505|PHENOM 300',
+ src:[SKY('e55p'),['Flyradius – Phenom 300 teljesítmény','https://www.flyradius.com/embraer-phenom-300/performance']]},
+{k:'E50P',n:'Embraer Phenom 100',m:'Embraer (EMB-500)',d:'L2J',w:'L',wing:'a',gear:'orrfutós, behúzható',tas:380,tasN:'M0,66 (SKYbrary)',ceil:41000,rng:1320,
+ use:'Üzleti repülés, légitaxi.',look:'Nagyon kis üzleti sugárhajtású: T-farok, két hajtómű a törzs végén.',ps:'SKYbrary',wp:'Embraer_Phenom_100',rx:'EMB-? ?500|PHENOM 100',
+ src:[SKY('e50p')]},
+{k:'FA7X',n:'Dassault Falcon 7X',m:'Dassault Aviation',d:'L3J',w:'M',wing:'a',gear:'orrfutós, behúzható',eng:'3 × P&W Canada PW307A, 28,5 kN',tas:487,tasN:'M0,85 (SKYbrary)',ceil:51000,mtow:31300,span:26.21,len:23.19,hgt:7.8,rng:5700,
+ mil:2,hu:2,op:'Magyar Honvédség: 2 Falcon 7X (kormányzati és szállítófeladatok).',
+ use:'Nagy hatótávolságú üzleti és kormányzati gép.',look:'Három hajtómű a törzs végén (kettő oldalt, egy a függőleges vezérsík tövében), nyilazott szárny.',ps:'SKYbrary',wp:'Dassault_Falcon_7X',rx:'FALCON 7X',
+ src:[SKY('fa7x'),HUAF]},
+/* --- Kis- és túragépek --- */
+{k:'DA42',n:'Diamond DA42 Twin Star',m:'Diamond Aircraft (DA42, DA42 NG, DA42-VI)',d:'L2P',w:'L',wing:'a',gear:'orrfutós, behúzható',seats:'4',eng:'2 × Austro AE300 (korábban Thielert Centurion), kerozinüzemű dugattyús',tas:175,tasN:'75 %, 16 000 ft (Diamond, DA42-VI); max. utazó 190 kt',roc:1114,rocN:'ISA, tengerszint (Diamond)',ceil:20000,ceilN:'SKYbrary; egy hajtóművel 16 000 ft (Diamond)',mtow:1650,mtowN:'SKYbrary (korai változat)',rng:1030,
+ use:'Többmotoros és műszeres képzés, túrarepülés.',look:'Kompozit, alsószárnyas, T-farok, két motor a hosszú, keskeny szárnyon.',ps:'Diamond (DA42-VI adatlap); SKYbrary',wp:'Diamond_DA42_Twin_Star',rx:'DA-? ?42',
+ src:[SKY('da42'),['Diamond – DA42 műszaki adatok','https://www.diamondaircraft.com/en/private-owners/aircraft/da42/tech-specs/']]},
+{k:'DA62',n:'Diamond DA62',m:'Diamond Aircraft',d:'L2P',w:'L',wing:'a',gear:'orrfutós, behúzható',seats:'5–7',eng:'2 × Austro AE330, 180 LE, kerozinüzemű dugattyús',tas:180,tasN:'85 %, 12 000 ft (Diamond); max. 192 kt',roc:1028,rocN:'tengerszint (Diamond)',ceil:20000,mtow:1999,mtowN:'európai kivitel; USA: 2300 kg (AOPA)',len:9.19,hgt:2.82,
+ use:'Túra- és üzleti repülés, megfigyelés.',look:'Mint a DA42, de nagyobb, hosszabb törzzsel és szárnnyal.',ps:'Diamond; AOPA',wp:'Diamond_DA62',rx:'DA-? ?62',
+ src:[ICAO('DIAMOND'),['Diamond – DA62 műszaki adatok','https://diamondaircraft.com/en/private-pilots/aircraft/da62/tech-specs'],['AOPA – Diamond DA62','https://www.aopa.org/go-fly/aircraft-and-ownership/aircraft-guide/aircraft/diamond-da62']]},
+{k:'BE76',n:'Beechcraft 76 Duchess',m:'Beechcraft',d:'L2P',w:'L',wing:'a',gear:'orrfutós, behúzható',seats:'4',eng:'2 × Lycoming O-360, 180 LE',mtow:1770,span:11.6,len:8.9,hgt:2.9,
+ use:'Többmotoros képzés.',look:'Alsószárnyas, T-farok, két motor a szárnyon.',ps:'SKYbrary',wp:'Beechcraft_Duchess',rx:'BEECH 76|DUCHESS',
+ src:[FAA('B'),SKY('be76')]},
+{k:'TB20',n:'Socata TB-20 Trinidad',m:'Socata (Daher); a turbós TB-21 jelölője TB21',d:'L1P',w:'L',wing:'a',gear:'orrfutós, behúzható',seats:'4–5',eng:'1 × Lycoming IO-540, 250 LE',roc:1000,mtow:1300,span:9.8,len:7.7,hgt:3.0,
+ use:'Túrarepülés, műszeres repülés.',look:'Mint a TB-9/TB-10, de behúzható futóval; két felnyíló (sirály) ajtó.',fic:'A korábbi TRIN jelölőt 2014-ben a TB20 és a TB21 váltotta (SKYbrary).',ps:'SKYbrary',wp:'SOCATA_TB_family',rx:'TB-? ?20\\b|TRINIDAD',
+ src:[SKY('tb20')]},
+{k:'PA38',n:'Piper PA-38 Tomahawk',m:'Piper (PA-38-112)',d:'L1P',w:'L',wing:'a',gear:'orrfutós, fix',seats:'2',eng:'1 × Lycoming O-235, 112 LE',tas:100,tasN:'utazó: 100 KIAS (PA-38-112 adatlap); magasabban a TAS ennél nagyobb',roc:750,mtow:800,
+ use:'Alapképzés.',look:'Alsószárnyas, T-farok, nagy üvegezésű kétüléses kabin.',ps:'SKYbrary; PA-38-112 teljesítményadatok',wp:'Piper_PA-38_Tomahawk',rx:'PA-? ?38|TOMAHAWK',
+ src:[FAA('P'),SKY('pa38')]},
+{k:'C208',n:'Cessna 208 Caravan',m:'Cessna (Caravan I, Grand Caravan, Cargomaster)',d:'L1T',w:'L',wing:'f',gear:'orrfutós, fix',eng:'1 × P&W Canada PT6A',tas:184,tasN:'SKYbrary',roc:1400,rocN:'FAA (JO 7340.2, 5-1-C)',ceil:27000,ceilN:'SKYbrary',mtow:3900,rng:940,
+ use:'Ejtőernyős ugratás, teher- és utasszállítás, megfigyelés.',look:'Nagy, merevített felsőszárny, hosszú orr turbólégcsavaros motorral, fix futó, gyakran hasi teherkonténer.',ps:'SKYbrary; FAA',wp:'Cessna_208_Caravan',rx:'CESSNA 208|CARAVAN',
+ src:[FAA('C'),SKY('c208')]},
+/* --- Helikopterek --- */
+{k:'AS50',roc:1000,rocN:'FAA JO 7340.2E, ATC-tervezési érték',n:'Airbus H125 / AS350 Écureuil',m:'Aérospatiale, Eurocopter, Airbus Helicopters; Helibras; katonai: AS550 Fennec',d:'H1T',w:'L',wing:'h',gear:'csúszótalp',seats:'1 + 6',eng:'1 × Turboméca (Safran) Arriel 2',tas:136,tasN:'H125 (Airbus)',ceil:23000,ceilN:'H125 (Airbus)',mtow:2100,mtowN:'SKYbrary',span:10.69,len:12.94,hgt:3.03,rng:340,
+ use:'Légi munka (teheremelés), személyszállítás, rendészet, sétarepülés.',look:'Háromlapátos főrotor, hagyományos farokrotor, csúszótalp, nagy üvegezésű kabin.',ps:'Airbus Helicopters (H125); SKYbrary',wp:'Eurocopter_AS350_Écureuil',rx:'A?S-? ?350\\b|H125',
+ src:[FAA51('A'),FAA('A'),SKY('as50')]},
+{k:'AS55',n:'Aérospatiale / Eurocopter AS355 Écureuil 2 (TwinStar)',m:'Aérospatiale, Eurocopter; katonai: AS555 Fennec',d:'H2T',w:'L',wing:'h',gear:'csúszótalp',eng:'2 × gázturbina',roc:1350,rocN:'FAA JO 7110.65, B függelék',
+ use:'Személyszállítás, légi munka, rendészet.',look:'Mint az AS350, de két hajtóművel; háromlapátos főrotor, kétlapátos farokrotor.',ps:'SKYbrary; FAA',wp:'Eurocopter_AS355_Écureuil_2',rx:'A?S-? ?355',
+ src:[FAA('A'),SKY('as55'),['FAA JO 7110.65 – B függelék (helikopterek)','https://www.faa.gov/air_traffic/publications/atpubs/atc/AppdxB.html']]},
+{k:'AS65',n:'Aérospatiale / Eurocopter AS365 Dauphin 2',m:'Aérospatiale, Eurocopter (SA 365 C/N, AS 365 N1–N3); katonai: AS565 Panther',d:'H2T',w:'L',wing:'h',gear:'orrfutós, behúzható (N-változatok)',eng:'2 × Turboméca Arriel',span:11.5,len:13.2,hgt:3.5,
+ use:'Személyszállítás, légimentés, rendészet, offshore.',look:'Burkolt farokrotor (Fenestron), áramvonalas törzs, az N-változatokon behúzható futó.',ps:'SKYbrary',wp:'Eurocopter_AS365_Dauphin',rx:'A?S-? ?365|DAUPHIN',
+ src:[FAA('A'),SKY('as65')]},
+{k:'EC45',n:'Airbus H145 / H145M (EC145 T2)',m:'Airbus Helicopters (Eurocopter); Kawasaki BK117 D-2/D-3',d:'H2T',w:'L',wing:'h',gear:'csúszótalp',eng:'2 × Safran Arriel 2E',tas:130,tasN:'241 km/h (Airbus)',ceil:20000,mtow:3800,span:10.8,spanN:'H145M: 11,0 m',rng:351,
+ mil:2,hu:20,op:'Magyar Honvédség: 20 H145M könnyű többcélú helikopter.',
+ use:'Légimentés, rendészet, személyszállítás; katonai változata (H145M) a Magyar Honvédségnél.',look:'Burkolt farokrotor (Fenestron), két hajtómű, hátul kagylóajtó, csúszótalp; az EC135-nél nagyobb.',ps:'Airbus Helicopters',wp:'Eurocopter_EC145',rx:'EC ?145|H145|BK-? ?117 ?D',
+ src:[FAA('E'),HUAF]},
+{k:'EC25',n:'Airbus H225 / H225M Caracal',m:'Airbus Helicopters (Eurocopter EC225, EC725)',d:'H2T',w:'M',wing:'h',gear:'orrfutós, behúzható',eng:'2 × gázturbina',tas:142,tasN:'262 km/h (Airbus, H225M); VNE 175 kt',ceil:20000,mtow:11000,span:16.2,len:19.5,lenN:'rotorral',rng:497,
+ mil:2,hu:true,op:'Magyar Honvédség: 16 H225M közepes szállítóhelikopter rendszeresítése.',
+ use:'Katonai szállítás, kutatás-mentés; polgári változata offshore- és utasszállításra.',look:'Nagy, ötlapátos főrotor, behúzható futó, a törzs oldalán kiálló futógondolák.',ps:'Airbus Helicopters',wp:'Eurocopter_EC225_Super_Puma',rx:'EC ?225|H225',
+ src:[FAA('E'),HUAF]},
+{k:'MI8',n:'Mil Mi-8 / Mi-17 / Mi-171',m:'Mil (Kazany, Ulan-Ude)',d:'H2T',w:'M',wing:'h',gear:'orrfutós, fix',eng:'2 × gázturbina (Mi-17/171: Klimov TV3-117)',tas:135,tasN:'SKYbrary',ceil:16000,ceilN:'SKYbrary (FL160)',mtow:13000,span:21.29,rng:267,
+ mil:2,op:'Polgári és katonai változatokban világszerte elterjedt; a magyar lajstromban is szerepel.',
+ use:'Teher- és személyszállítás, légi munka, katonai szállítás.',look:'Nagy, ötlapátos főrotor, háromlapátos farokrotor, két hajtómű a kabin fölött, hátul kagylóajtó.',ps:'SKYbrary; weaponsystems.net (rotorátmérő)',wp:'Mil_Mi-8',rx:'MI-? ?(8|17|171)(?!\\d)',
+ src:[FAA('M'),SKY('mi8')]},
+/* --- Katonai: Magyar Honvédség --- */
+{k:'SB39',vis:'Buborékkabin: a személyzet szinte körkörösen kilát, felfelé is jól; lefelé és hátrafelé a törzs és a szárny takar.',n:'Saab JAS 39 Gripen (C/D)',m:'Saab',d:'L1J',w:'M',wing:'a',gear:'orrfutós, behúzható',seats:'1 (C) / 2 (D)',eng:'1 × Volvo Aero RM12, utánégetővel',vmx:'kb. M2',mtow:14000,span:8.4,len:14.1,lenN:'D: 14,8 m',hgt:4.5,
+ mil:1,hu:14,op:'Magyar Honvédség: 12 JAS 39C és 2 JAS 39D, MH vitéz Szentgyörgyi Dezső 101. Repülődandár, Kecskemét; további gépek megrendelve.',
+ use:'Többcélú vadászrepülőgép; légtérvédelem, készültségi riasztószolgálat (QRA).',look:'Deltaszárny orr-részi kacsaszárnnyal (canard), egy hajtómű, buborékkabin.',ps:'Saab (Gripen C/D adatlap)',wp:'Saab_JAS_39_Gripen',
+ src:[FAA('S'),HUAF]},
+{k:'L39',vis:'Buborékkabin: a személyzet szinte körkörösen kilát, felfelé is jól; lefelé és hátrafelé a törzs és a szárny takar.',nv:1,n:'Aero L-39 Skyfox (L-39NG)',m:'Aero Vodochody; előd: L-39 Albatros',d:'L1J',w:'L',wing:'a',gear:'orrfutós, behúzható',seats:'2 (tandem)',eng:'1 × Williams FJ44-4M',span:9.38,len:11.83,hgt:4.87,
+ mil:1,hu:8,op:'Magyar Honvédség: 2025 novemberéig 8 gép érkezett Kecskemétre; 2028 végéig összesen 12 (8 kiképző és 4 felderítő változat).',
+ use:'Sugárhajtású harcászati kiképző és könnyű harci repülőgép.',look:'Kis, alsószárnyas gép tandem kabinnal; a hajtómű beömlői a kabin mögött, a törzs két oldalán.',
+ fic:'WTC: L – az ICAO Doc 8643 szerint (L39, L, L1J); a rokon L-159 viszont M. Az L-39 Albatros ICAO-jelölője L39 (FAA JO 7340.2). Hogy a Skyfox is ezt használja-e, nem sikerült hiteles forrásból ellenőrizni.',ps:'Aero Vodochody (méretek, aero.cz)',wp:'Aero_L-39NG',
+ src:[DOC8643,FAA('L'),['defence.hu – nyolc Skyfox Kecskeméten (2025. 11. 20.)','https://defence.hu/news/three-new-skyfoxes-arrive-now-eight-hungarian-foxes-in-the-sky.html'],['Infostart – újabb Skyfoxok érkeztek (2025. 11. 19.)','https://infostart.hu/belfold/2025/11/19/ujabb-skyfoxok-erkeztek-csucsgepekkel-erosit-a-magyar-honvedseg']]},
+{k:'C390',nv:1,n:'Embraer KC-390 / C-390 Millennium',m:'Embraer',d:'L2J',w:'M',wing:'f',gear:'orrfutós, behúzható',eng:'2 × IAE V2500-E5',tas:470,tasN:'max. utazó, M0,80 (Embraer)',ceil:36000,mtow:87000,mtowN:'másodlagos forrás (AeroCorner)',span:35.05,len:35.2,hgt:11.84,
+ mil:1,hu:2,op:'Magyar Honvédség: KC-390 szállító- és légiutántöltő gépek (2025 végén 2 gép).',
+ use:'Katonai szállítás, ejtőernyős dobás, légi utántöltés.',look:'Felsőszárnyas, T-farok, két sugárhajtómű a szárny alatt, hátsó rakodórámpa.',
+ fic:'Az ICAO Doc 8643 szerinti jelölőt nem sikerült hiteles forrásból ellenőrizni; a kártyán szereplő C390 csak azonosító.',ps:'Embraer (teljesítmény); AeroCorner, migflug (méretek, MTOW)',wp:'Embraer_C-390_Millennium',
+ src:[['Embraer – C-390 Millennium adatlap','https://defense.embraer.com/wp-content/uploads/2024/06/C-390-Millennium-Brochure-2023-English.pdf'],HUAF]},
+{k:'MI24',n:'Mil Mi-24 (Mi-35)',m:'Mil',d:'H2T',w:'M',wing:'h',gear:'orrfutós, behúzható',seats:'2 + 8',eng:'2 × Isotov TV3-117',tas:159,tasN:'295 km/h (Aerospaceweb); max. 181 kt',roc:2460,ceil:14765,mtow:11500,mtowN:'Mi-24D; Mi-24V: kb. 12 t',span:17.3,len:21.35,lenN:'forgó rotorral',
+ mil:1,hu:true,op:'Magyar Honvédség: Mi-24V/P harci helikopterek; cseréjük a 2020-as évek végére várható.',
+ use:'Harci helikopter, csapatszállításra is alkalmas.',look:'Lépcsős, tandem elrendezésű kétkabinos orr, rövid csonkaszárnyak fegyverfelfüggesztőkkel, ötlapátos főrotor.',ps:'Aerospaceweb; weaponsystems.net',wp:'Mil_Mi-24',
+ src:[FAA('M'),['Aerospaceweb – Mi-24','https://aerospaceweb.org/aircraft/helicopter-m/mi24'],HUAF]},
+{k:'C17',n:'Boeing C-17 Globemaster III',m:'Boeing (McDonnell Douglas)',d:'L4J',w:'H',wing:'f',gear:'orrfutós, behúzható',eng:'4 × P&W F117-PW-100',tas:450,tasN:'28 000 ft-en, M0,74 (US Air Force)',ceil:45000,mtow:265352,span:51.75,len:53.0,hgt:16.79,
+ mil:1,hu:3,bd:'HAW',op:'NATO Nehéz Légiszállító Ezred (Heavy Airlift Wing), Pápa: 3 gép magyar felségjellel, a többnemzeti SAC-program keretében.',
+ use:'Stratégiai és harcászati katonai légi szállítás.',look:'Nagy, felsőszárnyas, T-farok, négy hajtómű a szárny alatt, winglet, hátsó rakodórámpa.',ps:'US Air Force (adatlap)',wp:'Boeing_C-17_Globemaster_III',
+ src:[FAA('C'),HUAF]},
+/* --- Katonai: szövetséges és szomszédos légierők --- */
+{k:'F16',vis:'Buborékkabin: a személyzet szinte körkörösen kilát, felfelé is jól; lefelé és hátrafelé a törzs és a szárny takar.',roc:8000,rocN:'FAA JO 7340.2E, ATC-tervezési érték',n:'F-16 Fighting Falcon',m:'General Dynamics, Lockheed Martin',d:'L1J',w:'M',wing:'a',gear:'orrfutós, behúzható',seats:'1 vagy 2',vmx:'kb. M2',ceil:50000,ceilN:'50 000 ft felett',mtow:16875,span:9.8,len:14.8,hgt:4.8,rng:1740,rngN:'átrepülési hatótáv',
+ mil:1,fm:1,op:'Több NATO-tagállam, köztük Románia és Szlovákia üzemelteti; magyar légtérben gyakorlatokon és átrepüléskor fordul elő.',
+ use:'Többcélú vadászrepülőgép.',look:'Egy hajtómű, a beömlő a törzs alatt, egybefüggő buborékkabin.',ps:'US Air Force (adatlap)',wp:'General_Dynamics_F-16_Fighting_Falcon',
+ src:[FAA51('G'),FAA('F')]},
+{k:'F15',n:'McDonnell Douglas / Boeing F-15E Strike Eagle',vis:'Buborékkabin: a személyzet szinte körkörösen kilát, felfelé is jól; lefelé és hátrafelé a törzs és a szárny takar.',m:'McDonnell Douglas, Boeing; az F15 jelölő a többi F-15 változatra is vonatkozik (pl. izraeli F-15I Ra’am)',d:'L2J',w:'M',wing:'f',gear:'orrfutós, behúzható',seats:'2 (pilóta + fegyverrendszer-operátor)',eng:'2 × P&W F100-PW-220 vagy -229, utánégetővel, 25 000–29 000 font tolóerő',vmx:'M2,5 felett',roc:8000,rocN:'FAA JO 7340.2E, ATC-tervezési érték',ceil:60000,mtow:36741,mtowN:'81 000 lb (US Air Force)',span:13.05,len:19.45,hgt:5.64,rng:2070,rngN:'átrepülési hatótáv konform és 3 külső póttartállyal (US Air Force)',
+ mil:1,fm:1,op:'Az USA légiereje üzemelteti; Európában az angliai RAF Lakenheath bázison (492. és 494. vadászszázad). Magyar légtérben NATO-gyakorlatokon és áttelepüléskor fordulhat elő. Az amerikai légierő 2029-ig a flotta nagyjából felét kivonja, 99 késői gyártású gépet korszerűsít.',
+ use:'Kétüléses, kettős szerepkörű vadászbombázó (levegő–levegő és levegő–föld), alacsony magasságon, éjjel és rossz időben is.',look:'Két függőleges vezérsík, tandem kétüléses kabin, nagy, szögletes oldalsó beömlők, a törzs oldalához simuló konform póttartályok.',
+ fic:'A tolóereje meghaladja a terhelt tömegét, függőleges emelkedésben is gyorsulni tud (US Air Force). A 8000 ft/min-es tervezési értékkel 1000 ft magasságváltozás kb. 8 másodperc.',ps:'US Air Force (adatlap); FAA',wp:'McDonnell_Douglas_F-15E_Strike_Eagle',
+ src:[DOC8643,FAA51('M'),['US Air Force – F-15E Strike Eagle adatlap','https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104499/f-15e-strike-eagle/'],['Joint Base Charleston – F-15E méretek','https://www.jbcharleston.jb.mil/News/Article/234720/f-15e-strike-eagle/'],['Air & Space Forces – F-15E (flottaterv)','https://www.airandspaceforces.com/weapons/f-15e/']]},
+{k:'F15X',dk:'F15',lb:'F-15EX',n:'Boeing F-15EX Eagle II',m:'Boeing; az F-15 Advanced Eagle családból (az F-15QA alapján); ICAO-jelölője F15, mint minden F-15-é',d:'L2J',w:'M',wing:'f',gear:'orrfutós, behúzható',seats:'1 vagy 2 (pilóta + opcionális második személyzeti tag)',vmx:'M2,5',roc:8000,rocN:'F15 jelölő, FAA JO 7340.2E, ATC-tervezési érték',ceil:50000,mtow:36741,mtowN:'81 000 lb (Boeing)',span:13.05,len:19.45,hgt:5.64,vis:'Buborékkabin: a személyzet szinte körkörösen kilát, felfelé is jól; lefelé és hátrafelé a törzs és a szárny takar.',
+ mil:1,fm:1,op:'Az amerikai légierő a régi F-15C/D-k utódjaként 104 gépet tervez; állomáshelyek többek között Fresno, New Orleans és a japán Kadena (36 gép). Magyar légtérben NATO-gyakorlatokon és áttelepüléskor fordulhat elő.',
+ use:'Többcélú vadászbombázó: 29 500 font terhelhetőség, digitális fly-by-wire kormányzás, AESA radar.',look:'Az F-15E-ből fejlesztették: két függőleges vezérsík, nagy, szögletes oldalsó beömlők, kétüléses kabin.',
+ fic:'Az F-15E-vel azonos ICAO-jelölő (F15) – a repülési tervből a változat nem derül ki.',ps:'Boeing; Air & Space Forces',wp:'Boeing_F-15EX_Eagle_II',
+ src:[DOC8643,['Boeing – F-15EX műszaki adatok','https://www.boeing.com/defense/f-15ex/'],['Air & Space Forces – F-15EX','https://www.airandspaceforces.com/weapons/f-15ex/']]},
+{k:'F117',n:'Lockheed F-117 Nighthawk',m:'Lockheed (Skunk Works)',d:'L2J',w:'M',wing:'a',gear:'orrfutós, behúzható',seats:'1',eng:'2 × GE F404, utánégető nélkül',tas:594,tasN:'max. utazósebesség 684 mph (National Museum of the USAF); „nagy szubszonikus”',ceil:45000,mtow:23814,mtowN:'52 500 lb',span:13.21,len:20.09,lenN:'régebbi adatlapokon 19,4 m',hgt:3.78,
+ mil:1,fm:1,op:'Az amerikai légierő 2008 áprilisában hivatalosan kivonta; néhány gép a nevadai Tonopah tesztterületen tovább repül (AFMC).',
+ use:'Az első hadrendbe állított lopakodó csapásmérő repülőgép; lézervezérlésű precíziós csapásokra.',look:'Sokszögű (fazettált) törzs és szárny, erősen nyilazott szárny, V alakban kifelé dőlő kettős vezérsík.',
+ ps:'National Museum of the USAF; Lockheed Martin; US Air Force',wp:'Lockheed_F-117_Nighthawk',
+ src:[DOC8643,FAAJ('L'),SKY('f117'),['National Museum of the USAF – F-117A','https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/198056/'],['Lockheed Martin – F-117 Fast Facts','https://www.lockheedmartin.com/content/dam/lockheed-martin/aero/documents/F-117/F117%20Fast%20Facts_FINAL.pdf'],['Air & Space Forces – F-117','https://www.airandspaceforces.com/weapons-platforms/f-117/']]},
+{k:'B2',n:'Northrop Grumman B-2 Spirit',m:'Northrop Grumman (Boeing és Vought közreműködésével)',d:'L4J',w:'H',wing:'a',gear:'orrfutós, behúzható',seats:'2 (pilóta + parancsnok)',eng:'4 × GE F118-GE-100, 17 300 font tolóerő',tas:487,tasN:'M0,85, 40 000 ft-en (Airman Magazine); max. M0,95',ceil:50000,mtow:152634,mtowN:'336 500 lb (US Air Force)',span:52.43,spanN:'172 ft',len:21.03,hgt:5.18,rng:6000,rngN:'légi utántöltés nélkül (Northrop Grumman)',
+ vis:'Repülőszárny, külön törzs és vezérsík nélkül; a kabinból lefelé és hátrafelé a szárny takar.',
+ mil:1,fm:1,op:'Egyetlen hadműveleti bázisa a missouri Whiteman légibázis; Európában bombázó-munkacsoport (Bomber Task Force) gyakorlatokon jelenik meg. Az amerikai légierő 2031-ig korszerűsíti.',
+ use:'Lopakodó, interkontinentális stratégiai bombázó (hagyományos és nukleáris fegyverzet).',look:'Fűrészfogas kilépőélű repülőszárny függőleges vezérsík nélkül; a hajtóművek a szárnyba süllyesztve.',
+ ps:'US Air Force; Northrop Grumman; Airman Magazine',wp:'Northrop_B-2_Spirit',
+ src:[FAAJ('N'),['US Air Force – B-2 Spirit adatlap','https://www.af.mil/About-Us/Fact-Sheets/Display/Article/104482/b-2-spirit/'],['Northrop Grumman – B-2 műszaki adatok','https://www.northropgrumman.com/what-we-do/aircraft/b-2-stealth-bomber/technical-details'],['Airman Magazine – B-2','https://airmanmagazine.af.mil/Features/Display/Article/2599026'],['Air & Space Forces – B-2','https://www.airandspaceforces.com/weapons/b-2/']]},
+/* --- Történelmi típusok (warbirdök, klasszikusok) --- */
+{k:'P51',n:'North American P-51D Mustang',m:'North American Aviation (P-51, F-51, A-36); ausztrál licenc: CA-18',d:'L1P',w:'L',wing:'a',gear:'farokkerekes, behúzható',seats:'1 (TP-51D: 2)',eng:'1 × Packard V-1650 Merlin, 1695 LE',tas:239,tasN:'utazó 275 mph (National Museum of the USAF); max. 437 mph (380 kt)',roc:2500,rocN:'FAA JO 7340.2E, ATC-tervezési érték',ceil:41900,mtow:5488,mtowN:'12 100 lb',span:11.28,len:9.83,hgt:4.17,rng:870,rngN:'1000 mérföld',
+ mil:2,op:'Történelmi katonai típus; ma polgári lajstromban, warbirdként, légi bemutatókon repül.',
+ use:'Második világháborús vadászrepülőgép; ma warbird.',look:'Alsószárnyas, buborékkabin (D-változat), nagy hűtőbeömlő a törzs alatt, négylapátos légcsavar.',
+ fic:'Warbirdként is gyors: utazósebessége a mai túragépekének kétszerese.',ps:'National Museum of the USAF; FAA',wp:'North_American_P-51_Mustang',
+ src:[DOC8643,FAA51('N'),['National Museum of the USAF – P-51D','https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196263/']]},
+{k:'P38',n:'Lockheed P-38 Lightning',m:'Lockheed (P-38, F-5)',d:'L2P',w:'M',wing:'a',gear:'orrfutós, behúzható',seats:'1',eng:'2 × Allison V-1710, 1475 LE',tas:239,tasN:'utazó 275 mph (National Museum of the USAF); max. 414 mph (360 kt)',roc:2857,rocN:'P-38L (aero-web.org); a repülőképes P-38J-nél 4000 ft/min (Planes of Fame)',ceil:40000,mtow:9798,mtowN:'21 600 lb (Museum of Flight)',span:15.85,len:11.53,hgt:3.91,rng:1130,rngN:'1300 mérföld (NMUSAF)',
+ mil:2,op:'Történelmi katonai típus; néhány példány warbirdként, légi bemutatókon repül.',
+ use:'Második világháborús kétmotoros vadász- és felderítő repülőgép.',look:'Ikergerendás (kéttörzsű) elrendezés, középen gondola a kabinnal, két motor a gerendák elején, orrfutó.',
+ ps:'National Museum of the USAF; Museum of Flight',wp:'Lockheed_P-38_Lightning',
+ src:[DOC8643,FAAJ('L'),['National Museum of the USAF – P-38L','https://www.nationalmuseum.af.mil/Visit/Museum-Exhibits/Fact-Sheets/Display/Article/196280/lockheed-p-38l-lightning/'],['Museum of Flight – P-38L','https://www.museumofflight.org/Exhibits-and-Events/Aircraft/lockheed-p-38l-lightning'],['Planes of Fame – P-38J','https://planesoffame.org/plane-P-38J']]},
+{k:'CORS',n:'Vought F4U Corsair',m:'Chance Vought, Goodyear (FG-1), Brewster',d:'L1P',w:'M',wing:'a',gear:'farokkerekes, behúzható',seats:'1',eng:'1 × P&W R-2800 Double Wasp csillagmotor, 2000–2450 LE',tas:187,tasN:'F4U-4 utazó 215 mph (National WWII Museum); max. 446 mph (Pima Air & Space Museum)',ceil:41500,mtow:6654,mtowN:'F4U-4: 14 670 lb (Pima)',span:12.5,len:10.26,lenN:'F4U-4: 33 ft 8 in',hgt:4.5,
+ mil:2,op:'Történelmi haditengerészeti típus; néhány példány warbirdként repül.',
+ use:'Második világháborús és koreai háborús hordozófedélzeti vadász- és csatarepülőgép.',look:'Fordított sirályszárny (elölről W alakú), hosszú orr nagy csillagmotorral, hátrébb ülő kabin, farokkerék.',
+ fic:'Az ICAO Doc 8643 szerint M kategória; a CORS jelölő a késői AU Corsairt is lefedi.',ps:'Pima Air & Space Museum; National WWII Museum; US Navy (NNAM)',wp:'Vought_F4U_Corsair',
+ src:[DOC8643,['Pima Air & Space Museum – F4U-4','https://pimaair.org/museum-aircraft/vought-f4u-4-corsair/'],['National WWII Museum – F4U-4','https://www.nationalww2museum.org/visit/museum-campus/us-freedom-pavilion/warbirds/vought-f4u-corsair'],['US Navy NNAM – FG-1D','https://history.navy.mil/content/history/museums/nnam/explore/collections/aircraft/f/fg-1d-corsair.html']]},
+{k:'DC6',n:'Douglas DC-6',m:'Douglas (DC-6, DC-6A, DC-6B); katonai: C-118 / R6D Liftmaster',d:'L4P',w:'M',wing:'a',gear:'orrfutós, behúzható',eng:'4 × P&W R-2800 Double Wasp csillagmotor, 2400–2500 LE',tas:274,tasN:'Everts Air Cargo (DC-6 üzemeltető); DC-6B: 315 mph 20 600 ft-en',roc:1070,rocN:'kezdeti emelkedés (gccports.com)',ceil:25000,mtow:48534,mtowN:'107 000 lb (DC-6A/B)',span:35.81,len:32.18,lenN:'DC-6A/B; az alap DC-6: 30,66 m',hgt:8.66,rng:2600,
+ use:'Négymotoros, túlnyomásos kabinú dugattyús utasszállító (1946–1958); ma teherszállításra és légi bemutatókon repül.',look:'Alsószárnyas, négy csillagmotor háromlapátos légcsavarral, szögletes utasablakok, magas függőleges vezérsík.',
+ fic:'Európában is repül légi bemutatókon (pl. az osztrák lajstromú OE-LDM).',ps:'Everts Air Cargo; airlines-inform; gccports',wp:'Douglas_DC-6',
+ src:[DOC8643,['Everts Air Cargo – DC-6 adatok','https://evertsair.com/about/our-fleet/mcdonnell-douglas-dc-6'],['airlines-inform – DC-6 műszaki adatok','https://www.airlines-inform.com/commercial-aircraft/douglas-dc-6.html'],['gccports – DC-6 teljesítmény','https://gccports.com/aircraft-technical-data-details/douglas-dc-6'],['AeroCorner – DC-6 (OE-LDM)','https://aerocorner.com/aircraft/douglas-dc-6/']]},
+{k:'F35',vis:'Buborékkabin: a személyzet szinte körkörösen kilát, felfelé is jól; lefelé és hátrafelé a törzs és a szárny takar.',n:'Lockheed Martin F-35 Lightning II',m:'Lockheed Martin (F-35A, B, C)',d:'L1J',w:'M',wing:'a',gear:'orrfutós, behúzható',seats:'1',eng:'1 × P&W F135',vmx:'M1,6',mtow:31750,mtowN:'„70 000 font kategória” (F-35A)',span:10.7,len:15.7,hgt:4.38,rng:1200,rngN:'1200 NM felett',
+ mil:1,fm:1,op:'Több NATO-tagállam üzemelteti vagy rendszeresíti; magyar légtérben gyakorlatokon és átrepüléskor fordulhat elő.',
+ use:'Többcélú, lopakodó vadászrepülőgép.',look:'Egy hajtómű, szögletes, lopakodó formájú törzs, kifelé dőlő kettős függőleges vezérsík.',ps:'US Air Force (adatlap)',wp:'Lockheed_Martin_F-35_Lightning_II',
+ src:[ICAO('LOCKHEED MARTIN')]},
+{k:'EUFI',vis:'Buborékkabin: a személyzet szinte körkörösen kilát, felfelé is jól; lefelé és hátrafelé a törzs és a szárny takar.',n:'Eurofighter Typhoon',m:'Eurofighter (Airbus, BAE Systems, Leonardo)',d:'L2J',w:'M',wing:'a',gear:'orrfutós, behúzható',seats:'1 vagy 2',eng:'2 × Eurojet EJ200, 90 kN, utánégetővel',vmx:'M2,0',ceil:55000,ceilN:'SKYbrary (FL550)',span:10.95,len:15.96,hgt:5.28,
+ mil:1,fm:1,op:'Ausztria és több NATO-tagállam üzemelteti; magyar légtérben gyakorlatokon és átrepüléskor fordul elő.',
+ use:'Többcélú vadászrepülőgép.',look:'Deltaszárny kacsaszárnnyal (canard), két hajtómű, a beömlő a törzs alatt.',ps:'SKYbrary',wp:'Eurofighter_Typhoon',
+ src:[FAA('E'),SKY('eufi')]},
+{k:'C30J',n:'Lockheed Martin C-130J Super Hercules',m:'Lockheed Martin; a régebbi C-130 Hercules jelölője C130',d:'L4T',w:'M',wing:'f',gear:'orrfutós, behúzható (törzsoldali gondolákba)',eng:'4 × Rolls-Royce AE2100D3, hatlapátos légcsavar',tas:362,tasN:'22 000 ft-en (Lockheed Martin)',ceil:28000,mtow:74393,span:39.7,spanN:'Lockheed Martin: 40,41 m',len:29.3,hgt:11.9,
+ mil:1,fm:1,op:'Számos NATO-tagállam üzemelteti; magyar légtérben gyakorlatokon és átrepüléskor fordul elő.',
+ use:'Harcászati katonai légi szállítás, ejtőernyős dobás.',look:'Felsőszárnyas, négy turbólégcsavaros hajtómű, magas farok, hátsó rakodórámpa; a J-változaton hatlapátos légcsavarok.',ps:'Lockheed Martin; US Air Force',wp:'Lockheed_Martin_C-130J_Super_Hercules',
+ src:[FAA('C')]},
+{k:'A400',n:'Airbus A400M Atlas',m:'Airbus Defence and Space',d:'L4T',w:'H',wing:'f',gear:'orrfutós, behúzható (törzsoldali gondolákba)',eng:'4 × Europrop TP400-D6',tas:410,tasN:'M0,68–0,72 (OCCAR/Airbus); FL300 körül kb. 400–420 kt (számított)',ceil:40000,mtow:141000,span:42.4,len:45.1,hgt:14.7,
+ mil:1,fm:1,op:'Több európai NATO-tagállam üzemelteti; magyar légtérben gyakorlatokon és átrepüléskor fordul elő.',
+ use:'Stratégiai és harcászati katonai légi szállítás, légi utántöltés.',look:'Felsőszárnyas, T-farok, négy turbólégcsavaros hajtómű nyolclapátos légcsavarokkal, hátsó rakodórámpa.',ps:'OCCAR / Airbus; EASA TCDS A.169',wp:'Airbus_A400M_Atlas',
+ src:[ICAO('AIRBUS')]},
+{k:'H60',n:'Sikorsky UH-60 Black Hawk',m:'Sikorsky (Lockheed Martin); UH-60A/L/M, HH-60',d:'H2T',w:'M',wing:'h',gear:'farokkerekes, fix',eng:'2 × GE T700-GE-701D (UH-60M)',tas:149,tasN:'max. utazó (UH-60M, Lockheed Martin); gazdaságos 137 kt',roc:1646,rocN:'UH-60M (US Army)',mtow:9979,mtowN:'22 000 lb (UH-60M)',span:16.36,
+ mil:1,fm:1,op:'Az USA és több európai ország üzemelteti; magyar légtérben gyakorlatokon és átrepüléskor fordul elő.',
+ use:'Katonai szállító- és többcélú helikopter.',look:'Négylapátos főrotor, ferdén álló farokrotor, alacsony, széles törzs, farokkerék.',ps:'Lockheed Martin; US Army',wp:'Sikorsky_UH-60_Black_Hawk',
+ src:[FAA('H'),['Lockheed Martin – UH-60M adatlap','https://lockheedmartin.com/content/dam/lockheed-martin/rms/documents/black-hawk/26-09010_UH-60M_Brochure_10.6.26.pdf']]},
+{k:'H47',roc:1500,rocN:'FAA JO 7340.2E, ATC-tervezési érték',n:'Boeing CH-47 Chinook',m:'Boeing (CH-47D, CH-47F stb.)',d:'H2T',w:'M',wing:'h',gear:'négy kerék, fix',eng:'2 × gázturbina',tas:160,tasN:'max. utazó (US Army); max. 170 kt (Boeing)',mtow:22680,mtowN:'50 000 lb (CH-47F)',span:18.3,spanN:'két tandem főrotor, egyenként',
+ mil:1,fm:1,op:'Az USA és több NATO-tagállam üzemelteti; magyar légtérben gyakorlatokon és átrepüléskor fordul elő.',
+ use:'Nehéz katonai teherszállító helikopter.',look:'Két tandem elrendezésű, ellentétesen forgó főrotor, nincs farokrotor, hosszú, doboz alakú törzs, hátsó rámpa.',ps:'Boeing; US Army',wp:'Boeing_CH-47_Chinook',
+ src:[FAA51('B'),FAA('H'),['Boeing – H-47 Chinook','https://www.boeing.com/defense/military-rotorcraft/h-47-chinook'],['US Army – CH-47 Chinook adatlap','https://www.127wg.ang.af.mil/About-127th-Wing/Fact-Sheets/Article/3694458/ch-47-chinook/']]}
+];
+var CAT=[['all','Mind'],['fw1','Egymotoros dugattyús'],['fw2','Többmotoros dugattyús'],['tp','Turbólégcsavaros'],['jet','Sugárhajtású'],['hel','Helikopter'],['tmg','Motoros vitorlázó'],['spec','Speciális jelölők']];
+var MILC=[['all','Polgári és katonai'],['civ','Polgári'],['mil','Katonai']];
+/* kategória a leíráskódból: H = helikopter, J = sugárhajtású, T = turbólégcsavaros, P = dugattyús (1 vagy több motor) */
+function catOf(x){if(x.c==='tmg'||x.c==='spec')return x.c;var d=x.d||'';if(d[0]==='H'||d[0]==='G')return'hel';if(d[2]==='J')return'jet';if(d[2]==='T')return'tp';return d[1]==='1'?'fw1':'fw2'}
+/* rendezési szempontok: d = alapértelmezett irány (-1 csökkenő), t = szöveges, kv = a kártyán kiemelt adat */
+var SO={ha:{l:'Magyar lajstrom: darabszám',d:-1},n:{l:'Név',d:1,t:1},k:{l:'ICAO-jelölő',d:1,t:1},m:{l:'Gyártó',d:1,t:1},
+ tas:{l:'Utazósebesség',d:-1,kv:'tas'},roc:{l:'Emelkedőképesség',d:-1,kv:'roc'},ceil:{l:'Plafon',d:-1,kv:'ceil'},mtow:{l:'Max. felszálló tömeg (MTOW)',d:-1,kv:'mtow'},
+ span:{l:'Fesztáv / rotorátmérő',d:-1,kv:'span'},len:{l:'Hossz',d:-1,kv:'len'},wtc:{l:'Turbulenciakategória (WTC)',d:-1,kv:'mtow'}};
+var WO={L:1,M:2,H:3,J:4};
+var WTN={M:'Közepes (M) kategória: a könnyű (L) gépeknek kerülniük kell a nyomvonala mögötti és alatti teret.',H:'Nehéz (H) kategória: erős, tartós örvényt kelt; a könnyű és közepes gépek számára veszélyes a nyomvonala mögött és alatt.',J:'Szuper (J) kategória: a legerősebb örvény.'};
+var SPDN='FL100 alatt 250 kt IAS sebességkorlát a SERA 1. függeléke szerint: C osztályban VFR-re, D–G osztályban IFR- és VFR-forgalomra.';
+var MILN='Katonai légijármű: gyakran OAT-ként, katonai irányítás alatt vagy kijelölt katonai légtérben (TRA/TSA) repül. A SERA az általános légiforgalomra (GAT) vonatkozik.';
+var WING={f:'Felsőszárnyas: a szárny takarja a gép fölötti teret, fordulóban a forduló belső oldalát is. Lefelé jó a kilátás.',
+ a:'Alsószárnyas: a szárny takarja a gép alatti teret. Fölfelé jó a kilátás.',
+ b:'Kétfedelű: a felső és az alsó szárny is takar – fölfelé és lefelé is korlátozott a kilátás.',
+ h:'Forgószárnyas: előre és lefelé jellemzően jó a kilátás, hátrafelé korlátozott.',
+ g:'Vitorlázó: a kupola alól jó a kilátás, de termikben körözve a pilóta figyelme megoszlik.',
+ s:'Ballon: a burok miatt fölfelé gyakorlatilag nincs kilátás.'};
+var WSH={f:'felső',a:'alsó',b:'kétfedelű',h:'rotor',g:'vitorlázó',s:'ballon'};
+var CE={A:'kétéltű',G:'autogiro',H:'helikopter',L:'szárazföldi gép',S:'hidroplán',T:'billenőrotoros'},EE={P:'dugattyús',T:'turbólégcsavaros / gázturbinás',J:'sugárhajtású',E:'elektromos'};
+var ICONS={fw:'<svg viewBox="0 0 64 64"><path d="M32 6v52M8 30l24-6 24 6M22 52l10-3 10 3"/></svg>',hel:'<svg viewBox="0 0 64 64"><path d="M8 16h48M32 16v8M20 30c0-6 24-6 24 0v10H20zM44 34h14M56 30v8M22 48h20M26 40v8M38 40v8"/></svg>',
+ g:'<svg viewBox="0 0 64 64"><path d="M2 30l30-3 30 3M32 14v40M24 52l8-2 8 2"/></svg>',s:'<svg viewBox="0 0 64 64"><path d="M32 6c-13 0-20 10-20 20 0 10 12 18 16 24h8c4-6 16-14 16-24 0-10-7-20-20-20zM28 50l-2 8h12l-2-8"/></svg>'};
+var $=function(i){return document.getElementById(i)};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function nrm(s){return String(s||'').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+function fmt(n,d){if(n==null)return'';return Number(n).toLocaleString('hu-HU',{maximumFractionDigits:d==null?2:d})}
+function dsc(d){if(!d||d.length<3||!CE[d[0]])return'';var n=+d[1];return CE[d[0]]+', '+n+' '+(EE[d[2]]||'')+' hajtómű'}
+function icon(x){return x.wing==='h'?ICONS.hel:x.wing==='g'?ICONS.g:x.wing==='s'?ICONS.s:ICONS.fw}
+var BY={};T.forEach(function(x,i){x.i=i;x.c=catOf(x);x.re=x.rx?new RegExp(x.rx,'i'):null;(x.alt||[]).forEach(function(a){a.re=new RegExp(a[2],'i')});x.ha=null;x.regs=[];BY[x.k]=x;
+ x.mf=String(x.m||'').split(/[;(]/)[0].trim();x.hn=typeof x.hu==='number'?x.hu:0;
+ x.q=nrm([x.k,x.dk||'',x.lb||'',x.n,x.m,x.use,x.look,x.op,x.mil?'katonai honvedseg':'polgari'].join(' '))});
+var ST={c:'all',q:'',so:'ha',dir:-1,ml:'all'},CMP=[];
+try{var ss=JSON.parse(localStorage.getItem('typSort')||'null');if(ss&&SO[ss.so]){ST.so=ss.so;ST.dir=ss.dir===1?1:-1}}catch(e){}
+function saveSort(){try{localStorage.setItem('typSort',JSON.stringify({so:ST.so,dir:ST.dir}))}catch(e){}}
+try{var sv=JSON.parse(localStorage.getItem('typCmp')||'[]');if(Array.isArray(sv))CMP=sv.filter(function(k){return BY[k]}).slice(0,4)}catch(e){}
+function saveCmp(){try{localStorage.setItem('typCmp',JSON.stringify(CMP))}catch(e){}}
+
+/* --- Magyar lajstrom (a Lajstrom fül adatai) --- */
+var LJ=null;
+fetch('lj.json').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){LJ=d;
+ T.forEach(function(x){x.ha=0;x.regs=[];(x.alt||[]).forEach(function(a){a.n=0})});
+ d.forEach(function(g){var t=g.t||'';for(var i=0;i<T.length;i++){var x=T[i];var al=(x.alt||[]).filter(function(a){return a.re.test(t)})[0];if(al){al.n++;break}if(x.re&&x.re.test(t)){x.ha++;x.regs.push(g);break}}});
+ render();if(window.__typOpen&&$('dd').open)openD(window.__typOpen)}).catch(function(){T.forEach(function(x){x.ha=null});render()});
+
+/* --- Képek: Wikipédia vezetőkép + Commons-szerző/licenc --- */
+var IMC={};try{IMC=JSON.parse(localStorage.getItem('typImg')||'{}')||{}}catch(e){IMC={}}
+var IMQ={};
+function stripH(h){var d=document.createElement('div');d.innerHTML=h||'';return(d.textContent||'').replace(/\s+/g,' ').trim()}
+function getImg(x){var k=x.wp;if(!k)return Promise.resolve(null);var c=IMC[k];if(c&&Date.now()-c.t<2592e6)return Promise.resolve(c.u?c:null);
+ if(IMQ[k])return IMQ[k];
+ IMQ[k]=fetch('https://en.wikipedia.org/w/api.php?action=query&titles='+encodeURIComponent(k)+'&redirects=1&prop=pageimages|info&inprop=url&piprop=thumbnail|name&pithumbsize=480&pilicense=free&format=json&origin=*').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+  var p=j&&j.query&&j.query.pages,pg=p&&p[Object.keys(p)[0]];var fn=pg&&pg.pageimage,th=pg&&pg.thumbnail&&pg.thumbnail.source||'';
+  if(!fn)return{t:Date.now()};
+  return fetch('https://commons.wikimedia.org/w/api.php?action=query&titles='+encodeURIComponent('File:'+fn)+'&prop=imageinfo&iiprop=extmetadata|url&iiurlwidth=960&format=json&origin=*').then(function(r){return r.json()}).then(function(q){
+   var p2=q&&q.query&&q.query.pages,pg2=p2&&p2[Object.keys(p2)[0]],ii=pg2&&pg2.imageinfo&&pg2.imageinfo[0];if(!ii)return{t:Date.now()};var m=ii.extmetadata||{};
+   return{t:Date.now(),u:ii.thumburl||th,s:th||ii.thumburl,a:stripH(m.Artist&&m.Artist.value)||'ismeretlen szerző',l:stripH(m.LicenseShortName&&m.LicenseShortName.value)||'',d:ii.descriptionurl||'',w:pg.fullurl||''}})
+ }).catch(function(){return{t:Date.now()-2592e6+6e5}}).then(function(r){IMC[k]=r;try{localStorage.setItem('typImg',JSON.stringify(IMC))}catch(e){}return r&&r.u?r:null});
+ return IMQ[k]}
+var IO=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;IO.unobserve(e.target);var x=BY[e.target.dataset.k];getImg(x).then(function(r){if(r&&r.s){e.target.style.backgroundImage='url("'+r.s.replace(/"/g,'%22')+'")';var n=e.target.querySelector('.no');if(n)n.remove();e.target.title='Kép: '+r.a+(r.l?' ('+r.l+')':'')+', Wikimedia Commons'}})})},{rootMargin:'200px'}):null;
+
+/* --- Lista --- */
+function okC(x){return ST.c==='all'||x.c===ST.c}
+function okM(x){return ST.ml==='all'||(ST.ml==='mil'?x.mil>=1:x.mil!==1)}
+function chips(){var n={},m={all:0,civ:0,mil:0};T.forEach(function(x){if(okM(x))n[x.c]=(n[x.c]||0)+1;if(okC(x)){m.all++;if(x.mil>=1)m.mil++;if(x.mil!==1)m.civ++}});
+ var nall=T.filter(okM).length;
+ $('fl').innerHTML=CAT.map(function(c){var k=c[0],cnt=k==='all'?nall:(n[k]||0);return'<button type="button" data-c="'+k+'" class="'+(ST.c===k?'on':'')+'" aria-pressed="'+(ST.c===k)+'">'+c[1]+' ('+cnt+')</button>'}).join('');
+ $('ml').innerHTML=MILC.map(function(c){var k=c[0];return'<button type="button" data-ml="'+k+'" class="'+(ST.ml===k?'on':'')+'" aria-pressed="'+(ST.ml===k)+'">'+c[1]+' ('+m[k]+')</button>'}).join('')}
+var KVF={tas:function(x){return x.tas?[x.tmx?'Max. seb.':'Utazó',x.tas+' kt']:x.vmx?['Max. seb.',x.vmx]:null},
+ roc:function(x){return x.roc?['Emelkedés',fmt(x.roc,0)+' ft/min']:null},
+ ceil:function(x){return x.ceil?['Plafon',fmt(x.ceil,0)+' ft']:null},
+ mtow:function(x){return x.mtow?['MTOW',fmt(x.mtow,0)+' kg']:null},
+ span:function(x){return x.span?[x.wing==='h'?'Rotor':'Fesztáv',fmt(x.span,1)+' m']:null},
+ len:function(x){return x.len?['Hossz',fmt(x.len,1)+' m']:null}};
+var KVN={tas:'Utazó',roc:'Emelkedés',ceil:'Plafon',mtow:'MTOW',span:'Fesztáv',len:'Hossz'};
+/* teljesítményjel: 5 fokozat; határok: sebesség TAS kt, emelkedés ft/min */
+var PS={s:{n:'Sebesség',u:'kt',B:[100,130,180,300],N:['lassú','mérsékelt','gyors','nagyon gyors','különösen gyors']},
+ r:{n:'Emelkedés',u:'ft/min',B:[600,900,1300,2000],N:['gyenge','mérsékelt','jó','erős','nagyon erős']}};
+function tier(v,B){var t=1;for(var i=0;i<B.length;i++)if(v>=B[i])t=i+2;return t}
+function rng(k,t){var B=PS[k].B,u=' '+PS[k].u;return t===1?B[0]+u+' alatt':t===5?fmt(B[3],0)+u+' és fölötte':fmt(B[t-2],0)+'–'+fmt(B[t-1]-1,0)+u}
+function pv(x,k){if(k==='s'){if(x.tas)return{t:tier(x.tas,PS.s.B),u:!!x.tmx,v:(x.tmx?'max. ':'')+x.tas+' kt'};if(x.vmx)return{t:5,u:false,v:'max. '+x.vmx};return null}
+ return x.roc?{t:tier(x.roc,PS.r.B),u:false,v:fmt(x.roc,0)+' ft/min'}:null}
+function meter(k,o){var t=o?o.t:0,h='<span class="mt '+k+(t?' '+k+t:'')+'" aria-hidden="true">';for(var i=1;i<=5;i++)h+='<i'+(i<=t?' class="f'+(o.u?' u':'')+'"':'')+'></i>';return h+'</span>'}
+function plab(k,o){return o?o.t+'/5 – '+PS[k].N[o.t-1]+' ('+rng(k,o.t)+')'+(o.u?'; csak a max. sebesség ismert, az utazósebesség ennél kisebb':''):'nincs adat'}
+function pf(x){if(x.c==='spec')return'';return'<dl class="pf">'+['s','r'].map(function(k){var o=pv(x,k),on=ST.so===(k==='s'?'tas':'roc')?' class="on"':'';
+ return'<dt'+on+'>'+PS[k].n+'</dt><dd'+on+' title="'+esc(PS[k].n+': '+plab(k,o))+'" aria-label="'+esc(PS[k].n+': '+(o?o.v+', ':'')+plab(k,o))+'">'+meter(k,o)+(o?'<span class="v">'+esc(o.v)+'</span>':'<span class="v na">nincs adat</span>')+'</dd>'}).join('')+'</dl>'}
+function pkey(){$('pkey').innerHTML=['s','r'].map(function(k){var P=PS[k];return'<span class="k"><b>'+P.n+'</b> '+P.B[0]+' '+P.u+' alatt <span class="st" aria-hidden="true">'+[1,2,3,4,5].map(function(t){return'<i class="'+k+t+'" title="'+t+'/5 – '+P.N[t-1]+': '+rng(k,t)+'"></i>'}).join('')+'</span> '+fmt(P.B[3],0)+' '+P.u+' fölött</span>'}).join('')
+ +'<span class="k">a csíkozott jel: csak max. sebesség ismert</span>';
+ $('pleg').innerHTML='<p><b>Teljesítményjel</b> – egységes jelölés minden kártyán: a kék sáv az utazósebességet (TAS), a narancs az emelkedőképességet mutatja öt fokozatban. Minél több és minél élénkebb a szegmens, annál nagyobb az érték; a pontos szám mellette áll.</p>'
+ +'<table class="pscale"><tbody>'+[1,2,3,4,5].map(function(t){return'<tr><td>'+meter('s',{t:t})+' '+t+'</td><td>'+PS.s.N[t-1]+', '+rng('s',t)+'</td><td>'+meter('r',{t:t})+' '+t+'</td><td>'+PS.r.N[t-1]+', '+rng('r',t)+'</td></tr>'}).join('')+'</tbody></table>'
+ +'<p class="note">Az emelkedési értékek forrása vegyes (gyártói kézikönyv, SKYbrary, FAA JO 7340.2E ATC-tervezési értékek), ezért csak a nagyságrend összevetésére valók; a forrás az adatlapon, az érték mellett áll.</p>'}
+/* a kártya 3 adata: elöl a rendezés szerinti adat (kiemelve, ha nem sebesség/emelkedés – azok a teljesítményjelben), aztán plafon, MTOW …, végül a szárnyelrendezés */
+function kv(x){var r=[],pri=SO[ST.so]&&SO[ST.so].kv,ord=['ceil','mtow','span','len'];
+ if(pri&&pri!=='tas'&&pri!=='roc'){ord.splice(ord.indexOf(pri),1);var pw=KVF[pri](x);r.push(pw?[pw[0],pw[1],1]:[KVN[pri],'nincs adat',1])}
+ if(x.c==='spec'&&x.tas&&r.length<2)r.push(KVF.tas(x));
+ if(x.c==='spec'&&!x.tas&&r.length<2)r.push(['Jelölő',x.k]);
+ ord.forEach(function(k){if(r.length>=2)return;var v=KVF[k](x);if(v)r.push(v)});
+ r.push(['Szárny',WSH[x.wing]||'–']);while(r.length<3)r.push(['','']);return r.slice(0,3)}
+function badges(x){var b='';
+ if(x.ha!=null&&(x.ha>0||x.mil!==1))b+='<span class="ha" title="Ennyi gép van ezzel a típussal a magyar lajstrom kivonatában">HA<b>'+x.ha+'</b></span>';
+ if(x.fm)b+='<span class="ha ml" title="Külföldi katonai üzemeltetés">katonai</span>';
+ else if(x.hu!=null){var lb=x.bd||'MH';b+='<span class="ha ml" title="'+(x.bd==='HAW'?'NATO Nehéz Légiszállító Ezred, Pápa':'A Magyar Honvédségnél rendszeresítve')+'">'+lb+(typeof x.hu==='number'?'<b>'+x.hu+'</b>':'')+'</span>'}
+ return b?'<span class="bg">'+b+'</span>':''}
+function DK(x){return x.dk||x.k}function LB(x){return x.lb||x.k}
+function icx(x){return DK(x)+(x.c==='spec'?'':'<i>/'+x.w+'</i>')+(x.nv?'<sup title="Az ICAO-jelölő nincs hiteles forrásból ellenőrizve">?</sup>':'')}
+function card(x){
+ return'<article class="card'+(CMP.indexOf(x.k)>=0?' sel':'')+'" data-k="'+x.k+'" tabindex="0" aria-label="'+esc(x.n+' – '+x.k)+'">'
+ +'<div class="ph" data-k="'+x.k+'"><span class="no" aria-hidden="true">'+icon(x)+'</span></div>'
+ +'<div class="sp"><span class="ic">'+icx(x)+'</span>'+(x.d&&x.d!=='–'?'<span class="dc" title="'+esc(dsc(x.d))+'">'+x.d+'</span>':'')+badges(x)+'</div>'
+ +'<div class="cb"><div class="cn">'+esc(x.n)+'</div><div class="cm">'+esc(x.use)+'</div>'+pf(x)+'</div>'
+ +'<dl class="kv">'+kv(x).map(function(p){var o=p[2]?' class="on"':'';return'<div><dt'+o+'>'+p[0]+'</dt><dd'+o+'>'+esc(p[1])+'</dd></div>'}).join('')+'</dl>'
+ +'<label class="cmp"><input type="checkbox" data-cmp="'+x.k+'"'+(CMP.indexOf(x.k)>=0?' checked':'')+'> Összehasonlításba</label></article>'}
+function list(){var q=nrm(ST.q).trim(),tk=q.split(/\s+/).filter(Boolean);
+ var L=T.filter(function(x){return okC(x)&&okM(x)&&tk.every(function(t){return x.q.indexOf(t)>=0})});
+ var so=ST.so,d=ST.dir,o=SO[so];
+ function sv(x){if(so==='wtc')return x.c==='spec'||!WO[x.w]?null:WO[x.w]*1e7+(x.mtow||0);return x[so]==null?null:x[so]}
+ L.sort(function(a,b){
+  if(so==='ha'){var s=(a.c==='spec')-(b.c==='spec');return s||d*((a.ha||0)-(b.ha||0))||d*(a.hn-b.hn)||a.i-b.i}
+  if(o.t){if(so==='m'){var s2=(a.c==='spec')-(b.c==='spec');if(s2)return s2}var A=so==='k'?a.k:so==='n'?a.n:a.mf,B=so==='k'?b.k:so==='n'?b.n:b.mf;return d*A.localeCompare(B,'hu')||a.i-b.i}
+  var va=sv(a),vb=sv(b);if(va==null&&vb==null)return a.i-b.i;if(va==null)return 1;if(vb==null)return-1;return d*(va-vb)||a.k.localeCompare(b.k)});return L}
+function lc(t){return/^.[A-ZÁÉÍÓÖŐÚÜŰ]/.test(t)?t:t.charAt(0).toLowerCase()+t.slice(1)}
+function dirTxt(){var o=SO[ST.so];if(ST.so==='ha')return ST.dir<0?'Több elöl':'Kevesebb elöl';if(o.t)return ST.dir>0?'A → Z':'Z → A';return ST.dir<0?'Csökkenő ↓':'Növekvő ↑'}
+function sortUI(){$('so').value=ST.so;var t=dirTxt();$('sd').textContent=t;$('sd').setAttribute('aria-label','Irány: '+t+' – kattintásra megfordul');$('sd').title='Irány megfordítása'}
+function render(){var L=list();$('grid').innerHTML=L.map(card).join('')||'<p class="note" style="padding:8px">Nincs találat. Próbáld az ICAO-jelölővel (pl. C172) vagy a gyártóval, vagy állítsd vissza a szűrőket.</p>';
+ var nv=L.filter(function(x){var o=SO[ST.so];if(!o.kv&&ST.so!=='wtc')return false;return(ST.so==='wtc'?WO[x.w]&&x.c!=='spec':x[o.kv]!=null)}).length;
+ $('cnt').textContent=L.length+' típus'+(ST.q||ST.c!=='all'||ST.ml!=='all'?' (szűrve, összesen '+T.length+')':'')+', sorrend: '+lc(SO[ST.so].l)+', '+dirTxt().replace(/ [↓↑]/,'').toLowerCase()
+  +(SO[ST.so].kv&&nv<L.length?' – '+(L.length-nv)+' típusnál nincs adat, ezek a lista végén':'')+(LJ?'':' – a lajstromadatok betöltése…');sortUI();
+ [].forEach.call(document.querySelectorAll('.ph'),function(el){var x=BY[el.dataset.k],c=IMC[x.wp];if(c&&c.s&&Date.now()-c.t<2592e6){el.style.backgroundImage='url("'+c.s.replace(/"/g,'%22')+'")';var n=el.querySelector('.no');if(n)n.remove()}else if(IO)IO.observe(el)});
+ cbar()}
+
+/* --- Adatlap --- */
+function row(l,v,n){if(v==null||v==='')return'';return'<div>'+l+'</div><div>'+v+(n?' <span class="note">('+esc(n)+')</span>':'')+'</div>'}
+function kt(v){return v?'<b>'+v+' kt</b> <span class="note">≈ '+fmt(v*1.852,0)+' km/h; 10 perc alatt '+fmt(v/6,1)+' NM</span>':''}
+function openD(k){var x=BY[k];if(!x)return;window.__typOpen=k;
+ $('ddh').innerHTML='<span class="ic">'+DK(x)+(x.nv?'?':x.c==='spec'?'':'/'+x.w)+'</span>'+esc(x.n);$('ddc').checked=CMP.indexOf(k)>=0;$('ddc').dataset.k=k;
+ var al=(x.alt||[]).map(function(a){return a[0]+' – '+a[1]+(LJ?' (HA-lajstromban: '+a.n+')':'')}).join('; ');
+ var fic='<div class="fic"><h3>FIC-szempontból</h3><div class="dg">'
+  +(x.nv?row('FPL 9. mező','<b>ellenőrizendő</b> <span class="note">(a „'+x.k+'” itt csak azonosító, nem igazolt ICAO-jelölő; ha a típusnak nincs jelölője: ZZZZ, és a 18. mezőben TYP/)</span>'):'')
+  +(x.nv?'':row(x.c==='spec'?'Jelölő a FPL-ben':'FPL 9. mező','<b>'+DK(x)+(x.c==='spec'?'':'/'+x.w)+'</b>'+(x.c==='spec'?' <span class="note">(ha a típusnak nincs saját jelölője)</span>':'')+''))
+  +row('Leíráskód',x.d&&x.d!=='–'?'<b>'+x.d+'</b> – '+esc(dsc(x.d)):'')
+  +(x.c==='spec'?'':['s','r'].map(function(k){var o=pv(x,k);return row(k==='s'?'Sebességjel':'Emelkedésjel',meter(k,o)+' '+(o?'<b>'+o.t+'/5</b> '+esc(PS[k].N[o.t-1]+' ('+rng(k,o.t)+')')+(o.u?' <span class="note">csak a max. sebesség ismert</span>':''):'<span class="note">nincs adat</span>'))}).join(''))
+  +row(x.tmx?'Sebesség (TAS)':'Utazósebesség (TAS)',kt(x.tas),x.tasN)
+  +row('Max. sebesség',x.vmx?'<b>'+esc(x.vmx)+'</b>':'')
+  +row('Emelkedés',x.roc?'<b>'+fmt(x.roc,0)+' ft/min</b>':'',x.rocN)
+  +row('Plafon',x.ceil?'<b>'+fmt(x.ceil,0)+' ft</b>':'',x.ceilN)
+  +row('Turbulencia',esc(WTN[x.w]||''))
+  +row('Sebességkorlát',(x.c==='jet'||x.tas>250)?esc(SPDN)+' <a href="'+SERA1+'" target="_blank" rel="noopener">923/2012/EU</a>':'')
+  +row(x.mil===1?'Katonai üzemeltetés':'Katonai használat',x.op?esc(x.op):'')
+  +row('Katonai forgalom',x.mil===1?esc(MILN):'')
+  +row('Kilátás',esc(x.vis||WING[x.wing]||''))
+  +row('Felismerés',esc(x.look))
+  +row('Jellemző használat',esc(x.use))
+  +row('Megjegyzés',x.fic?esc(x.fic):'')
+  +row('Rokon jelölő',esc(al))
+  +'</div></div>';
+ var full='<h3>Részletes adatok</h3><div class="dg">'
+  +row('Gyártó, változatok',esc(x.m))
+  +row(x.wing==='h'?'Rotorátmérő':'Fesztáv',x.span?fmt(x.span)+' m':'',x.spanN)
+  +row('Hossz',x.len?fmt(x.len)+' m':'',x.lenN)
+  +row('Magasság',x.hgt?fmt(x.hgt)+' m':'')
+  +row('MTOW',x.mtow?fmt(x.mtow,0)+' kg':'',x.mtowN)
+  +row('Hajtómű',esc(x.eng))
+  +row('Ülések',esc(x.seats))
+  +row('Futómű',esc(x.gear))
+  +row('Hatótáv',x.rng?fmt(x.rng,0)+' NM':'',x.rngN)
+  +'</div>'+(x.ps?'<p class="note">Teljesítmény- és méretadatok forrása: '+esc(x.ps)+'. Tájékoztató értékek; a pontos adat a gép kézikönyvében (AFM/POH) van.</p>':'');
+ var regs='<h3>Magyar lajstrom</h3>'+(x.mil===1?'<p class="note">Katonai légijármű – a polgári lajstromban nem szerepel.</p>':x.ha==null?'<p class="note">A lajstromadatok nem töltődtek be.</p>':x.ha?'<p class="note">'+x.ha+' gép a Lajstrom fül kivonatában (típusnév-egyezés alapján):</p><div class="regs">'+x.regs.slice().sort(function(a,b){return a.r.localeCompare(b.r)}).map(function(g){return'<span title="'+esc(g.t+(g.y?', '+g.y:''))+'">'+esc(g.r)+'</span>'}).join('')+'</div>':'<p class="note">Ezzel a típusnévvel nincs gép a kivonatban.</p>');
+ var src='<h3>Források</h3><div class="lk">'+(x.src||[]).map(function(s){return'<a href="'+esc(s[1])+'" target="_blank" rel="noopener">'+esc(s[0])+'</a>'}).join('')+(x.wp?'<a href="https://en.wikipedia.org/wiki/'+encodeURIComponent(x.wp)+'" target="_blank" rel="noopener">Wikipedia-szócikk</a>':'')+'</div>';
+ $('ddb').innerHTML='<div class="top"><div><div class="pic" id="ddp">'+icon(x)+'</div><div class="cap" id="ddcap"></div></div><div>'+fic+'</div></div>'+full+regs+src;
+ getImg(x).then(function(r){if(window.__typOpen!==k)return;if(r&&r.u){$('ddp').innerHTML='<img alt="'+esc(x.n)+' – illusztráció" src="'+esc(r.u)+'">';$('ddcap').innerHTML='Kép: '+esc(r.a)+(r.l?', '+esc(r.l):'')+' – <a href="'+esc(r.d)+'" target="_blank" rel="noopener">Wikimedia Commons</a>. A Wikipédia-szócikk vezetőképe; a változat eltérhet.'}else $('ddcap').textContent='Nincs megjeleníthető kép: a szócikkhez nincs szabad licencű kép, vagy a Wikimedia most nem érhető el.'});
+ if(!$('dd').open)$('dd').showModal();try{history.replaceState(null,'','#'+k)}catch(e){}}
+
+/* --- Összehasonlítás --- */
+function togCmp(k,on){var i=CMP.indexOf(k);if(on&&i<0){if(CMP.length>=4){alertMax();return false}CMP.push(k)}if(!on&&i>=0)CMP.splice(i,1);saveCmp();
+ [].forEach.call(document.querySelectorAll('[data-cmp="'+k+'"]'),function(c){c.checked=CMP.indexOf(k)>=0});var cd=document.querySelector('.card[data-k="'+k+'"]');if(cd)cd.classList.toggle('sel',CMP.indexOf(k)>=0);cbar();return true}
+function alertMax(){var b=$('cbar');b.querySelector('.note').textContent='Legfeljebb 4 típus hasonlítható össze egyszerre.';setTimeout(function(){b.querySelector('.note').textContent='Összehasonlítás:'},2500)}
+function cbar(){var b=$('cbar');b.classList.toggle('on',CMP.length>0);b.querySelector('.lst').innerHTML=CMP.map(function(k){return'<span>'+LB(BY[k])+'<button type="button" data-rm="'+k+'" aria-label="'+LB(BY[k])+' eltávolítása">×</button></span>'}).join('');$('cgo').disabled=CMP.length<2;$('cgo').textContent=CMP.length<2?'Válassz még '+(2-CMP.length)+' típust':'Összehasonlítás ('+CMP.length+')'}
+function openC(){var S=CMP.map(function(k){return BY[k]});if(S.length<2)return;
+ var R=[['FPL 9. mező',function(x){return DK(x)+(x.nv?'?':x.c==='spec'?'':'/'+x.w)}],['Sebességjel',function(x){var o=pv(x,'s');return meter('s',o)+' '+(o?o.t+'/5':'–')},1],['Emelkedésjel',function(x){var o=pv(x,'r');return meter('r',o)+' '+(o?o.t+'/5':'–')},1],['Leíráskód',function(x){return x.d}],['Üzemeltetés',function(x){return(x.mil===1?'katonai':x.mil===2?'polgári és katonai':'polgári')+(typeof x.hu==='number'?' ('+(x.bd||'MH')+': '+x.hu+')':'')}],['Utazósebesség',function(x){return x.tas?x.tas+' kt'+(x.tmx?' (max.)':''):x.vmx?'– (max. '+x.vmx+')':'–'}],['Emelkedés',function(x){return x.roc?fmt(x.roc,0)+' ft/min':'–'}],['Plafon',function(x){return x.ceil?fmt(x.ceil,0)+' ft':'–'}],['MTOW',function(x){return x.mtow?fmt(x.mtow,0)+' kg':'–'}],['Fesztáv / rotor',function(x){return x.span?fmt(x.span)+' m':'–'}],['Hossz',function(x){return x.len?fmt(x.len)+' m':'–'}],['Hajtómű',function(x){return x.eng||'–'}],['Ülések',function(x){return x.seats||'–'}],['Futómű',function(x){return x.gear||'–'}],['Szárny',function(x){return WSH[x.wing]||'–'}],['HA-lajstrom',function(x){return x.ha==null?'–':x.ha+' gép'}]];
+ var tb='<table class="ct"><thead><tr><th></th>'+S.map(function(x){return'<th scope="col">'+LB(x)+'<div class="note" style="font-family:inherit;letter-spacing:0;font-size:12px;font-weight:400">'+esc(x.n)+'</div></th>'}).join('')+'</tr></thead><tbody>'
+  +R.map(function(r){return'<tr><th scope="row">'+r[0]+'</th>'+S.map(function(x){return'<td>'+(r[2]?r[1](x):esc(r[1](x)))+'</td>'}).join('')+'</tr>'}).join('')+'</tbody></table>';
+ var B=[['Utazósebesség (TAS)','tas','kt'],['Emelkedés','roc','ft/min'],['Plafon','ceil','ft'],['MTOW','mtow','kg']];
+ var bars='<div class="bars">'+B.map(function(b){var mx=Math.max.apply(null,S.map(function(x){return x[b[1]]||0}));if(!mx)return'';
+  return'<div class="bar"><h4>'+b[0]+'</h4>'+S.map(function(x){var v=x[b[1]];return'<div class="r"><b>'+LB(x)+'</b><div class="tr" role="img" aria-label="'+LB(x)+': '+(v?fmt(v,0)+' '+b[2]:'nincs adat')+'"><i style="width:'+(v?Math.max(2,v/mx*100):0)+'%"'+((b[1]==='tas'||b[1]==='roc')&&v?' class="'+(b[1]==='tas'?'s':'r')+tier(v,PS[b[1]==='tas'?'s':'r'].B)+'"':'')+'></i></div><span>'+(v?fmt(v,0)+' '+b[2]:'nincs adat')+'</span></div>'}).join('')+'</div>'}).join('')+'</div>';
+ $('dcb').innerHTML='<div class="top" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)"><div style="overflow-x:auto">'+tb+'</div><div>'+bars+'</div></div>'
+  +'<h3>Összezáródás (utazósebességgel, szélcsend)</h3><p class="note">Forgalmi tájékoztatáshoz: mennyi idő alatt fogy el a távolság, ha mindkét gép tartja a sebességét. <label>Távolság: <input id="cdist" type="number" min="1" max="50" step="1" value="5"> NM</label></p><div id="ccls"></div>'
+  +'<p class="note">A sebességek tájékoztató utazósebességek (ahol csak maximális sebesség ismert, azt jelöltük). A szemből közeledő gépek sebessége összeadódik, utolérésnél a különbség számít, 90°-os keresztezésnél a két sebesség négyzetösszegének gyöke.</p>';
+ function cls(){var d=Math.max(1,+$('cdist').value||5),P=[];for(var i=0;i<S.length;i++)for(var j=i+1;j<S.length;j++)P.push([S[i],S[j]]);
+  function tm(v){if(!v)return'–';var s=d/v*3600;if(s>1800)return'több mint 30 perc';return Math.floor(s/60)+' perc '+('0'+Math.round(s%60)).slice(-2)+' mp'}
+  $('ccls').innerHTML='<table class="ct cls"><thead><tr><th>Pár</th><th>Szemből</th><th>90°-ban keresztez</th><th>Utolérés</th></tr></thead><tbody>'+P.map(function(p){var a=p[0].tas,b=p[1].tas;if(!a||!b)return'<tr><th scope="row">'+LB(p[0])+' – '+LB(p[1])+'</th><td colspan="3" class="note">Nincs utazósebesség-adat.</td></tr>';
+   var h=a+b,c=Math.round(Math.sqrt(a*a+b*b)),o=Math.abs(a-b);return'<tr><th scope="row">'+LB(p[0])+' – '+LB(p[1])+'</th><td>'+h+' kt – '+tm(h)+'</td><td>'+c+' kt – '+tm(c)+'</td><td>'+(o?o+' kt – '+tm(o):'azonos sebesség, nem zárkózik fel')+'</td></tr>'}).join('')+'</tbody></table>'}
+ cls();$('cdist').addEventListener('input',cls);if(!$('dc').open)$('dc').showModal()}
+
+/* --- Események --- */
+$('q').addEventListener('input',function(){ST.q=this.value;render()});
+$('so').innerHTML=Object.keys(SO).map(function(k){return'<option value="'+k+'">'+SO[k].l+'</option>'}).join('');
+$('so').addEventListener('change',function(){ST.so=this.value;ST.dir=SO[ST.so].d;saveSort();render()});
+$('sd').addEventListener('click',function(){ST.dir=-ST.dir;saveSort();render()});
+$('fl').addEventListener('click',function(e){var b=e.target.closest('button[data-c]');if(!b)return;ST.c=b.dataset.c;chips();render()});
+$('ml').addEventListener('click',function(e){var b=e.target.closest('button[data-ml]');if(!b)return;ST.ml=b.dataset.ml;chips();render()});
+$('grid').addEventListener('click',function(e){var c=e.target.closest('[data-cmp]');if(c){e.stopPropagation();if(!togCmp(c.dataset.cmp,c.checked))c.checked=false;return}if(e.target.closest('.cmp'))return;var cd=e.target.closest('.card');if(cd)openD(cd.dataset.k)});
+$('grid').addEventListener('keydown',function(e){if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('card')){e.preventDefault();openD(e.target.dataset.k)}});
+$('ddc').addEventListener('change',function(){if(!togCmp(this.dataset.k,this.checked))this.checked=false});
+$('cbar').addEventListener('click',function(e){var r=e.target.closest('[data-rm]');if(r)togCmp(r.dataset.rm,false)});
+$('cgo').addEventListener('click',openC);$('cclr').addEventListener('click',function(){CMP.slice().forEach(function(k){togCmp(k,false)})});
+[].forEach.call(document.querySelectorAll('dialog'),function(d){d.addEventListener('click',function(e){if(e.target===d||e.target.closest('[data-x]'))d.close()});d.addEventListener('close',function(){if(d.id==='dd'){window.__typOpen=null;try{history.replaceState(null,'',location.pathname+location.search)}catch(e){}}})});
+window.addEventListener('message',function(ev){var d=ev.data;if(d&&d.fic==='typ'&&d.k&&BY[d.k])openD(d.k)});
+window.__typ={T:T,BY:BY,open:openD,cmp:CMP,openC:openC,tog:togCmp,ST:ST};
+pkey();chips();render();
+var h=decodeURIComponent((location.hash||'').slice(1)).toUpperCase();if(BY[h])openD(h);
+})();
+</script></body></html>

@@ -1,0 +1,377 @@
+{
+ "_info": "Eljárásadatok a HungaroControl eAIP (AIRAC 2026-11-26) megközelítési és SID-térképeinek 2. oldaláról (kódolási táblázat, pontkoordináták, eljárásleírás), vizuálisan kiolvasva. Csak oktatási célra.",
+ "LHPR": {
+  "wpt": {
+   "GYR": [
+    "47 39 32.8",
+    "017 43 27.7"
+   ],
+   "PR014": [
+    "47 38 17.4",
+    "018 04 25.7"
+   ],
+   "PR115": [
+    "47 33 12.7",
+    "018 00 01.4"
+   ],
+   "PR133": [
+    "47 34 56.0",
+    "017 55 32.4"
+   ],
+   "RW29": [
+    "47 37 26.0",
+    "017 49 00.3"
+   ],
+   "PR025": [
+    "47 38 54.3",
+    "017 45 08.2"
+   ],
+   "PR026": [
+    "47 38 49.6",
+    "017 55 35.4"
+   ],
+   "PR015": [
+    "47 32 30.2",
+    "018 01 54.4"
+   ],
+   "PR016": [
+    "47 32 22.9",
+    "017 49 24.5"
+   ],
+   "PR117": [
+    "47 36 03.8",
+    "017 40 33.6"
+   ],
+   "PR118": [
+    "47 38 43.1",
+    "017 33 33.9"
+   ],
+   "PR119": [
+    "47 42 12.3",
+    "017 36 27.7"
+   ],
+   "PR028": [
+    "47 40 29.5",
+    "017 40 58.7"
+   ],
+   "RW11": [
+    "47 37 58.3",
+    "017 47 35.6"
+   ],
+   "PR022": [
+    "47 35 36.7",
+    "017 53 45.6"
+   ],
+   "PR201": [
+    "47 39 17.3",
+    "017 44 08.3"
+   ],
+   "PR202": [
+    "47 38 03.3",
+    "017 29 27.8"
+   ],
+   "PR203": [
+    "47 29 59.2",
+    "017 43 34.6"
+   ],
+   "PR101": [
+    "47 38 40.3",
+    "017 34 34.3"
+   ],
+   "VAMOG": [
+    "47 47 14.0",
+    "017 39 45.3"
+   ],
+   "TEKNO": [
+    "47 37 25.6",
+    "017 24 32.1"
+   ],
+   "OGVUN": [
+    "47 23 06.0",
+    "017 51 20.0"
+   ]
+  },
+  "proc": [
+   {
+    "id": "RNP 29",
+    "t": "IAP",
+    "src": "AD 2-LHPR-RNP-29 (16 APR 2026)",
+    "legs": [
+     [
+      "IF",
+      "GYR",
+      "IAF",
+      "-9000",
+      "-240"
+     ],
+     [
+      "TF",
+      "PR014",
+      "",
+      "+4000",
+      "-230"
+     ],
+     [
+      "TF",
+      "PR115",
+      "IF",
+      "+2100",
+      "-180"
+     ],
+     [
+      "TF",
+      "PR133",
+      "FAF",
+      "+2100",
+      ""
+     ],
+     [
+      "TF",
+      "RW29",
+      "MAPt",
+      "+482",
+      "",
+      "fo",
+      "VPA -3.0"
+     ]
+    ],
+    "ma": [
+     [
+      "TF",
+      "PR025",
+      "MATF",
+      "",
+      "-185",
+      "fo"
+     ],
+     [
+      "DF",
+      "PR026",
+      "MATF",
+      "+3300",
+      "-210",
+      "L"
+     ],
+     [
+      "TF",
+      "PR014",
+      "",
+      "+4000",
+      "-210",
+      "R"
+     ],
+     [
+      "HM",
+      "PR014",
+      "MAHF",
+      "+4000",
+      "-210",
+      "R",
+      "095.2 T / 1 min"
+     ]
+    ]
+   },
+   {
+    "id": "RNP 11",
+    "t": "IAP",
+    "src": "AD 2-LHPR-RNP-11 (11 JUN 2026)",
+    "legs": [
+     [
+      "IF",
+      "GYR",
+      "IAF",
+      "-9000",
+      "-240"
+     ],
+     [
+      "TF",
+      "PR014",
+      "",
+      "+6000",
+      "-240"
+     ],
+     [
+      "TF",
+      "PR015",
+      "",
+      "+6000",
+      "-240",
+      "R"
+     ],
+     [
+      "TF",
+      "PR016",
+      "",
+      "+6000",
+      "-240"
+     ],
+     [
+      "TF",
+      "PR117",
+      "",
+      "+4900",
+      ""
+     ],
+     [
+      "TF",
+      "PR118",
+      "",
+      "+3600",
+      "-210"
+     ],
+     [
+      "TF",
+      "PR119",
+      "IF",
+      "+2100",
+      "-180"
+     ],
+     [
+      "TF",
+      "PR028",
+      "FAF",
+      "+2100",
+      ""
+     ],
+     [
+      "TF",
+      "RW11",
+      "MAPt",
+      "+465",
+      "",
+      "fo",
+      "VPA -3.0"
+     ]
+    ],
+    "ma": [
+     [
+      "TF",
+      "PR022",
+      "MATF",
+      "",
+      "-210"
+     ],
+     [
+      "TF",
+      "PR014",
+      "",
+      "+2000",
+      "-210",
+      "L"
+     ],
+     [
+      "HM",
+      "PR014",
+      "MAHF",
+      "+2000",
+      "-210",
+      "R",
+      "095.2 T / 1 min"
+     ]
+    ]
+   },
+   {
+    "id": "VAMOG1W",
+    "t": "SID",
+    "rwy": "29",
+    "src": "AD 2-LHPR-SID-29 (16 APR 2026)",
+    "txt": "Climb direct to PR201. Turn right direct to VAMOG at or above 4000. Maximum turning speed 210 KIAS.",
+    "path": [
+     "RW11",
+     "PR201",
+     "VAMOG"
+    ],
+    "alt": {
+     "VAMOG": "+4000"
+    }
+   },
+   {
+    "id": "TEKNO1W",
+    "t": "SID",
+    "rwy": "29",
+    "src": "AD 2-LHPR-SID-29 (16 APR 2026)",
+    "txt": "Climb direct to PR201. To PR202 on course 255°, at or above 4000. Maximum turning speed 210 KIAS. To TEKNO.",
+    "path": [
+     "RW11",
+     "PR201",
+     "PR202",
+     "TEKNO"
+    ],
+    "alt": {
+     "PR202": "+4000"
+    }
+   },
+   {
+    "id": "OGVUN1W",
+    "t": "SID",
+    "rwy": "29",
+    "src": "AD 2-LHPR-SID-29 (16 APR 2026)",
+    "txt": "Climb direct to PR201. Turn left direct to PR203, at or above 4000. Maximum turning speed 210 KIAS. Direct to OGVUN.",
+    "path": [
+     "RW11",
+     "PR201",
+     "PR203",
+     "OGVUN"
+    ],
+    "alt": {
+     "PR203": "+4000"
+    },
+    "pdg": 5.5
+   },
+   {
+    "id": "VAMOG1E",
+    "t": "SID",
+    "rwy": "11",
+    "src": "AD 2-LHPR-SID-11 (16 APR 2026)",
+    "txt": "Climb on course 114°. After passing 900 turn right direct to PR201, maximum turning speed 200 KIAS. To VAMOG at or above 4000, maximum turning speed 210 KIAS.",
+    "path": [
+     "RW29",
+     "@114/900",
+     "PR201",
+     "VAMOG"
+    ],
+    "alt": {
+     "VAMOG": "+4000"
+    }
+   },
+   {
+    "id": "TEKNO1E",
+    "t": "SID",
+    "rwy": "11",
+    "src": "AD 2-LHPR-SID-11 (16 APR 2026)",
+    "txt": "Climb on course 114°. After passing 900 turn right direct to PR101, at or above 4000, maximum turning speed 200 KIAS. To TEKNO, maximum turning speed 250 KIAS.",
+    "path": [
+     "RW29",
+     "@114/900",
+     "PR101",
+     "TEKNO"
+    ],
+    "alt": {
+     "PR101": "+4000"
+    }
+   },
+   {
+    "id": "OGVUN1E",
+    "t": "SID",
+    "rwy": "11",
+    "src": "AD 2-LHPR-SID-11 (16 APR 2026)",
+    "txt": "Climb on course 114°. After passing 900 turn right direct to PR203, at or above 4000, maximum turning speed 200 KIAS. To OGVUN, maximum turning speed 210 KIAS.",
+    "path": [
+     "RW29",
+     "@114/900",
+     "PR203",
+     "OGVUN"
+    ],
+    "alt": {
+     "PR203": "+4000"
+    },
+    "pdg": 5.5
+   }
+  ],
+  "todo": [
+   "ILS/LOC 29",
+   "VOR 11",
+   "VOR 29"
+  ]
+ }
+}

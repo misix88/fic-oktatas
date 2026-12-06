@@ -1,0 +1,1993 @@
+{
+"source": "OurAirports (public domain), https://github.com/davidmegginson/ourairports-data, letöltve 2026-12-05",
+"airports": {
+"LDOB": {
+"oa": "LDOB",
+"el_ft": "289",
+"lat": "45.386398",
+"lon": "18.962799",
+"name": "Vukovar Borovo Recreational Airfield"
+},
+"LDOC": {
+"oa": "LDOC",
+"el_ft": "299",
+"lat": "45.542778",
+"lon": "18.631944",
+"name": "Osijek-Čepin Airfield"
+},
+"LDOR": {
+"oa": "LDOR",
+"el_ft": "276",
+"lat": "45.156101",
+"lon": "17.9881",
+"name": "Slavonski Jelas Airfield"
+},
+"LDOV": {
+"oa": "LDOV",
+"el_ft": "266",
+"lat": "45.251099",
+"lon": "18.759199",
+"name": "Vinkovci Sopot Airfield"
+},
+"LDPM": {
+"oa": "LDPM",
+"el_ft": "171",
+"lat": "44.843878",
+"lon": "13.904376",
+"name": "Medulin Campanoz Airfield"
+},
+"LDPN": {
+"oa": "LDPN",
+"el_ft": "39",
+"lat": "44.6283",
+"lon": "14.2411",
+"name": "Unije Airfield"
+},
+"LDPV": {
+"oa": "LDPV",
+"el_ft": "121",
+"lat": "45.141701",
+"lon": "13.6306",
+"name": "Vrsar Crljenka Airfield"
+},
+"LDRO": {
+"oa": "LDRO",
+"el_ft": "1539",
+"lat": "44.845517",
+"lon": "15.288607",
+"name": "Otočac Airfield"
+},
+"LDVC": {
+"oa": "LDVC",
+"el_ft": "512",
+"lat": "46.391899",
+"lon": "16.500299",
+"name": "Čakovec Pribislavec Airfield"
+},
+"LDVD": {
+"oa": "LDVD",
+"el_ft": "410",
+"lat": "45.559399",
+"lon": "17.0331",
+"name": "Daruvar Blagorod Airfield"
+},
+"LDVK": {
+"oa": "LDVK",
+"el_ft": "440",
+"lat": "46.2131",
+"lon": "16.8372",
+"name": "Koprivnica Danic Airfield"
+},
+"LDZB": {
+"oa": "LDZB",
+"el_ft": "341",
+"lat": "45.647499",
+"lon": "16.124399",
+"name": "Buševec Velika Glider Field"
+},
+"LDZE": {
+"oa": "LDZE",
+"el_ft": "374",
+"lat": "45.823056",
+"lon": "16.5",
+"name": "Zvekovac Airfield"
+},
+"LDZI": {
+"oa": "LDZI",
+"el_ft": "374",
+"lat": "45.719874",
+"lon": "16.343272",
+"name": "Ivanić-Grad Airstrip"
+},
+"LDZJ": {
+"oa": "LDZJ",
+"el_ft": "430",
+"lat": "45.860802",
+"lon": "16.8358",
+"name": "Bjelovar Brezovac Airfield"
+},
+"LDZK": {
+"oa": "LDZK",
+"el_ft": "",
+"lat": "46.012746",
+"lon": "15.860159",
+"name": "Zabok-Gubaševo Airfield"
+},
+"LDZL": {
+"oa": "LDZL",
+"el_ft": "400",
+"lat": "45.766725",
+"lon": "15.849709",
+"name": "Lučko Airfield"
+},
+"LDZP": {
+"oa": "LDZP",
+"el_ft": "1979",
+"lat": "44.699634",
+"lon": "15.781688",
+"name": "Zvonimir Rain Glider Airfield"
+},
+"LDZS": {
+"oa": "LDZS",
+"el_ft": "305",
+"lat": "45.465556",
+"lon": "16.486389",
+"name": "Sisak Airfield"
+},
+"LHBF": {
+"oa": "LHBF",
+"el_ft": "545",
+"lat": "47.3848",
+"lon": "16.80264",
+"name": "Bükfördö Airfield"
+},
+"LHBI": {
+"oa": "LHBI",
+"el_ft": "302",
+"lat": "47.137425",
+"lon": "21.675425",
+"name": "Biharkeresztes Airfield"
+},
+"LHBO": {
+"oa": "LHBO",
+"el_ft": "512",
+"lat": "46.153445",
+"lon": "19.149051",
+"name": "Bácsbokod Airfield"
+},
+"LHCL": {
+"oa": "LHCL",
+"el_ft": "315",
+"lat": "47.162621",
+"lon": "19.877401",
+"name": "Cegléd Airfield"
+},
+"LHDK": {
+"oa": "LHDK",
+"el_ft": "397",
+"lat": "47.613899",
+"lon": "19.143299",
+"name": "Dunakeszi Airfield"
+},
+"LHDV": {
+"oa": "LHDV",
+"el_ft": "394",
+"lat": "46.895802",
+"lon": "18.9139",
+"name": "Dunaújváros Airfield"
+},
+"LHEM": {
+"oa": "LHEM",
+"el_ft": "342",
+"lat": "47.756811",
+"lon": "18.730459",
+"name": "Esztergom Ernő Rubik Airfield"
+},
+"LHER": {
+"oa": "LHER",
+"el_ft": "790",
+"lat": "47.9052",
+"lon": "20.4055",
+"name": "Eger Apolló Airfield"
+},
+"LHFC": {
+"oa": "LHFC",
+"el_ft": "492",
+"lat": "47.444629",
+"lon": "18.557102",
+"name": "Bodmér-Felcsút Airfield"
+},
+"LHFH": {
+"oa": "LHFH",
+"el_ft": "690",
+"lat": "47.486196",
+"lon": "18.915263",
+"name": "Farkashegy Airfield"
+},
+"LHFP": {
+"oa": "LHFP",
+"el_ft": "486",
+"lat": "47.744444",
+"lon": "16.614167",
+"name": "Piuszpuszta Airfield"
+},
+"LHGR": {
+"oa": "LHGR",
+"el_ft": "640",
+"lat": "47.391333",
+"lon": "18.756989",
+"name": "Gyúró Airfield"
+},
+"LHGY": {
+"oa": "LHGY",
+"el_ft": "1150",
+"lat": "47.814279",
+"lon": "19.976792",
+"name": "Gyöngyös Pipishegy Airfield"
+},
+"LHHH": {
+"oa": "LHHH",
+"el_ft": "960",
+"lat": "47.551503",
+"lon": "18.976386",
+"name": "Hármashatárhegy Glider Field"
+},
+"LHHO": {
+"oa": "LHHO",
+"el_ft": "335",
+"lat": "47.459717",
+"lon": "21.390904",
+"name": "Hajdúszoboszló Airfield"
+},
+"LHKH": {
+"oa": "LHKH",
+"el_ft": "289",
+"lat": "46.733101",
+"lon": "19.893299",
+"name": "Kiskunfélegyháza Airfield"
+},
+"LHKI": {
+"oa": "LHKI",
+"el_ft": "305",
+"lat": "46.656791",
+"lon": "19.242997",
+"name": "Kiskőrös-Akasztó Airfield"
+},
+"LHKK": {
+"oa": "LHKK",
+"el_ft": "322",
+"lat": "47.174484",
+"lon": "19.077501",
+"name": "Kiskunlacháza Airfield"
+},
+"LHKT": {
+"oa": "LHKT",
+"el_ft": "",
+"lat": "46.247418",
+"lon": "17.607822",
+"name": "Kadarkút Airfield"
+},
+"LHLI": {
+"oa": "LHLI",
+"el_ft": "377",
+"lat": "47.8575",
+"lon": "17.448333",
+"name": "Lipót Szigetköz Airfield"
+},
+"LHNK": {
+"oa": "LHNK",
+"el_ft": "466",
+"lat": "46.428304",
+"lon": "16.957569",
+"name": "Nagykanizsa Airfield"
+},
+"LHNS": {
+"oa": "LHNS",
+"el_ft": "",
+"lat": "46.698056",
+"lon": "20.668611",
+"name": "Nagyszénás"
+},
+"LHPA": {
+"oa": "LHPA",
+"el_ft": "466",
+"lat": "47.363602",
+"lon": "17.500799",
+"name": "Pápa Air Base"
+},
+"LHSB": {
+"oa": "LHSB",
+"el_ft": "325",
+"lat": "46.900278",
+"lon": "19.366389",
+"name": "Szabadszállás-Balázspuszta Airfield"
+},
+"LHSI": {
+"oa": "LHSI",
+"el_ft": "",
+"lat": "47.234558",
+"lon": "17.027178",
+"name": "Sitke Airfield"
+},
+"LHSK": {
+"oa": "LHSK",
+"el_ft": "417",
+"lat": "46.856899",
+"lon": "18.0958",
+"name": "Siófok-Kiliti Airfield"
+},
+"LHSS": {
+"oa": "LHSS",
+"el_ft": "266",
+"lat": "47.142879",
+"lon": "20.197313",
+"name": "Szolnok-Szandai Airfield"
+},
+"LHSU": {
+"oa": "LHSU",
+"el_ft": "282",
+"lat": "47.199968",
+"lon": "20.481934",
+"name": "Surjány Airfield"
+},
+"LHSY": {
+"oa": "LHSY",
+"el_ft": "732",
+"lat": "47.279999",
+"lon": "16.6264",
+"name": "Szombathely Airfield"
+},
+"LHSZ": {
+"oa": "LHSZ",
+"el_ft": "259",
+"lat": "46.612511",
+"lon": "20.283197",
+"name": "Szentes Aerodrome"
+},
+"LHTA": {
+"oa": "LHTA",
+"el_ft": "531",
+"lat": "46.393101",
+"lon": "17.9175",
+"name": "Taszár Air Base"
+},
+"LHTM": {
+"oa": "LHTM",
+"el_ft": "331",
+"lat": "47.313865",
+"lon": "19.773853",
+"name": "Tápiószentmárton Airfield"
+},
+"LHUD": {
+"oa": "LHUD",
+"el_ft": "249",
+"lat": "46.245127",
+"lon": "20.092217",
+"name": "Szeged Airport"
+},
+"LHUH": {
+"oa": "LHUH",
+"el_ft": "633",
+"lat": "47.128198",
+"lon": "18.312986",
+"name": "Úrhida"
+},
+"LHVE": {
+"oa": "LHVE",
+"el_ft": "",
+"lat": "47.638107",
+"lon": "19.255007",
+"name": "Veresegyház Airfield"
+},
+"LJAJ": {
+"oa": "LJAJ",
+"el_ft": "381",
+"lat": "45.889198",
+"lon": "13.8869",
+"name": "Ajdovščina Airfield"
+},
+"LJBL": {
+"oa": "LJBL",
+"el_ft": "1654",
+"lat": "46.357201",
+"lon": "14.1739",
+"name": "Lesce Airfield"
+},
+"LJBO": {
+"oa": "LJBO",
+"el_ft": "1417",
+"lat": "46.329017",
+"lon": "13.550231",
+"name": "Bovec Airfield"
+},
+"LJCL": {
+"oa": "LJCL",
+"el_ft": "801",
+"lat": "46.245602",
+"lon": "15.2231",
+"name": "Celje Airfield"
+},
+"LJDI": {
+"oa": "LJDI",
+"el_ft": "1420",
+"lat": "45.682778",
+"lon": "14.003234",
+"name": "Divača Airfield"
+},
+"LJMS": {
+"oa": "LJMS",
+"el_ft": "600",
+"lat": "46.629398",
+"lon": "16.174999",
+"name": "Murska Sobota Airfield"
+},
+"LJNM": {
+"oa": "LJNM",
+"el_ft": "572",
+"lat": "45.801743",
+"lon": "15.104544",
+"name": "Novo Mesto Airfield"
+},
+"LJPO": {
+"oa": "LJPO",
+"el_ft": "",
+"lat": "45.752201",
+"lon": "14.1947",
+"name": "Postojna Airfield"
+},
+"LJPT": {
+"oa": "LJPT",
+"el_ft": "689",
+"lat": "46.42709",
+"lon": "15.98609",
+"name": "Ptuj Airfield"
+},
+"LJSK": {
+"oa": "LJSK",
+"el_ft": "",
+"lat": "46.31033",
+"lon": "15.492024",
+"name": "Slovenske Konjice Airfield"
+},
+"LJVE": {
+"oa": "LJVE",
+"el_ft": "1283",
+"lat": "46.397499",
+"lon": "15.0453",
+"name": "Šoštanj Airfield"
+},
+"LOWL": {
+"oa": "LOWL",
+"el_ft": "980",
+"lat": "48.235362",
+"lon": "14.188128",
+"name": "Linz-Hörsching Airport"
+},
+"LQJL": {
+"oa": "LQJL",
+"el_ft": "869",
+"lat": "44.4578",
+"lon": "18.808122",
+"name": "Tuzla Jegin Lug Sport Airfield"
+},
+"LQMP": {
+"oa": "LQMP",
+"el_ft": "1972",
+"lat": "44.57383",
+"lon": "16.28217",
+"name": "Medeno Polje Airstrip"
+},
+"LQPD": {
+"oa": "LQPD",
+"el_ft": "591",
+"lat": "44.993986",
+"lon": "16.735457",
+"name": "Prijedor Urije Airfield"
+},
+"LQPP": {
+"oa": "LQPP",
+"el_ft": "310",
+"lat": "44.767693",
+"lon": "19.297417",
+"name": "Sport Airfield Popovi"
+},
+"LRBN": {
+"oa": "LRBN",
+"el_ft": "",
+"lat": "47.158575",
+"lon": "24.552311",
+"name": "Bistrița Airfield"
+},
+"LRCL": {
+"oa": "LRCL",
+"el_ft": "1039",
+"lat": "46.786042",
+"lon": "23.685733",
+"name": "Avram Iancu Cluj International Airport"
+},
+"LRFL": {
+"oa": "LRFL",
+"el_ft": "2908",
+"lat": "47.362846",
+"lon": "25.21191",
+"name": "Floreni Airfield"
+},
+"LRPT": {
+"oa": "LRPT",
+"el_ft": "1001",
+"lat": "44.817504",
+"lon": "24.897822",
+"name": "Geamăna Airfield"
+},
+"LYBJ": {
+"oa": "LYBJ",
+"el_ft": "233",
+"lat": "44.939858",
+"lon": "20.445828",
+"name": "Lisičji Jarak Airfield"
+},
+"LYKI": {
+"oa": "LYKI",
+"el_ft": "266",
+"lat": "45.768122",
+"lon": "20.417261",
+"name": "Kikinda Airfield"
+},
+"LYKT": {
+"oa": "LYKT",
+"el_ft": "240",
+"lat": "44.734863",
+"lon": "21.161664",
+"name": "Kostolac Airfield"
+},
+"LYNS": {
+"oa": "LYNS",
+"el_ft": "266",
+"lat": "45.38531",
+"lon": "19.833326",
+"name": "Novi Sad / Čenej Airfield"
+},
+"LYPA": {
+"oa": "LYPA",
+"el_ft": "245",
+"lat": "44.9",
+"lon": "20.641002",
+"name": "Pančevo Airfield"
+},
+"LYSP": {
+"oa": "LYSP",
+"el_ft": "344",
+"lat": "44.351474",
+"lon": "20.959996",
+"name": "Smederevska Palanka / Rudine Airfield"
+},
+"LYZR": {
+"oa": "LYZR",
+"el_ft": "246",
+"lat": "45.339756",
+"lon": "20.454078",
+"name": "Ečka Airfield"
+},
+"LZBD": {
+"oa": "LZBD",
+"el_ft": "984",
+"lat": "48.743186",
+"lon": "21.448205",
+"name": "Bidovce Airfield"
+},
+"LZDB": {
+"oa": "LZDB",
+"el_ft": "771",
+"lat": "48.996899",
+"lon": "18.1922",
+"name": "Slávnica-Dubnica nad Váhom Airfield"
+},
+"LZDV": {
+"oa": "LZDV",
+"el_ft": "634",
+"lat": "48.347019",
+"lon": "17.356583",
+"name": "Dubová Airstrip"
+},
+"LZJS": {
+"oa": "LZJS",
+"el_ft": "2103",
+"lat": "49.047939",
+"lon": "19.506791",
+"name": "Jasná Airfield"
+},
+"LZLU": {
+"oa": "LZLU",
+"el_ft": "",
+"lat": "48.339401",
+"lon": "19.7358",
+"name": "Lučenec Airfield"
+},
+"LZMA": {
+"oa": "LZMA",
+"el_ft": "1381",
+"lat": "49.0653",
+"lon": "18.9508",
+"name": "Martin Airfield"
+},
+"LZNI": {
+"oa": "LZNI",
+"el_ft": "440",
+"lat": "48.2794",
+"lon": "18.132799",
+"name": "Nitra Airfield"
+},
+"LZNZ": {
+"oa": "LZNZ",
+"el_ft": "377",
+"lat": "47.961944",
+"lon": "18.184444",
+"name": "Nové Zámky Airfield"
+},
+"LZPE": {
+"oa": "LZPE",
+"el_ft": "850",
+"lat": "48.766102",
+"lon": "18.5867",
+"name": "Prievidza Airfield"
+},
+"LZPT": {
+"oa": "LZPT",
+"el_ft": "600",
+"lat": "48.619202",
+"lon": "18.3297",
+"name": "Male Bielice-Partizánske Airfield"
+},
+"LZRU": {
+"oa": "LZRU",
+"el_ft": "1617",
+"lat": "49.085485",
+"lon": "19.368584",
+"name": "Ružomberok Airfield"
+},
+"LZRY": {
+"oa": "LZRY",
+"el_ft": "1050",
+"lat": "49.078056",
+"lon": "21.099722",
+"name": "Ražňany Airfield"
+},
+"LZSE": {
+"oa": "LZSE",
+"el_ft": "610",
+"lat": "48.657927",
+"lon": "17.329459",
+"name": "Senica Airfield"
+},
+"LZSK": {
+"oa": "LZSK",
+"el_ft": "1161",
+"lat": "49.3339",
+"lon": "21.570299",
+"name": "Svidník Airfield"
+},
+"LZSV": {
+"oa": "LZSV",
+"el_ft": "1624",
+"lat": "48.940833",
+"lon": "20.533889",
+"name": "Spišská Nová Ves Airfield"
+},
+"LZSY": {
+"oa": "LZSY",
+"el_ft": "394",
+"lat": "48.075971",
+"lon": "18.114002",
+"name": "Šurany Airfield"
+},
+"LZTR": {
+"oa": "LZTR",
+"el_ft": "656",
+"lat": "48.451959",
+"lon": "17.531818",
+"name": "Trnava Airfield"
+},
+"LZTT": {
+"oa": "LZTT",
+"el_ft": "2356",
+"lat": "49.070994",
+"lon": "20.241394",
+"name": "Poprad-Tatry Airport"
+}
+},
+"runways": {
+"LDOB": [
+{
+"length_ft": "2953",
+"width_ft": "",
+"surface": "UNK",
+"lighted": "0",
+"closed": "0",
+"le_ident": "14",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "32",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LDOC": [
+{
+"length_ft": "3937",
+"width_ft": "98",
+"surface": "ASP",
+"lighted": "1",
+"closed": "0",
+"le_ident": "10",
+"le_latitude_deg": "45.54389953613281",
+"le_longitude_deg": "18.62470054626465",
+"he_ident": "28",
+"he_latitude_deg": "45.541500091552734",
+"he_longitude_deg": "18.63949966430664"
+},
+{
+"length_ft": "",
+"width_ft": "",
+"surface": "UNK",
+"lighted": "0",
+"closed": "0",
+"le_ident": "10L",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "28R",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+},
+{
+"length_ft": "3937",
+"width_ft": "148",
+"surface": "GRE",
+"lighted": "0",
+"closed": "0",
+"le_ident": "10R",
+"le_latitude_deg": "45.543369",
+"le_longitude_deg": "18.624478",
+"he_ident": "28L",
+"he_latitude_deg": "45.540956",
+"he_longitude_deg": "18.639433"
+}
+],
+"LDOV": [
+{
+"length_ft": "2651",
+"width_ft": "",
+"surface": "UNK",
+"lighted": "0",
+"closed": "0",
+"le_ident": "04",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "22",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LDPN": [
+{
+"length_ft": "2789",
+"width_ft": "",
+"surface": "grass",
+"lighted": "0",
+"closed": "0",
+"le_ident": "05",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "23",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LDPV": [
+{
+"length_ft": "2297",
+"width_ft": "",
+"surface": "",
+"lighted": "0",
+"closed": "0",
+"le_ident": "18",
+"le_latitude_deg": "45.144794",
+"le_longitude_deg": "13.630772",
+"he_ident": "36",
+"he_latitude_deg": "45.138611",
+"he_longitude_deg": "13.630192"
+}
+],
+"LDVC": [
+{
+"length_ft": "3609",
+"width_ft": "",
+"surface": "UNK",
+"lighted": "0",
+"closed": "0",
+"le_ident": "03",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "21",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LDZE": [
+{
+"length_ft": "2083",
+"width_ft": "125",
+"surface": "Grass",
+"lighted": "0",
+"closed": "0",
+"le_ident": "04",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "22",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LDZK": [
+{
+"length_ft": "2621",
+"width_ft": "98",
+"surface": "",
+"lighted": "0",
+"closed": "0",
+"le_ident": "17",
+"le_latitude_deg": "46.016353",
+"le_longitude_deg": "15.859708",
+"he_ident": "35",
+"he_latitude_deg": "46.009189",
+"he_longitude_deg": "15.86055"
+}
+],
+"LDZL": [
+{
+"length_ft": "2789",
+"width_ft": "98",
+"surface": "",
+"lighted": "0",
+"closed": "0",
+"le_ident": "10R",
+"le_latitude_deg": "45.767488",
+"le_longitude_deg": "15.844112",
+"he_ident": "28L",
+"he_latitude_deg": "45.765721",
+"he_longitude_deg": "15.854745"
+}
+],
+"LHDK": [
+{
+"length_ft": "2592",
+"width_ft": "98",
+"surface": "",
+"lighted": "0",
+"closed": "0",
+"le_ident": "11",
+"le_latitude_deg": "47.614311",
+"le_longitude_deg": "19.138775",
+"he_ident": "29",
+"he_latitude_deg": "47.611259",
+"he_longitude_deg": "19.148325"
+}
+],
+"LHEM": [
+{
+"length_ft": "3281",
+"width_ft": "",
+"surface": "G",
+"lighted": "0",
+"closed": "0",
+"le_ident": "02",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "20",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LHER": [
+{
+"length_ft": "2623",
+"width_ft": "",
+"surface": "grass",
+"lighted": "0",
+"closed": "0",
+"le_ident": "16",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "34",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LHFC": [
+{
+"length_ft": "1345",
+"width_ft": "46",
+"surface": "",
+"lighted": "0",
+"closed": "0",
+"le_ident": "12",
+"le_latitude_deg": "47.445737",
+"le_longitude_deg": "18.554826",
+"he_ident": "30",
+"he_latitude_deg": "47.443676",
+"he_longitude_deg": "18.559377"
+}
+],
+"LHFH": [
+{
+"length_ft": "3281",
+"width_ft": "656",
+"surface": "",
+"lighted": "0",
+"closed": "0",
+"le_ident": "15",
+"le_latitude_deg": "47.490305",
+"le_longitude_deg": "18.911475",
+"he_ident": "33",
+"he_latitude_deg": "47.482009",
+"he_longitude_deg": "18.918851"
+}
+],
+"LHGR": [
+{
+"length_ft": "2789",
+"width_ft": "656",
+"surface": "GRS",
+"lighted": "0",
+"closed": "0",
+"le_ident": "15",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "33",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LHGY": [
+{
+"length_ft": "2493",
+"width_ft": "394",
+"surface": "GRS",
+"lighted": "0",
+"closed": "0",
+"le_ident": "15",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "33",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LHHH": [
+{
+"length_ft": "3281",
+"width_ft": "328",
+"surface": "GRS",
+"lighted": "0",
+"closed": "0",
+"le_ident": "13",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "31",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LHHO": [
+{
+"length_ft": "3281",
+"width_ft": "164",
+"surface": "GRS",
+"lighted": "0",
+"closed": "0",
+"le_ident": "04",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "22",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LHKH": [
+{
+"length_ft": "2460",
+"width_ft": "525",
+"surface": "grass",
+"lighted": "0",
+"closed": "0",
+"le_ident": "10",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "28",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+},
+{
+"length_ft": "1760",
+"width_ft": "300",
+"surface": "grass",
+"lighted": "0",
+"closed": "1",
+"le_ident": "17",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "35",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LHKI": [
+{
+"length_ft": "1411",
+"width_ft": "144",
+"surface": "",
+"lighted": "0",
+"closed": "0",
+"le_ident": "15",
+"le_latitude_deg": "46.658943",
+"le_longitude_deg": "19.241191",
+"he_ident": "33",
+"he_latitude_deg": "46.655029",
+"he_longitude_deg": "19.244384"
+}
+],
+"LHKK": [
+{
+"length_ft": "2608",
+"width_ft": "147",
+"surface": "Concrete",
+"lighted": "0",
+"closed": "0",
+"le_ident": "13",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "31",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LHKT": [
+{
+"length_ft": "2625",
+"width_ft": "148",
+"surface": "GRS",
+"lighted": "0",
+"closed": "0",
+"le_ident": "17",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "35",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LHLI": [
+{
+"length_ft": "2608",
+"width_ft": "98",
+"surface": "",
+"lighted": "0",
+"closed": "0",
+"le_ident": "11",
+"le_latitude_deg": "47.858734",
+"le_longitude_deg": "17.44348",
+"he_ident": "29",
+"he_latitude_deg": "47.856063",
+"he_longitude_deg": "17.453294"
+}
+],
+"LHNK": [
+{
+"length_ft": "2034",
+"width_ft": "328",
+"surface": "GRS",
+"lighted": "0",
+"closed": "0",
+"le_ident": "01",
+"le_latitude_deg": "46.428534",
+"le_longitude_deg": "16.957648",
+"he_ident": "19",
+"he_latitude_deg": "46.434012",
+"he_longitude_deg": "16.958853"
+}
+],
+"LHPA": [
+{
+"length_ft": "7869",
+"width_ft": "",
+"surface": "CON",
+"lighted": "1",
+"closed": "0",
+"le_ident": "16",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "34",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LHSI": [
+{
+"length_ft": "1641",
+"width_ft": "66",
+"surface": "",
+"lighted": "0",
+"closed": "0",
+"le_ident": "16",
+"le_latitude_deg": "47.236592",
+"le_longitude_deg": "17.026164",
+"he_ident": "34",
+"he_latitude_deg": "47.232368",
+"he_longitude_deg": "17.028418"
+}
+],
+"LHSK": [
+{
+"length_ft": "6562",
+"width_ft": "",
+"surface": "UNK",
+"lighted": "0",
+"closed": "0",
+"le_ident": "15",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "33",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LHSS": [
+{
+"length_ft": "3937",
+"width_ft": "328",
+"surface": "",
+"lighted": "0",
+"closed": "0",
+"le_ident": "01",
+"le_latitude_deg": "47.138093",
+"le_longitude_deg": "20.19569",
+"he_ident": "19",
+"he_latitude_deg": "47.147769",
+"he_longitude_deg": "20.199016"
+}
+],
+"LHSZ": [
+{
+"length_ft": "2500",
+"width_ft": "",
+"surface": "grass",
+"lighted": "0",
+"closed": "0",
+"le_ident": "15",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "33",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LHTA": [
+{
+"length_ft": "8205",
+"width_ft": "",
+"surface": "UNK",
+"lighted": "0",
+"closed": "0",
+"le_ident": "16",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "34",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LHUD": [
+{
+"length_ft": "2001",
+"width_ft": "98",
+"surface": "GRE",
+"lighted": "0",
+"closed": "0",
+"le_ident": "09",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "27",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+},
+{
+"length_ft": "3862",
+"width_ft": "164",
+"surface": "Grass",
+"lighted": "0",
+"closed": "0",
+"le_ident": "16L",
+"le_latitude_deg": "46.25116729736328",
+"le_longitude_deg": "20.09166717529297",
+"he_ident": "34R",
+"he_latitude_deg": "46.2408332824707",
+"he_longitude_deg": "20.095060348510742"
+},
+{
+"length_ft": "3888",
+"width_ft": "98",
+"surface": "Asphalt",
+"lighted": "1",
+"closed": "0",
+"le_ident": "16R",
+"le_latitude_deg": "46.250797271728516",
+"le_longitude_deg": "20.089061737060547",
+"he_ident": "34L",
+"he_latitude_deg": "46.2403678894043",
+"he_longitude_deg": "20.092256546020508"
+},
+{
+"length_ft": "4921",
+"width_ft": "",
+"surface": "UNK",
+"lighted": "0",
+"closed": "1",
+"le_ident": "18",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "36",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LHUH": [
+{
+"length_ft": "2297",
+"width_ft": "102",
+"surface": "G",
+"lighted": "0",
+"closed": "0",
+"le_ident": "06",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "24",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LHVE": [
+{
+"length_ft": "1673",
+"width_ft": "66",
+"surface": "",
+"lighted": "0",
+"closed": "0",
+"le_ident": "08",
+"le_latitude_deg": "47.637902",
+"le_longitude_deg": "19.25157",
+"he_ident": "26",
+"he_latitude_deg": "47.638351",
+"he_longitude_deg": "19.258367"
+}
+],
+"LJAJ": [
+{
+"length_ft": "3543",
+"width_ft": "197",
+"surface": "grass",
+"lighted": "0",
+"closed": "0",
+"le_ident": "08",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "26",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LJBL": [
+{
+"length_ft": "3707",
+"width_ft": "75",
+"surface": "asphalt",
+"lighted": "0",
+"closed": "0",
+"le_ident": "14",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "32",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+},
+{
+"length_ft": "1968",
+"width_ft": "98",
+"surface": "Grass",
+"lighted": "0",
+"closed": "1",
+"le_ident": "14L",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "32R",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LJBO": [
+{
+"length_ft": "2789",
+"width_ft": "131",
+"surface": "GRE",
+"lighted": "0",
+"closed": "0",
+"le_ident": "07",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "25",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LJCL": [
+{
+"length_ft": "2650",
+"width_ft": "330",
+"surface": "grass",
+"lighted": "0",
+"closed": "0",
+"le_ident": "11",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "29",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LJDI": [
+{
+"length_ft": "2625",
+"width_ft": "66",
+"surface": "grass",
+"lighted": "0",
+"closed": "0",
+"le_ident": "11",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "29",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+},
+{
+"length_ft": "2625",
+"width_ft": "48",
+"surface": "asphalt",
+"lighted": "0",
+"closed": "0",
+"le_ident": "13",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "31",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LJMS": [
+{
+"length_ft": "2953",
+"width_ft": "180",
+"surface": "grass",
+"lighted": "0",
+"closed": "0",
+"le_ident": "01",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "19",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+},
+{
+"length_ft": "3937",
+"width_ft": "98",
+"surface": "grass",
+"lighted": "0",
+"closed": "0",
+"le_ident": "09",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "27",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LJNM": [
+{
+"length_ft": "3937",
+"width_ft": "164",
+"surface": "grass",
+"lighted": "0",
+"closed": "0",
+"le_ident": "05",
+"le_latitude_deg": "45.798911",
+"le_longitude_deg": "15.099983",
+"he_ident": "23",
+"he_latitude_deg": "45.80579",
+"he_longitude_deg": "15.111909"
+}
+],
+"LJPO": [
+{
+"length_ft": "2461",
+"width_ft": "197",
+"surface": "grass",
+"lighted": "0",
+"closed": "0",
+"le_ident": "02",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "20",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LJPT": [
+{
+"length_ft": "3619",
+"width_ft": "328",
+"surface": "grass",
+"lighted": "0",
+"closed": "0",
+"le_ident": "11",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "29",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LJSK": [
+{
+"length_ft": "2526",
+"width_ft": "59",
+"surface": "",
+"lighted": "0",
+"closed": "0",
+"le_ident": "16",
+"le_latitude_deg": "46.313936",
+"le_longitude_deg": "15.490192",
+"he_ident": "34",
+"he_latitude_deg": "46.307425",
+"he_longitude_deg": "15.493569"
+}
+],
+"LJVE": [
+{
+"length_ft": "2343",
+"width_ft": "60",
+"surface": "concrete",
+"lighted": "0",
+"closed": "0",
+"le_ident": "15",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "33",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LOWL": [
+{
+"length_ft": "",
+"width_ft": "",
+"surface": "GRS",
+"lighted": "0",
+"closed": "0",
+"le_ident": "07H",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "25H",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+},
+{
+"length_ft": "9843",
+"width_ft": "197",
+"surface": "ASP",
+"lighted": "1",
+"closed": "0",
+"le_ident": "08",
+"le_latitude_deg": "48.23249816894531",
+"le_longitude_deg": "14.167400360107422",
+"he_ident": "26",
+"he_latitude_deg": "48.2338981628418",
+"he_longitude_deg": "14.2076997756958"
+},
+{
+"length_ft": "2165",
+"width_ft": "148",
+"surface": "GRS",
+"lighted": "0",
+"closed": "0",
+"le_ident": "08E",
+"le_latitude_deg": "48.235298",
+"le_longitude_deg": "14.1838",
+"he_ident": "26E",
+"he_latitude_deg": "48.2356",
+"he_longitude_deg": "14.1926"
+}
+],
+"LQJL": [
+{
+"length_ft": "3940",
+"width_ft": "295",
+"surface": "Grass",
+"lighted": "0",
+"closed": "0",
+"le_ident": "05",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "23",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LRCL": [
+{
+"length_ft": "6693",
+"width_ft": "148",
+"surface": "CON",
+"lighted": "1",
+"closed": "0",
+"le_ident": "07",
+"le_latitude_deg": "46.78514862060547",
+"le_longitude_deg": "23.67405891418457",
+"he_ident": "25",
+"he_latitude_deg": "46.79019546508789",
+"he_longitude_deg": "23.696460723876953"
+},
+{
+"length_ft": "",
+"width_ft": "",
+"surface": "UNK",
+"lighted": "0",
+"closed": "0",
+"le_ident": "08",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "26",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LRFL": [
+{
+"length_ft": "1968",
+"width_ft": "",
+"surface": "CON",
+"lighted": "0",
+"closed": "0",
+"le_ident": "10",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "28",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LYBJ": [
+{
+"length_ft": "3281",
+"width_ft": "164",
+"surface": "grass",
+"lighted": "0",
+"closed": "0",
+"le_ident": "14",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "32",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LYKI": [
+{
+"length_ft": "2953",
+"width_ft": "166",
+"surface": "grass",
+"lighted": "0",
+"closed": "0",
+"le_ident": "14",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "32",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LZBD": [
+{
+"length_ft": "1312",
+"width_ft": "39",
+"surface": "",
+"lighted": "0",
+"closed": "0",
+"le_ident": "17",
+"le_latitude_deg": "48.744552",
+"le_longitude_deg": "21.44769",
+"he_ident": "35",
+"he_latitude_deg": "48.74107",
+"he_longitude_deg": "21.449029"
+}
+],
+"LZDB": [
+{
+"length_ft": "3609",
+"width_ft": "",
+"surface": "UNK",
+"lighted": "0",
+"closed": "0",
+"le_ident": "05L",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "23R",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+},
+{
+"length_ft": "3609",
+"width_ft": "",
+"surface": "UNK",
+"lighted": "0",
+"closed": "0",
+"le_ident": "05R",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "23L",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LZDV": [
+{
+"length_ft": "1657",
+"width_ft": "98",
+"surface": "",
+"lighted": "0",
+"closed": "0",
+"le_ident": "13",
+"le_latitude_deg": "48.348549",
+"le_longitude_deg": "17.354113",
+"he_ident": "31",
+"he_latitude_deg": "48.345272",
+"he_longitude_deg": "17.358805"
+}
+],
+"LZJS": [
+{
+"length_ft": "1785",
+"width_ft": "49",
+"surface": "ASP",
+"lighted": "0",
+"closed": "0",
+"le_ident": "08",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "26",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LZLU": [
+{
+"length_ft": "2625",
+"width_ft": "98",
+"surface": "",
+"lighted": "0",
+"closed": "0",
+"le_ident": "13",
+"le_latitude_deg": "48.342566",
+"le_longitude_deg": "19.731446",
+"he_ident": "31",
+"he_latitude_deg": "48.337718",
+"he_longitude_deg": "19.739469"
+}
+],
+"LZMA": [
+{
+"length_ft": "2625",
+"width_ft": "",
+"surface": "UNK",
+"lighted": "0",
+"closed": "0",
+"le_ident": "18L",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "36R",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+},
+{
+"length_ft": "2625",
+"width_ft": "",
+"surface": "UNK",
+"lighted": "0",
+"closed": "0",
+"le_ident": "18R",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "36L",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LZNI": [
+{
+"length_ft": "3543",
+"width_ft": "",
+"surface": "UNK",
+"lighted": "0",
+"closed": "0",
+"le_ident": "15L",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "33R",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+},
+{
+"length_ft": "3543",
+"width_ft": "",
+"surface": "UNK",
+"lighted": "0",
+"closed": "0",
+"le_ident": "15R",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "33L",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LZNZ": [
+{
+"length_ft": "3284",
+"width_ft": "226",
+"surface": "G",
+"lighted": "0",
+"closed": "0",
+"le_ident": "16",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "34",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LZPE": [
+{
+"length_ft": "3117",
+"width_ft": "",
+"surface": "UNK",
+"lighted": "0",
+"closed": "0",
+"le_ident": "04L",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "22R",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+},
+{
+"length_ft": "3117",
+"width_ft": "",
+"surface": "UNK",
+"lighted": "0",
+"closed": "0",
+"le_ident": "04R",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "22L",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LZPT": [
+{
+"length_ft": "3609",
+"width_ft": "164",
+"surface": "graas",
+"lighted": "0",
+"closed": "0",
+"le_ident": "07L",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "25R",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+},
+{
+"length_ft": "3609",
+"width_ft": "164",
+"surface": "GRAAS",
+"lighted": "0",
+"closed": "0",
+"le_ident": "07R",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "25L",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LZRU": [
+{
+"length_ft": "3083",
+"width_ft": "131",
+"surface": "G",
+"lighted": "0",
+"closed": "0",
+"le_ident": "06",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "24",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LZRY": [
+{
+"length_ft": "3445",
+"width_ft": "230",
+"surface": "",
+"lighted": "0",
+"closed": "0",
+"le_ident": "16L",
+"le_latitude_deg": "49.082688",
+"le_longitude_deg": "21.097396",
+"he_ident": "34R",
+"he_latitude_deg": "49.074042",
+"he_longitude_deg": "21.102801"
+},
+{
+"length_ft": "3445",
+"width_ft": "98",
+"surface": "",
+"lighted": "0",
+"closed": "0",
+"le_ident": "16R",
+"le_latitude_deg": "49.082513",
+"le_longitude_deg": "21.096758",
+"he_ident": "34L",
+"he_latitude_deg": "49.073868",
+"he_longitude_deg": "21.102147"
+}
+],
+"LZSE": [
+{
+"length_ft": "3543",
+"width_ft": "98",
+"surface": "",
+"lighted": "0",
+"closed": "0",
+"le_ident": "12L",
+"le_latitude_deg": "48.660031",
+"le_longitude_deg": "17.323008",
+"he_ident": "30R",
+"he_latitude_deg": "48.655888",
+"he_longitude_deg": "17.336238"
+}
+],
+"LZSK": [
+{
+"length_ft": "3937",
+"width_ft": "",
+"surface": "UNK",
+"lighted": "0",
+"closed": "0",
+"le_ident": "01",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "19",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LZSV": [
+{
+"length_ft": "4469",
+"width_ft": "",
+"surface": "grass",
+"lighted": "0",
+"closed": "0",
+"le_ident": "12L",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "30R",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+},
+{
+"length_ft": "4469",
+"width_ft": "",
+"surface": "grass",
+"lighted": "0",
+"closed": "0",
+"le_ident": "12R",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "30L",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+}
+],
+"LZSY": [
+{
+"length_ft": "2100",
+"width_ft": "98",
+"surface": "",
+"lighted": "0",
+"closed": "0",
+"le_ident": "15",
+"le_latitude_deg": "48.078386",
+"le_longitude_deg": "18.11176",
+"he_ident": "33",
+"he_latitude_deg": "48.073466",
+"he_longitude_deg": "18.116253"
+}
+],
+"LZTR": [
+{
+"length_ft": "3937",
+"width_ft": "338",
+"surface": "",
+"lighted": "0",
+"closed": "0",
+"le_ident": "14",
+"le_latitude_deg": "48.457094",
+"le_longitude_deg": "17.524912",
+"he_ident": "32",
+"he_latitude_deg": "48.448891",
+"he_longitude_deg": "17.535449"
+}
+],
+"LZTT": [
+{
+"length_ft": "2493",
+"width_ft": "98",
+"surface": "Grass",
+"lighted": "0",
+"closed": "1",
+"le_ident": "07L",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "25R",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+},
+{
+"length_ft": "2493",
+"width_ft": "98",
+"surface": "Grass",
+"lighted": "0",
+"closed": "0",
+"le_ident": "07R",
+"le_latitude_deg": "",
+"le_longitude_deg": "",
+"he_ident": "25L",
+"he_latitude_deg": "",
+"he_longitude_deg": ""
+},
+{
+"length_ft": "8530",
+"width_ft": "148",
+"surface": "CON",
+"lighted": "1",
+"closed": "0",
+"le_ident": "09",
+"le_latitude_deg": "49.07440185546875",
+"le_longitude_deg": "20.223499298095703",
+"he_ident": "27",
+"he_latitude_deg": "49.07279968261719",
+"he_longitude_deg": "20.258800506591797"
+}
+]
+}
+}

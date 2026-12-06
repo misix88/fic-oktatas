@@ -1,0 +1,115 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Légijármű lajstrom – kereshető</title>
+<style>
+:root{--bg:#0f1720;--c:#17212d;--c2:#1f2c3a;--t:#e6edf3;--m:#8fa1b3;--a:#4aa3ff;--ok:#3fb950;--w:#e3b341;--bad:#f85149}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 12px;border-bottom:1px solid #263545}
+h1{font-size:16px;margin:0 0 8px}h1 small{color:var(--m);font-weight:400}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,button{background:var(--c);color:var(--t);border:1px solid #2c3d50;border-radius:8px;padding:8px 10px;font:inherit}
+#q{flex:1;min-width:200px}button{cursor:pointer}button:hover{border-color:var(--a)}
+.chips button.on{background:var(--a);color:#001;border-color:var(--a)}
+#cnt{color:var(--m);margin:8px 12px}
+table{width:100%;border-collapse:collapse}th,td{padding:7px 10px;text-align:left;border-bottom:1px solid #1d2a38;vertical-align:top}
+th{position:sticky;top:96px;background:#13202c;color:var(--m);cursor:pointer;white-space:nowrap;font-weight:600}
+tr.r{cursor:pointer}tr.r:hover{background:var(--c)}
+.reg{font-weight:700;color:var(--a);white-space:nowrap}
+.b{display:inline-block;padding:1px 7px;border-radius:9px;font-size:12px;white-space:nowrap}
+.b.ok{background:#12351c;color:var(--ok)}.b.w{background:#3b3010;color:var(--w)}.b.bad{background:#3d1614;color:var(--bad)}.b.n{background:#26323f;color:var(--m)}
+.ph{width:64px;height:44px;object-fit:cover;border-radius:4px;vertical-align:middle;margin-right:6px}
+mark{background:#5a4a00;color:#fff;border-radius:3px}
+dialog{background:var(--c);color:var(--t);border:1px solid #33475c;border-radius:12px;padding:0;width:min(720px,96vw);max-height:92vh;overflow:auto}
+dialog::backdrop{background:#000a}.dh{display:flex;justify-content:space-between;align-items:center;padding:12px 16px;border-bottom:1px solid #2c3d50;position:sticky;top:0;background:var(--c)}
+.dh b{font-size:18px;color:var(--a)}.db{padding:14px 16px}
+.g{display:grid;grid-template-columns:150px 1fr;gap:6px 12px}.g div:nth-child(odd){color:var(--m)}
+#pic{margin:10px 0;background:var(--c2);border:2px dashed #34495f;border-radius:10px;min-height:150px;display:flex;align-items:center;justify-content:center;text-align:center;color:var(--m);padding:8px;position:relative}
+#pic img{max-width:100%;max-height:360px;border-radius:8px}
+.lk a{color:var(--a);margin-right:12px}
+@media(max-width:760px){th:nth-child(n+5),td:nth-child(n+5){display:none}.g{grid-template-columns:110px 1fr}}
+</style><link rel="stylesheet" href="fic-sub.css"><script src="fic-sub.js" defer></script><script>(function(){var d=document.documentElement;function ap(t){d.classList.toggle("lt",t!=="th-dark");d.classList.toggle("hc",t==="th-hc")}var t="";try{t=localStorage.getItem("ficTheme")||""}catch(e){}ap(t);addEventListener("storage",function(e){if(e.key==="ficTheme")ap(e.newValue||"")})})();</script></head><body>
+<header><h1>Magyar légijármű lajstrom <small id="ver"></small></h1>
+<div class="row"><input id="q" type="search" placeholder="Keresés: lajstromjel, típus, gyári szám, tulajdonos, üzembentartó, cím… (több szó = mind)" autofocus>
+<select id="ty"><option value="">Minden típus</option></select>
+<span class="chips row" id="ch"><button data-f="">Mind</button><button data-f="ok">ARC érvényes</button><button data-f="soon">≤90 napon belül lejár</button><button data-f="exp">Lejárt</button><button data-f="none">Nincs ARC</button><button data-f="pic">Van képe</button></span>
+<button id="bu">📁 Tömeges képfeltöltés</button><input id="bf" type="file" accept="image/*" multiple hidden><button id="bk">Képek mentése/betöltése</button></div></header>
+<div id="cnt"></div>
+<table><thead><tr><th data-k="r">Lajstromjel</th><th data-k="t">Típus</th><th data-k="s">Gyári szám</th><th data-k="y">Év</th><th data-k="o">Tulajdonos</th><th data-k="u">Üzembentartó</th><th data-k="e">ARC érv. vége</th></tr></thead><tbody id="tb"></tbody></table>
+<dialog id="dlg"><div class="dh"><b id="dr"></b><button id="dx">✕ Bezár</button></div><div class="db"><div id="dg" class="g"></div>
+<div id="pic"></div><div class="row"><button id="add">📷 Kép hozzáadása</button><button id="del">Kép törlése</button><input id="fi" type="file" accept="image/*" hidden>
+<span style="color:var(--m);font-size:12px">Húzd ide a képet, vagy Ctrl+V. A kép csak ebben a böngészőben tárolódik (nincs feltöltés).</span></div>
+<div id="ext" style="margin:8px 0"></div><p class="lk" id="lk"></p></div></dialog>
+<dialog id="bd"><div class="dh"><b>Képek mentése / betöltése</b><button onclick="bd.close()">✕</button></div><div class="db">
+<p>Kis képek a listában: ha nincs saját képed, az airport-data.com első találata látszik (görgetéskor töltődik).</p><p>Tömeges feltöltés: a fájl neve a lajstromjel legyen (pl. <b>HA-LXH.jpg</b>, <b>LXH.jpg</b>, <b>HA-LXH_2.jpg</b>); a képeket az oldalra is ráhúzhatod. A képek ebben a böngészőben vannak. Mentsd le fájlba, ha másik gépre vinnéd, vagy betöltéshez válaszd ki a mentett fájlt.</p>
+<div class="row"><button id="ex">⬇ Képek mentése (JSON)</button><button id="im">⬆ Betöltés</button><input id="imf" type="file" accept=".json" hidden></div><p id="bm" style="color:var(--m)"></p></div></dialog>
+<script>
+var L=[],PIC={},TH={},flt='',srt='r',dir=1,TD=new Date(),cur=null;
+var $=function(i){return document.getElementById(i)};
+var db;function idb(){return new Promise(function(res){var r=indexedDB.open('lajstrom',1);r.onupgradeneeded=function(){r.result.createObjectStore('p')};r.onsuccess=function(){db=r.result;res()};r.onerror=function(){res()}})}
+function pget(){return new Promise(function(res){if(!db)return res();var o=db.transaction('p').objectStore('p'),q=o.openCursor();q.onsuccess=function(){var c=q.result;if(c){if(String(c.key).indexOf('t:')===0)TH[c.key.slice(2)]=c.value;else PIC[c.key]=c.value;c.continue()}else res()}})}
+function pset(k,v,th){if(db){var t=db.transaction('p','readwrite').objectStore('p');if(v){t.put(v,k);if(th)t.put(th,'t:'+k)}else{t.delete(k);t.delete('t:'+k)}}if(v){PIC[k]=v;if(th)TH[k]=th}else{delete PIC[k];delete TH[k]}}
+function pd(s){var m=/^(\d{4})\.(\d\d)\.(\d\d)$/.exec(s||'');return m?new Date(+m[1],m[2]-1,+m[3]):null}
+function st(x){var d=pd(x.e);if(!x.e)return['none','nincs'];if(!d)return['n','?'];var n=(d-TD)/864e5;return n<0?['exp','lejárt']:n<=90?['soon','≤90 nap']:['ok','érvényes']}
+var CL={ok:'ok',soon:'w',exp:'bad',none:'n',n:'n'};
+function tyOf(t){return (t||'').split(' ')[0].replace(/[-,]+$/,'')}
+function esc(s){return String(s).replace(/[&<>]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
+function nrm(s){return String(s).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function hl(s,ts){s=esc(s);ts.forEach(function(t){if(t.length>1)s=s.replace(new RegExp('('+t.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+')','ig'),'<mark>$1</mark>')});return s}
+function render(){var ts=nrm($('q').value).split(/\s+/).filter(Boolean),ty=$('ty').value;
+ var a=L.filter(function(x){if(ty&&tyOf(x.t)!==ty)return false;
+  if(flt==='pic'){if(!PIC[x.r])return false}else if(flt&&st(x)[0]!==flt)return false;
+  return ts.every(function(t){return x._n.indexOf(t)>=0})});
+ a.sort(function(p,q){var A=p[srt]||'',B=q[srt]||'';return A<B?-dir:A>B?dir:0});
+ $('cnt').textContent=a.length+' találat / '+L.length+' légijármű';
+ var h='',v=a.slice(0,400);v.forEach(function(x){var s=st(x);
+  h+='<tr class="r" data-r="'+x.r+'"><td class="reg">'+(PIC[x.r]?'<img class="ph" src="'+(TH[x.r]||PIC[x.r])+'">':'<span class="xp" data-r="'+x.r+'"></span>')+hl(x.r,ts)+'</td><td>'+hl(x.t,ts)+'</td><td>'+hl(x.s,ts)+'</td><td>'+hl(x.y,ts)+'</td><td>'+hl(x.o,ts)+'</td><td>'+hl(x.u,ts)+'</td><td>'+esc(x.e)+' <span class="b '+CL[s[0]]+'">'+s[1]+'</span></td></tr>'});
+ if(a.length>v.length)h+='<tr><td colspan="7" style="color:var(--m)">… további '+(a.length-v.length)+' találat – szűkítsd a keresést.</td></tr>';
+ $('tb').innerHTML=h;watch()}
+function open(r){var x=L.find(function(z){return z.r===r});if(!x)return;cur=x;$('dr').textContent=x.r;var s=st(x);
+ var F=[['Típus',x.t],['Gyári szám',x.s],['Gyártás éve',x.y],['Tulajdonos',x.o],['Üzembentartó',x.u],['Lajstromba vétel',x.d],['ARC érvényes (vége)',x.e+' <span class="b '+CL[s[0]]+'">'+s[1]+'</span>'],['ARC kiadva/kezdete',x.a]];
+ $('dg').innerHTML=F.map(function(f){return'<div>'+f[0]+'</div><div>'+(f[0].indexOf('ARC érv')===0?f[1]:esc(f[1]))+'</div>'}).join('');
+ var q=encodeURIComponent(x.r);
+ $('lk').innerHTML='Képek máshol: <a target="_blank" rel="noopener" href="https://www.jetphotos.com/registration/'+q+'">JetPhotos</a><a target="_blank" rel="noopener" href="https://www.planespotters.net/search?q='+q+'">Planespotters</a><a target="_blank" rel="noopener" href="https://www.airport-data.com/aircraft/'+q+'.html">airport-data</a><a target="_blank" rel="noopener" href="https://www.google.com/search?tbm=isch&q='+encodeURIComponent(x.r+' '+x.t)+'">Google Képek</a>';
+ pic();ext(x.r);$('dlg').showModal()}
+var EC={},LX={},XQ=[],XB=0;try{LX=JSON.parse(localStorage.getItem('ljx')||'{}')}catch(e){}
+var IO=window.IntersectionObserver?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){IO.unobserve(e.target);gx(e.target)}})},{rootMargin:'200px'}):null;
+function watch(){[].forEach.call(document.querySelectorAll('.xp'),function(el){var r=el.dataset.r,c=LX[r];if(c&&Date.now()-c[0]<6048e5)return put(el,c[1]);if(EC[r]&&EC[r].length)return put(el,EC[r]);if(IO)IO.observe(el)})}
+function put(el,d){if(!d||!d.length)return;el.outerHTML='<img class="ph" referrerpolicy="no-referrer" loading="lazy" title="© '+esc(d[0].photographer||'')+' / airport-data.com" src="'+esc(d[0].image)+'" onerror="this.remove()">'}
+function gx(el){XQ.push(el);pump()}
+function pump(){while(XB<4&&XQ.length){var el=XQ.shift(),r=el.dataset.r;XB++;(function(el,r){fetch('api/acimg?r='+encodeURIComponent(r)).then(function(q){if(!q.ok)throw 0;return q.json()}).then(function(j){var d=(j&&j.data)||[];EC[r]=d;LX[r]=[Date.now(),d];try{localStorage.setItem('ljx',JSON.stringify(LX))}catch(e){}if(el.isConnected)put(el,d)}).catch(function(){}).then(function(){XB--;pump()})})(el,r)}}
+function ext(r){var e=$('ext');e.innerHTML='<span style="color:var(--m)">Képek keresése az airport-data.com-on…</span>';
+ var show=function(d){if(!cur||cur.r!==r)return;if(!d||!d.length){e.innerHTML='<span style="color:var(--m)">Az airport-data.com-on nincs találat erre a lajstromjelre (az alábbi linkeken másutt még lehet).</span>';return}
+  e.innerHTML='<div style="color:var(--m);font-size:12px;margin-bottom:4px">Külső képek – forrás: <a target="_blank" rel="noopener" style="color:var(--a)" href="https://www.airport-data.com/">airport-data.com</a> (a fotók a fotósok tulajdonát képezik; kattints a képre az eredeti oldalért)</div><div class="row">'+d.map(function(z){return'<a target="_blank" rel="noopener" href="'+esc(z.link)+'" style="text-decoration:none;color:var(--t)"><img referrerpolicy="no-referrer" src="'+esc(z.image)+'" alt="'+esc(r)+'" style="height:130px;border-radius:6px;display:block"><small style="color:var(--m)">© '+esc(z.photographer||'ismeretlen')+' / airport-data.com</small></a>'}).join('')+'</div>'};
+ if(EC[r]!==undefined)return show(EC[r]);
+ fetch('api/acimg?r='+encodeURIComponent(r)).then(function(q){if(!q.ok)throw 0;return q.json()}).catch(function(){return fetch('https://www.airport-data.com/api/ac_thumb.json?r='+encodeURIComponent(r)+'&n=3').then(function(q){return q.json()})}).then(function(j){EC[r]=(j&&j.data)||[];show(EC[r])}).catch(function(){if(cur&&cur.r===r)e.innerHTML='<span style="color:var(--m)">Az automatikus képlekérés nem sikerült (a Worker `api/acimg` végpontja nem érhető el, vagy a szolgáltatás nem válaszol). Használd az alábbi linkeket.</span>'})}
+function pic(){$('pic').innerHTML=PIC[cur.r]?'<img src="'+PIC[cur.r]+'">':'Nincs kép – húzd ide, vagy kattints a „Kép hozzáadása” gombra'}
+function scl(src,m,q,cb){var im=new Image();im.onload=function(){var k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,im.width*k);c.height=Math.max(1,im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',q))};im.onerror=function(){cb(null)};im.src=src}
+function shrink(f,cb){var r=new FileReader();r.onload=function(){scl(r.result,1280,.82,function(big){if(!big)return cb(null);scl(big,160,.7,function(t){cb(big,t)})})};r.readAsDataURL(f)}
+function setPic(f){if(!f||!cur||!/^image/.test(f.type))return;shrink(f,function(u,t){if(!u)return;pset(cur.r,u,t);pic();render()})}
+$('add').onclick=function(){$('fi').click()};$('fi').onchange=function(){setPic(this.files[0]);this.value=''};
+$('del').onclick=function(){if(cur&&PIC[cur.r]&&confirm('Törlöd a képet: '+cur.r+'?')){pset(cur.r,null);pic();render()}};
+$('dx').onclick=function(){$('dlg').close()};
+['dragover','drop'].forEach(function(e){$('dlg').addEventListener(e,function(ev){ev.preventDefault();if(e==='drop')setPic(ev.dataTransfer.files[0])})});
+document.addEventListener('paste',function(e){if(!$('dlg').open)return;var it=[].find.call(e.clipboardData.items,function(i){return/^image/.test(i.type)});if(it)setPic(it.getAsFile())});
+$('tb').onclick=function(e){var t=e.target.closest('tr.r');if(t)open(t.dataset.r)};
+$('q').oninput=render;$('ty').onchange=render;
+$('ch').onclick=function(e){var b=e.target.closest('button');if(!b)return;flt=b.dataset.f;[].forEach.call($('ch').children,function(c){c.classList.toggle('on',c===b)});render()};
+document.querySelector('thead').onclick=function(e){var k=e.target.dataset.k;if(!k)return;dir=(srt===k)?-dir:1;srt=k;render()};
+$('bk').onclick=function(){$('bm').textContent=Object.keys(PIC).length+' kép van tárolva.';$('bd').showModal()};
+$('ex').onclick=function(){var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(Object.assign({},PIC,Object.keys(TH).reduce(function(a,k){a['t:'+k]=TH[k];return a},{})))],{type:'application/json'}));a.download='lajstrom_kepek.json';a.click()};
+$('im').onclick=function(){$('imf').click()};
+$('imf').onchange=function(){var f=this.files[0];if(!f)return;f.text().then(function(t){var o=JSON.parse(t),n=0;for(var k in o){if(k.indexOf('t:')===0)continue;pset(k,o[k],o['t:'+k]);n++}$('bm').textContent=n+' kép betöltve.';render();mkTh()})};
+fetch('lj.json').then(function(r){return r.json()}).then(function(j){L=j;var T={};L.forEach(function(x){x._n=nrm([x.r,x.t,x.s,x.y,x.o,x.u].join(' '));T[tyOf(x.t)]=(T[tyOf(x.t)]||0)+1});
+ $('ty').innerHTML='<option value="">Minden típus</option>'+Object.keys(T).sort().map(function(k){return'<option value="'+esc(k)+'">'+esc(k)+' ('+T[k]+')</option>'}).join('');
+ $('ver').textContent='– állapot: 2026.11.26.';return idb()}).then(pget).then(function(){render();mkTh()});
+
+function regOf(n){var b=n.replace(/\.[^.]+$/,'').toUpperCase().replace(/[\s_]+/g,'-').replace(/-?\(?\d{1,2}\)?$/,function(m,o,str){return /HA-?[A-Z0-9]{3}$/.test(str.slice(0,o))?'':m});
+ var m=/(?:HA)?-?([A-Z0-9]{3,4})/.exec(b.replace(/^HA-?/,'HA-'));b=b.replace(/^HA-?/,'');var i=L.findIndex(function(x){return x.r==='HA-'+b.slice(0,b.length)});if(i>=0)return L[i].r;var m2=/^(?:HA-?)?([A-Z0-9]{3,4})/.exec(n.toUpperCase().replace(/[\s_]/g,'-'));return m2&&L.some(function(x){return x.r==='HA-'+m2[1]})?'HA-'+m2[1]:null}
+function bulk(fs){fs=[].filter.call(fs,function(f){return /^image/.test(f.type)});var ok=0,bad=[],i=0,dlg=$('bd');$('bm').textContent='';
+ function nx(){if(i>=fs.length){$('bm').innerHTML=ok+' kép hozzárendelve'+(bad.length?'; <b>nem egyezett ('+bad.length+')</b>: '+bad.map(esc).join(', '):'')+'.';render();return}
+  var f=fs[i++],r=regOf(f.name);$('bm').textContent='Feldolgozás: '+i+'/'+fs.length+'…';if(!r){bad.push(f.name);return nx()}
+  shrink(f,function(u,t){if(u){pset(r,u,t);ok++}else bad.push(f.name);nx()})}
+ $('bd').showModal();nx()}
+$('bu').onclick=function(){$('bf').click()};$('bf').onchange=function(){bulk(this.files);this.value=''};
+document.body.addEventListener('dragover',function(e){e.preventDefault()});document.body.addEventListener('drop',function(e){if($('dlg').open)return;e.preventDefault();bulk(e.dataTransfer.files)});
+function mkTh(){var k=Object.keys(PIC).filter(function(r){return !TH[r]})[0];if(!k)return render();scl(PIC[k],160,.7,function(t){if(t)pset(k,PIC[k],t);else TH[k]=PIC[k];mkTh()})}
+</script></body></html>

@@ -1,0 +1,175 @@
+<!DOCTYPE html><html lang="hu"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Repterek – Magyarország és környéke</title>
+<style>
+:root{--bg:#0f1720;--c:#17212d;--c2:#1f2c3a;--t:#e6edf3;--m:#8fa1b3;--a:#4aa3ff;--ok:#3fb950;--w:#e3b341;--bad:#f85149}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--t);font:14px system-ui,sans-serif}
+header{position:sticky;top:0;z-index:5;background:var(--bg);padding:10px 12px;border-bottom:1px solid #263545}
+h1{font-size:16px;margin:0 0 8px}h1 small{color:var(--m);font-weight:400}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+input,select,button{background:var(--c);color:var(--t);border:1px solid #2c3d50;border-radius:8px;padding:8px 10px;font:inherit}
+#q{flex:1;min-width:200px}button{cursor:pointer}button:hover{border-color:var(--a)}
+.chips button.on{background:var(--a);color:#001;border-color:var(--a)}
+a{color:var(--a);text-decoration:none}a:hover{text-decoration:underline}
+#cnt{color:var(--m);margin:8px 12px}
+#grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:10px;padding:0 12px 30px}
+.card{background:var(--c);border:1px solid #243445;border-radius:10px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column}
+.card:hover{border-color:var(--a)}
+.ph{height:120px;background:#0b1118 center/cover no-repeat;display:flex;align-items:flex-end;justify-content:flex-start;position:relative}
+.ph .ic{position:absolute;left:10px;bottom:6px;font-size:22px;font-weight:800;text-shadow:0 1px 4px #000;color:#fff}
+.ph .no{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:#2a3b4d;font-size:42px}
+.cb{padding:8px 10px;flex:1}.cn{font-weight:700;margin-bottom:2px}.cm{color:var(--m);font-size:12px}
+.cf{padding:6px 10px 9px;display:flex;flex-wrap:wrap;gap:4px}
+.fq{font-variant-numeric:tabular-nums;background:#12304a;color:#9fd0ff;border-radius:5px;padding:1px 6px;font-size:12px;white-space:nowrap}
+.fq i{font-style:normal;color:#8fa1b3;margin-right:4px;font-size:11px}
+.tg{font-size:11px;padding:1px 7px;border-radius:9px;font-weight:600;white-space:nowrap}
+.tg.big{background:#1f4c2c;color:#8be19b}.tg.mil{background:#4d2020;color:#ffb0a8}.tg.small{background:#27385a;color:#a9c4ff}.tg.heli{background:#4a3b17;color:#f1d58a}.tg.for{background:#3a2a52;color:#d3b5ff}
+dialog{background:var(--c);color:var(--t);border:1px solid #34495e;border-radius:12px;padding:0;width:min(860px,96vw);max-height:92vh}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+.dh{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;border-bottom:1px solid #263545;position:sticky;top:0;background:var(--c)}
+.db{padding:12px 14px;overflow:auto;max-height:78vh}
+.dg{display:grid;grid-template-columns:150px 1fr;gap:3px 12px;margin:8px 0}.dg div:nth-child(odd){color:var(--m)}
+h3{font-size:13px;color:var(--m);text-transform:uppercase;letter-spacing:.05em;margin:16px 0 6px}
+table{border-collapse:collapse;width:100%}th,td{border-bottom:1px solid #223244;padding:5px 8px;text-align:left;font-size:13px}th{color:var(--m);font-weight:600}
+.lk a{display:inline-block;margin:0 8px 6px 0;padding:5px 10px;border:1px solid #2c3d50;border-radius:8px}
+.pic{background:#0b1118;border-radius:8px;min-height:60px;display:flex;align-items:center;justify-content:center;color:var(--m);overflow:hidden;margin:6px 0}
+.pic img{max-width:100%;max-height:340px;display:block}
+#rwy{background:#0b1118;border-radius:8px;width:100%;height:auto}
+.res{color:var(--m)}
+.ob{display:inline-block;font-size:11px;font-weight:600;padding:1px 7px;border-radius:9px;margin-right:4px}.ob.y{background:#23406b;color:#a9d0ff}.ob.n{background:#33281c;color:#e8c58a}.ob.i{background:#1f4c2c;color:#8be19b}
+.ot td:first-child{color:var(--m);width:170px;vertical-align:top}.ot ul{margin:0;padding-left:16px}
+.wxr{font-family:ui-monospace,Menlo,Consolas,monospace;font-size:12.5px;background:#0b1118;border-radius:8px;padding:8px 10px;margin:4px 0;white-space:pre-wrap;word-break:break-word;color:var(--t)}.fc{display:inline-block;font-weight:700;padding:1px 8px;border-radius:9px;margin-right:6px}.fc.VFR{background:#1f4c2c;color:#8be19b}.fc.MVFR{background:#23406b;color:#a9d0ff}.fc.IFR{background:#5a2020;color:#ffb0a8}.fc.LIFR{background:#4a1f4a;color:#f0b0f0}
+
+.ob.t{background:#3a2a52;color:#d3b5ff}
+</style><link rel="stylesheet" href="fic-sub.css"><script src="fic-sub.js" defer></script><script>(function(){var d=document.documentElement;function ap(t){d.classList.toggle("lt",t!=="th-dark");d.classList.toggle("hc",t==="th-hc")}var t="";try{t=localStorage.getItem("ficTheme")||""}catch(e){}ap(t);addEventListener("storage",function(e){if(e.key==="ficTheme")ap(e.newValue||"")})})();</script></head><body>
+<header><h1>🛬 Repterek <small id="ver"></small></h1>
+<div class="row"><input id="q" type="search" placeholder="Keresés: ICAO, név, település, frekvencia…"><a class="bkl" href="./">← Térkép</a></div>
+<div class="row chips" id="ch" style="margin-top:8px"></div>
+<div class="row chips" id="fl" style="margin-top:6px"></div>
+<div class="row" id="sub" style="margin-top:6px"></div></header>
+<div id="cnt"></div><div id="grid"></div>
+<dialog id="dlg"><div class="dh"><b id="dt"></b><button id="dx">✕</button></div><div class="db">
+<div class="pic" id="pic"></div>
+<div class="row" style="margin-bottom:6px"><button id="add">📷 Saját kép hozzáadása</button><button id="del">Kép törlése</button><input id="fi" type="file" accept="image/*" hidden><span id="pcr" style="color:var(--m);font-size:12px"></span></div>
+<div class="dg" id="dg"></div>
+<h3>Frekvenciák</h3><div id="fq"></div>
+<h3>Futópályák</h3><div id="rw"></div><svg id="rwy" viewBox="0 0 400 220" style="display:none"></svg>
+<h3>METAR / TAF</h3><div id="wx" class="res"></div>
+<h3>Üzemeltetés, éjszakai VFR, berendezések</h3><div id="ops"></div>
+<h3>Minimumok</h3><div id="mins" class="res"></div>
+<h3>Chartok</h3><div class="lk" id="chs"></div><div class="res" id="chn" style="margin-top:2px"></div>
+<h3>Kapcsolat</h3><div id="ct"></div>
+<h3>Linkek</h3><div class="lk" id="lk"></div>
+<p style="color:var(--m);font-size:12px">Oktatási segédlet, műveleti használatra nem alkalmas. Az AIP / VFR-kézikönyv az irányadó. A képek a Wikipédiáról (szerzői jogaik a szerzőké) vagy saját feltöltésből valók; a saját képek ebben a böngészőben vannak tárolva.</p>
+</div></dialog>
+<script>
+var FLT={tiz:0,nvfr:0,ils:0,ifr:0},L=[],cat='',country='',cur=null,PIC={},db,WX={};
+var $=function(i){return document.getElementById(i)};
+var CAT={big:'Magyar nagy repterek',mil:'Katonai',small:'Kis repterek',heli:'Helikopter-leszállóhelyek',for:'Külföldi, környező'};
+var ICON={big:'🛫',mil:'🎖️',small:'🛩️',heli:'🚁',for:'🌍'};
+function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return{'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]})}
+function nrm(s){return String(s).toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'')}
+try{WX=JSON.parse(localStorage.getItem('apx')||'{}')}catch(e){}
+function idb(){return new Promise(function(res){var r=indexedDB.open('repterek',1);r.onupgradeneeded=function(){r.result.createObjectStore('p')};r.onsuccess=function(){db=r.result;res()};r.onerror=function(){res()}})}
+function pget(){return new Promise(function(res){if(!db)return res();var q=db.transaction('p').objectStore('p').openCursor();q.onsuccess=function(){var c=q.result;if(c){PIC[c.key]=c.value;c.continue()}else res()}})}
+function pset(k,v){if(db){var t=db.transaction('p','readwrite').objectStore('p');if(v)t.put(v,k);else t.delete(k)}if(v)PIC[k]=v;else delete PIC[k]}
+function key(a){return a.i||('n:'+a.n)}
+function dms(v,p,n){var s=v<0?n:p;v=Math.abs(v);var d=Math.floor(v),m=Math.floor((v-d)*60),x=((v-d)*60-m)*60;return d+'°'+('0'+m).slice(-2)+"'"+('0'+x.toFixed(1)).slice(-4)+'"'+s}
+function fqH(a,small){return (a.fq||[]).filter(function(z){return !z[3]}).map(function(z){return'<span class="fq">'+(z[0]?'<i>'+esc(z[0])+'</i>':'')+esc(z[1])+'</span>'}).join('')}
+function hasILS(x){return !!(x.ops&&(x.ops.nav||[]).some(function(z){return /\bILS\b/.test(z)}))}
+function flt(){var n={tiz:0,nvfr:0,ils:0,ifr:0};L.forEach(function(x){if(x.ops&&x.ops.tiz)n.tiz++;if(x.ops&&x.ops.nv==='y')n.nvfr++;if(hasILS(x))n.ils++;if(x.ops&&/IFR/.test(x.ops.tr))n.ifr++});$('fl').innerHTML=[['tiz','TIZ-ek'],['nvfr','🌙 NVFR'],['ils','ILS'],['ifr','IFR']].map(function(f){return'<button data-f="'+f[0]+'" class="'+(FLT[f[0]]?'on':'')+'">'+f[1]+' ('+n[f[0]]+')</button>'}).join('')}
+$('fl').onclick=function(e){var b=e.target.closest('button');if(!b)return;FLT[b.dataset.f]=FLT[b.dataset.f]?0:1;flt();render()};
+function match(a,ts){if(!ts.length)return true;var h=a._n;return ts.every(function(t){return h.indexOf(t)>=0})}
+function render(){var ts=nrm($('q').value).split(/\s+/).filter(Boolean);
+ var a=L.filter(function(x){if(cat&&x.c!==cat)return false;if(cat==='for'&&country&&x.cc!==country)return false;if(FLT.tiz&&!(x.ops&&x.ops.tiz))return false;if(FLT.nvfr&&!(x.ops&&x.ops.nv==='y'))return false;if(FLT.ils&&!hasILS(x))return false;if(FLT.ifr&&!(x.ops&&/IFR/.test(x.ops.tr)))return false;return match(x,ts)});
+ $('cnt').textContent=a.length+' találat / '+L.length+' hely';
+ var h='',v=a.slice(0,300);
+ v.forEach(function(x,i){var k=key(x),im=PIC[k]||(WX[k]&&WX[k].u);
+  var tag=(x.c==='for'||x.c==='mil'||x.c==='heli')?'<span class="tg '+x.c+'">'+(x.c==='for'?esc(x.cc):x.c==='mil'?'katonai':'heli')+'</span>':''+(x.ops?(x.ops.tiz?' <span class="ob t" title="'+esc(x.ops.tiz)+'">TIZ</span>':'')+(x.ops.nv==='y'?' <span class="ob y">🌙 NVFR</span>':'')+(/IFR/.test(x.ops.tr)?' <span class="ob i">IFR'+(x.ops.arr==='VFR'?' átrepülő':'')+'</span>':'')+(x.ops.arr==='VFR'?' <span class="ob n" title="Érkezés csak VFR – műszeres eljárás még nincs">VFR érkező</span>':''):'');
+  h+='<div class="card" data-k="'+esc(k)+'"><div class="ph" data-k="'+esc(k)+'"'+(im?' style="background-image:url(\''+esc(im)+'\')"':'')+'>'+(im?'':'<span class="no">'+ICON[x.c]+'</span>')+'<span class="ic">'+esc(x.i||'')+'</span></div><div class="cb"><div class="cn">'+esc(x.n)+'</div><div class="cm">'+tag+' '+esc(x.t||'')+(x.el!=null?' · '+Math.round(x.el)+' ft':'')+(x.rw&&x.rw.length?' · '+esc(x.rw.map(function(r){return r[0]}).join(', ')):'')+'</div></div><div class="cf">'+fqH(x)+'</div></div>'});
+ if(a.length>v.length)h+='<div style="color:var(--m);padding:8px">… további '+(a.length-v.length)+' találat – szűkítsd a keresést.</div>';
+ $('grid').innerHTML=h;watch()}
+function chips(){flt();var C={};L.forEach(function(x){C[x.c]=(C[x.c]||0)+1});
+ $('ch').innerHTML='<button data-c="" class="'+(cat?'':'on')+'">Mind ('+L.length+')</button>'+['big','mil','small','heli','for'].map(function(k){return'<button data-c="'+k+'" class="'+(cat===k?'on':'')+'">'+ICON[k]+' '+CAT[k]+' ('+(C[k]||0)+')</button>'}).join('');
+ if(cat==='for'){var cs={};L.forEach(function(x){if(x.c==='for')cs[x.cc]=(cs[x.cc]||0)+1});$('sub').innerHTML='<button data-s="" class="'+(country?'':'on')+'">Minden ország</button>'+Object.keys(cs).sort().map(function(k){return'<button data-s="'+esc(k)+'" class="'+(country===k?'on':'')+'">'+esc(k)+' ('+cs[k]+')</button>'}).join('');$('sub').className='row chips'}else{$('sub').innerHTML='';}}
+$('ch').onclick=function(e){var b=e.target.closest('button');if(!b)return;cat=b.dataset.c;country='';chips();render()};
+$('sub').onclick=function(e){var b=e.target.closest('button');if(!b)return;country=b.dataset.s;chips();render()};
+$('q').oninput=render;
+/* Wikipédia-kép: földrajzi keresés a reptér körül */
+var IO=window.IntersectionObserver?new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){IO.unobserve(e.target);gx(e.target.dataset.k)}})},{rootMargin:'250px'}):null;
+function byK(k){return L.find(function(z){return key(z)===k})}
+function watch(){[].forEach.call(document.querySelectorAll('.ph'),function(el){var k=el.dataset.k;if(PIC[k])return;var c=WX[k];if(c&&Date.now()-c.t<2592e6){return}if(IO)IO.observe(el)})}
+var XQ=[],XB=0;function gx(k){XQ.push(k);pump()}
+function pump(){while(XB<3&&XQ.length){var k=XQ.shift();XB++;wiki(k).then(function(r){var x=byK(k);WX[k]=r||{t:Date.now()};WX[k].t=Date.now();try{localStorage.setItem('apx',JSON.stringify(WX))}catch(e){}var el=document.querySelector('.ph[data-k="'+k.replace(/"/g,'\\"')+'"]');if(el&&r&&r.u&&!PIC[k]){el.style.backgroundImage="url('"+r.u+"')";var n=el.querySelector('.no');if(n)n.remove()}}).catch(function(){}).then(function(){XB--;pump()})}}
+var AP=/repül|airport|airfield|aerodrom|aeropo|letisk|letišt|flug|zračn|letališ|reptér|air base|bázis|airstrip|aerodrome/i;
+function geo(lang,x){var u='https://'+lang+'.wikipedia.org/w/api.php?action=query&generator=geosearch&ggscoord='+x.y+'|'+x.x+'&ggsradius=3500&ggslimit=15&prop=pageimages|info&piprop=thumbnail&pithumbsize=480&inprop=url&format=json&origin=*';
+ return fetch(u).then(function(r){return r.json()}).then(function(j){var p=j&&j.query&&j.query.pages?Object.keys(j.query.pages).map(function(k){return j.query.pages[k]}):[];
+  var nm=nrm(x.n+' '+x.en).replace(/airport|airfield|repuloter|repulotér|air base/g,''),toks=nm.split(/[^a-z0-9]+/).filter(function(t){return t.length>3});
+  var c=p.filter(function(z){return AP.test(z.title)||toks.some(function(t){return nrm(z.title).indexOf(t)>=0})&&AP.test(z.title)}).sort(function(a,b){return(b.thumbnail?1:0)-(a.thumbnail?1:0)})[0];
+  return c?{u:c.thumbnail&&c.thumbnail.source||'',w:c.fullurl,l:lang}:null})}
+function wiki(k){var x=byK(k);if(!x||x.x==null)return Promise.resolve(null);var l=x.c==='for'?['en']:['hu','en'];
+ return l.reduce(function(p,lang){return p.then(function(r){return r&&r.u?r:geo(lang,x).then(function(q){return q&&q.u?q:r||q}).catch(function(){return r})})},Promise.resolve(null))}
+/* Adatlap */
+function opsH(x){var o=x.ops;if(!o)return '<span class="res">'+(x.c==='for'?'Külföldi reptér – az üzemeltetési adatok a saját ország AIP-jében (AD 2) találhatók.':x.c==='mil'?'Katonai reptér – nincs közzétett polgári üzemeltetési adat (AIP/VFR Manual).':'Ehhez a helyhez nincs közzétett üzemeltetési adat a HungaroControl AIP-ben / VFR Manualban.')+'</span>';
+ var R=[['Státusz',o.st],['Forgalom',o.tr],['Érkezés',o.arr==='VFR'?'csak VFR – műszeres megközelítési eljárás még nincs; átrepülő forgalom lehet IFR':''],['TIZ',o.tiz],['Üzemelő forgalom',o.kind],['Megjegyzés',o.trn],['Üzemeltető közlése',o.ex],['Éjszakai VFR',o.nv==='y'?'<span class="ob y">🌙 NVFR közzétett</span>'+(o.nt?esc(o.nt):''):'<span class="ob n">nincs közzétett NVFR</span>'+(o.nt?esc(o.nt):'')],['Nyitvatartás',o.hrs],['Vám / határrendészet',o.cu],['Tűzoltó kategória',o.fire],['Üzemanyag',o.fuel],['Tankolás',o.rf],['Hangár',o.hg],['Tartalék áram (fények)',o.bk]].filter(function(r){return r[1]});
+ var h='<table class="ot">'+R.map(function(r){return'<tr><td>'+r[0]+'</td><td>'+(r[0]==='Éjszakai VFR'?r[1]:esc(r[1]))+'</td></tr>'}).join('');
+ if(o.lt&&o.lt.length&&o.lt[0])h+='<tr><td>Pályafények</td><td><ul>'+o.lt.map(function(z){return'<li>'+esc(z)+'</li>'}).join('')+'</ul></td></tr>';
+ if(o.nav&&o.nav.length)h+='<tr><td>Navigációs berendezések</td><td><ul>'+o.nav.map(function(z){return'<li>'+esc(z)+'</li>'}).join('')+'</ul></td></tr>';
+ return h+'</table><div class="res" style="margin-top:4px">Forrás: '+esc(o.src)+'. Az „NVFR közzétett” az AIP/VFR Manual szerinti közzétett üzemelést jelenti, nem engedélyt vagy képesítést – éles használat előtt ellenőrizd az AIP-ben és a NOTAM-ban.</div>'}
+function minsH(x){if(x.c==='for')return 'Külföldi reptér: a helyi minimumok az adott ország AIP-jében.';
+ return '<table class="ot"><tr><td>VMC (SERA.5001)</td><td>G osztály, 3000 ft AMSL / 1000 ft GND felett: 5 km látás, felhőtől 1500 m vízszintesen / 300 m (1000 ft) függőlegesen. C/D/E osztály FL100 alatt: 5 km, 1500 m / 300 m (1000 ft); FL100 fölött 8 km. 3000 ft AMSL / 1000 ft GND alatt (G): 5 km, felhőtől mentesen és földfelszín látásával (megfelelő feltételekkel 1500 m-ig csökkenthető).</td></tr><tr><td>Különleges VFR</td><td>SERA.5010: min. 1500 m látás (helikopter: 800 m), felhőtől mentesen, földfelszín látásával; ellenőrzött övezetben ATC-engedéllyel; éjszaka nem.</td></tr><tr><td>IFR közelítési minimumok</td><td>A műszeres közelítési minimumok (DA/MDA, RVR) az alábbi közelítési chartokon találhatók – ezek reptér- és eljárásspecifikusak, ezért itt nem másoljuk.</td></tr></table><div class="res">Összefoglaló jellegű; a mérvadó a SERA és a hatályos AIP ENR 1.2.</div>'}
+var WXT=0;
+function wxLoad(x){var el=$('wx'),t=++WXT;if(!x.i||x.c==='heli'&&!/^[A-Z]{4}$/.test(x.i)){el.innerHTML='Nincs ICAO jelölés – nincs METAR/TAF.';return}
+ el.textContent='Betöltés…';
+ fetch('api/wx?ids='+encodeURIComponent(x.i)).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){if(t!==WXT)return;
+  var m=j.metar&&j.metar[x.i],f=j.taf&&j.taf[x.i],h='';
+  function tm(ms){var d=new Date(ms>1e11?ms:ms*1000);return d.toISOString().slice(11,16)+'Z'}
+  if(m)h+='<div><span class="fc '+esc(m.cat||'')+'">'+esc(m.cat||'?')+'</span><b>METAR</b> <small>('+tm(m.t)+')</small></div><div class="wxr">'+esc(m.raw)+'</div><div>'+[m.wdir!=null?'Szél '+esc(m.wdir)+'°/'+esc(m.wspd||0)+' kt'+(m.wgst?' (lökés '+esc(m.wgst)+')':''):'',m.visib!=null?'Látás '+esc(m.visib)+' SM':'',m.temp!=null?'T/Td '+esc(m.temp)+'/'+esc(m.dewp)+' °C':'',m.altim!=null?'QNH '+esc(Math.round(m.altim))+' hPa':''].filter(Boolean).join(' · ')+'</div>';
+  else h+='<div>Nincs friss METAR ehhez a reptérhez.</div>';
+  if(f)h+='<div style="margin-top:8px"><b>TAF</b> <small>(kiadva '+tm(f.issue)+')</small></div><div class="wxr">'+esc(f.raw)+'</div>';
+  else h+='<div style="margin-top:6px">Nincs TAF.</div>';
+  h+='<div style="margin-top:6px;font-size:12px">'+esc(j.src||'')+(j.err&&j.err.length?' · hiba: '+esc(j.err.join(', ')):'')+'</div>';
+  el.innerHTML=h}).catch(function(){if(t===WXT)el.innerHTML='A METAR/TAF jelenleg nem érhető el (a Worker <code>api/wx</code> végpontja még nincs telepítve, vagy a forrás nem válaszol). <a target="_blank" rel="noopener" href="https://aviationweather.gov/data/metar/?ids='+esc(x.i)+'&taf=1">Megnyitás az aviationweather.gov-on</a>'})}
+function open(k){var x=byK(k);if(!x)return;cur=x;$('dt').textContent=(x.i?x.i+' – ':'')+x.n;
+ var F=[['Kategória',CAT[x.c]+(x.k?' · '+x.k:'')],['ICAO',x.i||'—'],['Név (angol)',x.en!==x.n?x.en:''],['Település',x.t],['Ország',x.cc],['Koordináta',x.y!=null?dms(x.y,'N','S')+' '+dms(x.x,'E','W')+' ('+x.y.toFixed(4)+', '+x.x.toFixed(4)+')':''],['Magasság',x.el!=null?Math.round(x.el)+' ft':''],['Üzemeltető',x.op],['Cím',x.ad],['Frissítve',x.upd]];
+ $('dg').innerHTML=F.filter(function(f){return f[1]}).map(function(f){return'<div>'+f[0]+'</div><div>'+esc(f[1])+'</div>'}).join('');
+ var main=(x.fq||[]).filter(function(z){return !z[3]}),res=(x.fq||[]).filter(function(z){return z[3]});
+ $('fq').innerHTML=(main.length?main.map(function(z){return'<span class="fq" style="font-size:14px;margin:0 6px 6px 0;display:inline-block">'+(z[0]?'<i>'+esc(z[0])+'</i>':'')+esc(z[1])+(z[2]?' <small style="color:#8fa1b3">'+esc(z[2])+'</small>':'')+'</span>'}).join(''):'<span class="res">Nincs közzétett frekvencia (NIL / nincs adat).</span>')+(res.length?'<div class="res" style="margin-top:4px">Tartalék: '+res.map(function(z){return esc(z[0].replace(' tartalék',''))+' '+esc(z[1])}).join(' · ')+'</div>':'');
+ $('rw').innerHTML=x.rw&&x.rw.length?'<table><tr><th>Pálya</th><th>Hossz × szélesség</th><th>Burkolat</th><th>Irány</th></tr>'+x.rw.map(function(r){return'<tr><td><b>'+esc(r[0])+'</b></td><td>'+esc(r[1])+(r[2]?' × '+esc(r[2]):'')+' m</td><td>'+esc(r[3]||'')+'</td><td>'+(r[4]!=null&&r[4]!==''?esc(r[4])+'°':'')+'</td></tr>'}).join('')+'</table>':'<span class="res">Nincs pályaadat.</span>';
+ rwy(x);$('ops').innerHTML=opsH(x);wxLoad(x);$('mins').innerHTML=minsH(x);
+ var C=x.ch||[];$('chs').innerHTML=C.length?C.map(function(c){return'<a target="_blank" rel="noopener" href="'+esc(c[1])+'">📄 '+esc(c[0])+'</a>'}).join(''):'<span class="res">Ehhez a repülőtérhez nincs közzétett chart a HungaroControl AIP-ben / VFR Manualban.</span>';
+ $('chn').innerHTML=C.length?'Forrás: '+esc(x.chs||'')+(x.vm?' · <a target="_blank" rel="noopener" href="'+esc(x.vm)+'">VFR Manual oldal</a>':'')+'. A hivatkozások az adott kiadáshoz tartoznak; AIRAC-váltás után a friss chartok az AIS oldalán érhetők el.':'';
+ $('ct').innerHTML=((x.tel||[]).map(function(t){return'☎ <a href="tel:'+esc(t.replace(/[^+\d]/g,''))+'">'+esc(t)+'</a>'}).concat((x.web||[]).map(function(w){return'🌐 <a target="_blank" rel="noopener" href="'+esc(/^http/.test(w)?w:'https://'+w)+'">'+esc(w)+'</a>'})).join('<br>'))||'<span class="res">Nincs megadott elérhetőség.</span>';
+ var q=encodeURIComponent(x.i||x.n),ll=x.y!=null?x.y+','+x.x:'';
+ var lk=[];if(x.c==='big'||x.c==='mil'||x.c==='small'||x.c==='heli'){lk.push(['AIS – AIP','https://ais.hungarocontrol.hu/aip'],['VFR Manual','https://ais.hungarocontrol.hu/vfrmanual'],['Netbriefing (NOTAM, MET)','https://www.netbriefing.hu/'])}
+ if(x.c==='small'||x.c==='heli'){lk.push(['Hivatalos reptérlista (KH)','https://kozlekedesihatosag.kormany.hu/hu/dokumentumtar?q=rep%C3%BCl%C5%91terek'])}
+if(x.ops&&x.ops.pi){lk.push(['Üzemeltető – Pilot info',x.ops.pi])}
+if(x.i){lk.push(['SkyVector','https://skyvector.com/airport/'+x.i],['OurAirports','https://ourairports.com/airports/'+x.i+'/'],['METAR/TAF','https://aviationweather.gov/data/metar/?ids='+x.i+'&taf=1'],['Wikipédia','https://hu.wikipedia.org/w/index.php?search='+encodeURIComponent(x.i+' '+x.n)])}
+ else lk.push(['Wikipédia','https://hu.wikipedia.org/w/index.php?search='+encodeURIComponent(x.n)]);
+ if(ll)lk.push(['Műhold (Google)','https://www.google.com/maps/@'+ll+',16z/data=!3m1!1e3'],['Windy','https://www.windy.com/'+ll+'?'+ll+',11'],['OpenStreetMap','https://www.openstreetmap.org/?mlat='+x.y+'&mlon='+x.x+'#map=15/'+x.y+'/'+x.x]);
+ lk.push(['Google Képek','https://www.google.com/search?tbm=isch&q='+encodeURIComponent((x.i||'')+' '+x.en+' airport')]);
+ var w=WX[key(x)];if(w&&w.w)lk.unshift(['Wikipédia cikk ('+(w.l||'')+')',w.w]);
+ $('lk').innerHTML=lk.map(function(l){return'<a target="_blank" rel="noopener" href="'+esc(l[1])+'">'+esc(l[0])+'</a>'}).join('');
+ pic();$('dlg').showModal()}
+function rwy(x){var s=$('rwy'),R=(x.rw||[]).filter(function(r){return r[5]&&r[5].length===4});if(!R.length){s.style.display='none';return}
+ var la=0,lo=0,n=0;R.forEach(function(r){la+=r[5][0]+r[5][2];lo+=r[5][1]+r[5][3];n+=2});la/=n;lo/=n;var kx=Math.cos(la*Math.PI/180)*111.32,ky=110.57;
+ var P=R.map(function(r){var a=[(r[5][1]-lo)*kx,-(r[5][0]-la)*ky],b=[(r[5][3]-lo)*kx,-(r[5][2]-la)*ky];return{a:a,b:b,r:r}});
+ var mx=0.05,my=0.05;P.forEach(function(p){mx=Math.max(mx,Math.abs(p.a[0]),Math.abs(p.b[0]));my=Math.max(my,Math.abs(p.a[1]),Math.abs(p.b[1]))});var k=Math.min(165/mx,85/my,400);
+ var h='<rect width="400" height="220" fill="#0b1118" rx="8"/><text x="388" y="22" fill="#8fa1b3" font-size="12" text-anchor="end">É ↑</text>';
+ P.forEach(function(p){var X=function(v){return 200+v*k},Y=function(v){return 110+v*k},wd=Math.max(4,(p.r[2]||30)/1000*k);
+  h+='<line x1="'+X(p.a[0])+'" y1="'+Y(p.a[1])+'" x2="'+X(p.b[0])+'" y2="'+Y(p.b[1])+'" stroke="#5d6f82" stroke-width="'+wd+'" stroke-linecap="butt"/><line x1="'+X(p.a[0])+'" y1="'+Y(p.a[1])+'" x2="'+X(p.b[0])+'" y2="'+Y(p.b[1])+'" stroke="#c9d6e2" stroke-width="1" stroke-dasharray="6 5"/>';
+  var d=String(p.r[0]).split('/');h+='<text x="'+X(p.a[0])+'" y="'+(Y(p.a[1])+(p.a[1]<=p.b[1]?-8:16))+'" fill="#ffd166" font-size="13" font-weight="700" text-anchor="middle">'+esc(d[0])+'</text><text x="'+X(p.b[0])+'" y="'+(Y(p.b[1])+(p.b[1]<p.a[1]?-8:16))+'" fill="#ffd166" font-size="13" font-weight="700" text-anchor="middle">'+esc(d[1]||'')+'</text>'});
+ if(R.some(function(r){return r[6]}))h+='<text x="12" y="208" fill="#c9a2e8" font-size="12">Becsült elhelyezés (ARP + pályairány) – a pontos helyzet a VFR-térképen</text>';
+ s.innerHTML=h;s.style.display='block'}
+function pic(){var k=key(cur),w=WX[k];$('pic').innerHTML=PIC[k]?'<img src="'+PIC[k]+'">':(w&&w.u?'<img referrerpolicy="no-referrer" src="'+esc(w.u)+'">':'Nincs kép – töltsd fel a „Saját kép” gombbal, vagy nézd meg a linkeket');
+ $('pcr').innerHTML=PIC[k]?'saját kép':(w&&w.u?'Kép: <a target="_blank" rel="noopener" href="'+esc(w.w||'#')+'">Wikipédia</a> (a szerzők jogai fennmaradnak)':'')}
+function scl(src,m,q,cb){var im=new Image();im.onload=function(){var k=Math.min(1,m/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.max(1,im.width*k);c.height=Math.max(1,im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);cb(c.toDataURL('image/jpeg',q))};im.onerror=function(){cb(null)};im.src=src}
+function setPic(f){if(!f||!cur||!/^image/.test(f.type))return;var r=new FileReader();r.onload=function(){scl(r.result,1280,.82,function(u){if(!u)return;pset(key(cur),u);pic();render()})};r.readAsDataURL(f)}
+$('add').onclick=function(){$('fi').click()};$('fi').onchange=function(){setPic(this.files[0]);this.value=''};
+$('del').onclick=function(){if(cur&&PIC[key(cur)]&&confirm('Törlöd a saját képet?')){pset(key(cur),null);pic();render()}};
+$('dx').onclick=function(){$('dlg').close()};
+['dragover','drop'].forEach(function(e){$('dlg').addEventListener(e,function(ev){ev.preventDefault();if(e==='drop')setPic(ev.dataTransfer.files[0])})});
+document.addEventListener('paste',function(e){if(!$('dlg').open)return;var it=[].find.call(e.clipboardData.items,function(i){return/^image/.test(i.type)});if(it)setPic(it.getAsFile())});
+$('grid').onclick=function(e){var c=e.target.closest('.card');if(c)open(c.dataset.k)};
+fetch('repterek.json').then(function(r){return r.json()}).then(function(j){L=j;L.forEach(function(x){x._n=nrm([x.i,x.n,x.en,x.t,x.cc,x.k,x.op,x.ad,(x.fq||[]).map(function(z){return z[0]+' '+z[1]}).join(' ')].join(' '))});
+ $('ver').textContent='– '+L.length+' hely';return idb()}).then(pget).then(function(){chips();render();var h=location.hash.slice(1);if(h)open(decodeURIComponent(h))});
+</script><script>if(window.top!==window){var st=document.createElement("style");st.textContent=".bkl,#bk{display:none!important}";document.head.appendChild(st)}</script><script>window.addEventListener("message",function(e){var d=e.data;if(d&&d.fic==="ap"&&d.i&&typeof open==="function")open(decodeURIComponent(d.i))});window.addEventListener("hashchange",function(){var h=location.hash.slice(1);if(h)open(decodeURIComponent(h))})</script></body></html>

@@ -1,0 +1,5 @@
+{
+ "_info": "Kézi pályaadatok (fill_runways.py első forrásként alkalmazza). g = [lat_le, lon_le, lat_he, lon_he].",
+ "LHPA": [{"rwy": "16/34", "w": 60, "g": [47.374139, 17.495389, 47.353778, 17.506083],
+           "src": "airport-data.com (2398,5 × 60 m, küszöbkoordináták); SkyVector (2401 × 60 m, N47°22.45' E17°29.71' / N47°21.23' E17°30.35')"}]
+}
