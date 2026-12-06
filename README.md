@@ -1,13 +1,19 @@
-# FIC térkép – Budapest FIR (GND–9500 ft)
+# FIC oktatási térkép – Budapest FIR (GND–9500 ft) – termékváltozat
 
 Élő oldal: https://bryellecollection.com/fic/ · Oktatási segédlet, műveleti használatra nem alkalmas.
 
-## Telepítés (automatikus)
+## Termékváltozat – NEM élesített
 
-A `main` ágra küldött minden változás után a Cloudflare Workers Builds magától telepít (`npx wrangler deploy`).
-Egy egységben megy ki a Worker (`src/worker.js`) és a statikus oldal (`public/`); a beállítás a `wrangler.jsonc`.
-A futó változat azonosítója: `https://bryellecollection.com/fic/api/build`.
-Visszaállítás: Cloudflare → Workers & Pages → `fic-proxy` → Deployments → korábbi változat.
+Ez a tároló a FIC térkép eladásra szánt, továbbfejlesztett változata. **Nincs Cloudflare-kapcsolata, semmi nem élesedik belőle automatikusan.**
+Az élő oldal (bryellecollection.com/fic) külön tárolóból (`misix88/fic-terkep`) megy, és csak Kelvin kifejezett kérésére frissül.
+A Worker neve itt `fic-oktatas`, hogy egy véletlen telepítés se írja felül az élő `fic-proxy` Workert.
+
+Szabályok:
+- Belső dokumentum (LoA, belső utasítás) tartalma, azonosítója vagy revíziója nem kerülhet a tárolóba; csak a térképen felhasznált adat.
+- Minden tananyag-állítás hivatalos forrásra (AIP, SERA, ICAO, EASA) hivatkozik (`public/tananyag.js`).
+- Terminológia: „ellenőrzött / nem ellenőrzött légtér”.
+
+Helyi próba: `cd public && SRVDIR=. python3 ../tests/srv3.py` → http://localhost:8791
 
 ## Mappák
 

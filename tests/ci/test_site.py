@@ -8,11 +8,29 @@ BASE = os.environ.get('BASE', 'http://localhost:8791/')
 IGNORE = ('arcgis', 'openstreetmap', 'opentopomap', 'wikipedia', 'wikimedia', 'api/', 'tile')
 
 
+# Az első indítási ablak (nyilatkozat + szerep) a régi teszteket ne zavarja: alapból elfogadottnak vesszük.
+SKIP_WELCOME = "if (!localStorage.getItem('ficNotice')) { localStorage.setItem('ficNotice', JSON.stringify('2026-12')); localStorage.setItem('ficRole', JSON.stringify('fic')); }"
+
+
+class _B:
+    def __init__(self, b):
+        self.b = b
+
+    def new_page(self, welcome=False, **kw):
+        pg = self.b.new_page(**kw)
+        if not welcome:
+            pg.add_init_script(SKIP_WELCOME)
+        return pg
+
+    def close(self):
+        self.b.close()
+
+
 @pytest.fixture(scope='module')
 def browser():
     with sync_playwright() as p:
         b = p.chromium.launch()
-        yield b
+        yield _B(b)
         b.close()
 
 
@@ -31,7 +49,7 @@ def test_home_loads_and_nav(browser):
     pg, errs = open_page(browser)
     assert 'AIRAC' in pg.inner_text('#ftr')
     strips = pg.evaluate("document.querySelectorAll('#tabs.home button.strip').length")
-    assert strips == 11  # a Források fül csak admin kóddal látszik
+    assert strips == 12  # a Források fül csak admin kóddal látszik; +Tananyag
     groups = pg.evaluate("[...document.querySelectorAll('#tabs.home .grp')].map(g => g.textContent)")
     assert groups == ['Térkép', 'Eszközök', 'Adatok', 'Tanulás', 'Egyéb']
     assert not errs, errs
@@ -666,3 +684,60 @@ def test_runway_geometry_filled():
     pa = rw['LHPA']['r'][0]
     assert pa[3] == 60 and pa[7] and pa[10] == 0
     assert all(r[3] for k in ('LHEM', 'LHER', 'LHKK', 'LHSZ') for r in rw[k]['r'])
+
+
+def test_welcome_notice_and_role(browser):
+    pg = browser.new_page(welcome=True, viewport={'width': 1400, 'height': 900})
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(BASE)
+    pg.evaluate("localStorage.clear()")
+    pg.reload()
+    pg.wait_for_timeout(2500)
+    assert pg.is_visible('#tanModal')
+    assert 'oktatási célra' in pg.inner_text('#tanModal .warn')
+    # a szerepgombok csak a nyilatkozat elfogadása után aktívak
+    assert pg.evaluate("[...document.querySelectorAll('#tanModal .rl')].every(b => b.disabled)")
+    pg.click('#tanAcc')
+    pg.click('#tanModal .rl[data-r=tanulo]')
+    pg.wait_for_timeout(500)
+    assert not pg.evaluate("!!document.getElementById('tanModal')")
+    assert pg.evaluate("JSON.parse(localStorage.getItem('ficRole'))") == 'tanulo'
+    assert pg.is_visible('#tanHost .tn-pri')
+    pg.reload()
+    pg.wait_for_timeout(2000)
+    assert not pg.evaluate("!!document.getElementById('tanModal')")
+    pg.evaluate("window.__showTab(-1)")
+    groups = pg.evaluate("[...document.querySelectorAll('#tabs.home .grp')].map(g => g.textContent)")
+    assert groups[0] == 'Tanulás'
+    assert not errs, errs
+
+
+def test_tananyag_lesson_quiz_and_progress(browser):
+    pg, errs = open_page(browser)
+    pg.evaluate("window.__showTabN('tan')")
+    pg.wait_for_timeout(300)
+    n = pg.evaluate("document.querySelectorAll('#tanHost .tn-l').length")
+    assert n == len(pg.evaluate("window.__tan.lessons"))
+    pg.evaluate("window.__tan.open('air')")
+    pg.wait_for_timeout(300)
+    # rossz válasz: nem teljesít
+    pg.click('#tanHost [data-q="0"] input[value="0"]')
+    pg.click('#tanHost [data-q="1"] input[value="2"]')
+    pg.click('#tanHost [data-q="2"] input[value="1"]')
+    pg.click('#tanHost [data-x=check]')
+    assert 'Helyes: 9500 ft AMSL' in pg.inner_text('#tanHost [data-q="0"] .fb')
+    assert pg.evaluate("!(JSON.parse(localStorage.getItem('ficTan') || '{}').air)")
+    pg.click('#tanHost [data-q="0"] input[value="1"]')
+    pg.click('#tanHost [data-x=check]')
+    assert pg.evaluate("!!JSON.parse(localStorage.getItem('ficTan')).air")
+    # minden lecke kérdésében a helyes index létező válasz, és minden pontnak van forrása
+    bad = pg.evaluate("window.__tan.lessons.flatMap(l => l.qs.filter(q => !(q.a >= 0 && q.a < q.o.length)).map(q => l.id).concat(l.pts.filter(p => !p[1] || !p[1][0]).map(p => l.id)))")
+    assert bad == []
+    # gyakorló gomb: kvíz témára ugrik
+    pg.evaluate("window.__tan.open('vfr')")
+    pg.wait_for_timeout(200)
+    pg.click('#tanHost [data-a="quiz:sera"]')
+    pg.wait_for_timeout(1200)
+    assert pg.evaluate("!!document.querySelector('.qzp')")
+    assert not errs, errs
