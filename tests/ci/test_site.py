@@ -837,7 +837,7 @@ def test_common_symbol_game(browser):
 
 def test_3d_ignores_keyevents_without_key(browser):
     pg, errs = open_page(browser)
-    pg.click('#z3d')
+    pg.click('#z3d', no_wait_after=True)
     pg.wait_for_timeout(1500)
     pg.evaluate("[window, document, document.body].forEach(t => { t.dispatchEvent(new Event('keydown', {bubbles:true})); t.dispatchEvent(new Event('keyup', {bubbles:true})); })")
     pg.wait_for_timeout(300)
@@ -855,7 +855,7 @@ def test_tiz_procedures_all_airports(browser):
     assert sel.get('LHDC|RNP 22L') == 1 and sel.get('LHDC|PERIT7A') == 1
     assert pg.locator('#proclayer path').count() > 10
     assert pg.evaluate("document.querySelector('#proclayer').textContent").count('DC00') >= 2
-    pg.click('#z3d')
+    pg.click('#z3d', no_wait_after=True)
     pg.wait_for_timeout(2500)
     assert pg.evaluate("document.getElementById('v3').__prl") > 10
     assert not errs
