@@ -381,7 +381,7 @@ def test_traffic_info_drill(browser):
                 pg.click('.tich[data-g=vt] button[data-v="%s"]' % c['vt'])
             ph = pg.inner_text('#tiPh')
             # sorrend: óraállás, magasság, jelleg, típus, távolság, (emelkedik/süllyed)
-            assert ph.index("O'CLOCK") < ph.index('FEET') < ph.index(c['tac'][1]) < ph.index('MI'), ph
+            assert ph.index("O'CLOCK") < ph.index('FEET') < ph.index(c['tac'][1]) < ph.rindex('MI'), ph
         pg.keyboard.press('Enter')
         pg.wait_for_timeout(150)
         assert pg.locator('.tirs .n').count() == 0
