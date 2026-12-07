@@ -1128,8 +1128,8 @@ function open3D(RS){
     chk(); window.addEventListener('resize', chk); ov.__chk = chk; })();
   ov.querySelector('#v3fr').addEventListener('click', function(){ setMode('fly'); S.auto = false; ov.querySelector('#v3r').checked = false; if (ov.classList.contains('touch')) { ov.__setPM(false, false); } });
   var KM = { n:'n', w:'w', a:'a', s:'s', d:'d', q:'q', e:'e', c:'c', ' ':'space', Shift:'shift', ArrowUp:'w', ArrowDown:'s', ArrowLeft:'a', ArrowRight:'d' };
-  function onKD(ev){ if (ev.key === 'Escape') { close(); return; } var tn = ev.target && ev.target.tagName; if ((ev.key === 'm' || ev.key === 'M') && tn !== 'INPUT' && tn !== 'SELECT' && tn !== 'TEXTAREA') { ov.__togglePM(); return; } var k = KM[ev.key.length === 1 ? ev.key.toLowerCase() : ev.key]; if (k === 'n') { S.yaw = 0; return; } if (k) { S.keys[k] = true; if (ev.key === ' ' || ev.key.indexOf('Arrow') === 0) ev.preventDefault(); } }
-  function onKU(ev){ var k = KM[ev.key.length === 1 ? ev.key.toLowerCase() : ev.key]; if (k) S.keys[k] = false; }
+  function onKD(ev){ if (!ev || typeof ev.key !== 'string') return; if (ev.key === 'Escape') { close(); return; } var tn = ev.target && ev.target.tagName; if ((ev.key === 'm' || ev.key === 'M') && tn !== 'INPUT' && tn !== 'SELECT' && tn !== 'TEXTAREA') { ov.__togglePM(); return; } var k = KM[ev.key.length === 1 ? ev.key.toLowerCase() : ev.key]; if (k === 'n') { S.yaw = 0; return; } if (k) { S.keys[k] = true; if (ev.key === ' ' || ev.key.indexOf('Arrow') === 0) ev.preventDefault(); } }
+  function onKU(ev){ if (!ev || typeof ev.key !== 'string') return; var k = KM[ev.key.length === 1 ? ev.key.toLowerCase() : ev.key]; if (k) S.keys[k] = false; }
   document.addEventListener('keydown', onKD); document.addEventListener('keyup', onKU);
   window.addEventListener('blur', function(){ S.keys = {}; });
   ov.querySelector('#v3m').addEventListener('change', function(){ setMode(this.value); });

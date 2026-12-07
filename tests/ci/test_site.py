@@ -833,3 +833,12 @@ def test_common_symbol_game(browser):
     pg.locator('.fcs', has_text=common[0]).first.click()
     assert '✅' in pg.inner_text('#fcfb')
     assert not errs
+
+
+def test_3d_ignores_keyevents_without_key(browser):
+    pg, errs = open_page(browser)
+    pg.click('#z3d')
+    pg.wait_for_timeout(1500)
+    pg.evaluate("[window, document, document.body].forEach(t => { t.dispatchEvent(new Event('keydown', {bubbles:true})); t.dispatchEvent(new Event('keyup', {bubbles:true})); })")
+    pg.wait_for_timeout(300)
+    assert not [e for e in errs if 'length' in e]
