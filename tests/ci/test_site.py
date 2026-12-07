@@ -859,3 +859,13 @@ def test_tiz_procedures_all_airports(browser):
     pg.wait_for_timeout(2500)
     assert pg.evaluate("document.getElementById('v3').__prl") > 10
     assert not errs
+
+
+def test_sun_box_and_austrian_dynamic_units(browser):
+    pg, errs = open_page(browser)
+    pg.wait_for_selector('#sunbx', timeout=15000)
+    import re
+    assert re.search(r'\d\d:\d\d.*ECET \d\d:\d\d', pg.inner_text('#sunbx'))
+    txt = pg.evaluate("[...document.querySelectorAll('g.bx')].map(g => [...g.querySelectorAll('text')].map(x => x.textContent).join('|')).filter(s => /\\|SOPRO\\|/.test(s)).join('')")
+    assert re.search(r'WIEN (INFO \((TFI|FIC N)\)|FIC zárva)', txt)
+    assert not errs
