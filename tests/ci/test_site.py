@@ -842,3 +842,20 @@ def test_3d_ignores_keyevents_without_key(browser):
     pg.evaluate("[window, document, document.body].forEach(t => { t.dispatchEvent(new Event('keydown', {bubbles:true})); t.dispatchEvent(new Event('keyup', {bubbles:true})); })")
     pg.wait_for_timeout(300)
     assert not [e for e in errs if 'length' in e]
+
+
+def test_tiz_procedures_all_airports(browser):
+    pg, errs = open_page(browser)
+    pg.wait_for_function("document.querySelectorAll('.prcA').length >= 6", timeout=15000)
+    ics = pg.eval_on_selector_all('.prcA', 'els => els.map(e => e.dataset.ic)')
+    assert set(['LHPR', 'LHBC', 'LHPP', 'LHSM', 'LHDC', 'LHNY']) <= set(ics)
+    pg.evaluate("document.querySelector('.prcA[data-ic=LHDC]').click()")
+    pg.wait_for_timeout(600)
+    sel = pg.evaluate("JSON.parse(localStorage.getItem('ficProcSel'))")
+    assert sel.get('LHDC|RNP 22L') == 1 and sel.get('LHDC|PERIT7A') == 1
+    assert pg.locator('#proclayer path').count() > 10
+    assert pg.evaluate("document.querySelector('#proclayer').textContent").count('DC00') >= 2
+    pg.click('#z3d')
+    pg.wait_for_timeout(2500)
+    assert pg.evaluate("document.getElementById('v3').__prl") > 10
+    assert not errs

@@ -864,8 +864,17 @@ function open3D(RS){
     var seg = function(arr, col, al){ for (var i = 1; i < arr.length; i++) { var a = W3(arr[i-1].ll[1]*KX, arr[i-1].ll[0]), b = W3(arr[i].ll[1]*KX, arr[i].ll[0]); line(LN, [a[0], a[1], arr[i-1].alt*FT], [b[0], b[1], arr[i].alt*FT], col, al); } };
     seg(it.g.main, c3, 1); if (it.g.ma.length) seg(it.g.ma, cm, 0.75);
     if (it.g.hold) seg(holdPts(it.g.hold).map(function(ll){ return { ll:ll, alt:it.g.hold.alt }; }), cm, 0.6);
-    it.g.main.concat(it.g.ma).forEach(function(q){ if (!q.ll) return; var w = W3(q.ll[1]*KX, q.ll[0]); line(LN, [w[0], w[1], 0], [w[0], w[1], q.alt*FT], c3, 0.3); if (q.n) PRL.push({ w:w, z:q.alt*FT, t:q.n+' · '+Math.round(q.alt/100)*100+' ft' }); }); });
+    var gmn = it.g.main; for (var gi = 1; gi < gmn.length; gi++) { var ga = W3(gmn[gi-1].ll[1]*KX, gmn[gi-1].ll[0]), gb = W3(gmn[gi].ll[1]*KX, gmn[gi].ll[0]); dline(LNA, [ga[0], ga[1], 0.004], [gb[0], gb[1], 0.004], c3, 0.45); }
+    /* végső megközelítés profilfala (FAF → MAPt), mint a chart oldalnézetén */
+    if (it.pr.t === 'IAP') for (var fi = 0; fi < gmn.length - 1; fi++) if (gmn[fi].r === 'FAF') { var fa = W3(gmn[fi].ll[1]*KX, gmn[fi].ll[0]), fb = W3(gmn[fi+1].ll[1]*KX, gmn[fi+1].ll[0]), za = gmn[fi].alt*FT, zb = gmn[fi+1].alt*FT;
+      pv(TR, fa[0], fa[1], 0, c3, 0.13); pv(TR, fb[0], fb[1], 0, c3, 0.13); pv(TR, fb[0], fb[1], zb, c3, 0.13); pv(TR, fa[0], fa[1], 0, c3, 0.13); pv(TR, fb[0], fb[1], zb, c3, 0.13); pv(TR, fa[0], fa[1], za, c3, 0.13); }
+    var prv = null; it.g.main.concat(it.g.ma).forEach(function(q){ if (!q.ll) return; var w = W3(q.ll[1]*KX, q.ll[0]), z = q.alt*FT; line(LN, [w[0], w[1], 0], [w[0], w[1], z], c3, 0.3);
+      var cs = prCons(q.c); if (cs) { var dx = prv ? w[0]-prv[0] : 1, dy = prv ? w[1]-prv[1] : 0, dl = Math.hypot(dx, dy) || 1, px = -dy/dl*0.5, py = dx/dl*0.5, bar = function(zz){ line(LN, [w[0]-px, w[1]-py, zz], [w[0]+px, w[1]+py, zz], c3, 0.95); };
+        if (cs.t === '↕') { bar(cs.v*FT); bar(cs.hi*FT); } else { var zc = cs.v*FT; if (cs.t === '≥' || cs.t === '=') bar(zc - 0.012); if (cs.t === '≤' || cs.t === '=') bar(zc + 0.012); } }
+      prv = w;
+      if (q.n) { var ct = prConsTxt(q.c); PRL.push({ w:w, z:z, t:q.n+(q.r ? ' '+q.r : '')+' · '+(ct ? ct : '~'+Math.round(q.alt/100)*100)+' ft' }); } }); });
   ov.__prl = PRL.length;
+  ov.__cam = function(lat, lon, dist, yaw, pit){ var w = W3(lon*KX, lat); S.mode = 'orbit'; S.tgt = [w[0], w[1], 0]; S.dist = dist; if (yaw != null) S.yaw = yaw; if (pit != null) S.pit = pit; };
   var BT = buf(TR), BL = buf(LN), BLA = buf(LNA), BLG = buf(LNG), BW = buf(WT), BA = buf(AR), BP = buf10(PL2), BQ = buf10(PQ2), BR = (function(){ var b = gl.createBuffer(); gl.bindBuffer(gl.ARRAY_BUFFER, b); gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(RW), gl.STATIC_DRAW); return { b:b, n:RW.length/10 }; })();
   var vaoCache = {};
   function bindV(P, B){ gl.bindBuffer(gl.ARRAY_BUFFER, B.b); var a = gl.getAttribLocation(P, 'aP'), c = gl.getAttribLocation(P, 'aC');
@@ -2889,9 +2898,12 @@ function msaAt(pt){ if (!st.layers.msa || !D) return ''; var g = geo(pt), h = ''
 /* ===== Eljárások (SID / STAR / megközelítés) – forrás: eAIP térképek 2. oldala (kódolási táblázat, pontkoordináták) ===== */
 var PROC = null, PRSEL = null; try { PRSEL = JSON.parse(localStorage.getItem('ficProcSel') || 'null'); } catch(e){}
 var PRCOL = { IAP:'#1f5fa8', MA:'#1f5fa8', SID:'#1e8449', STAR:'#c0631a' };
-function procLoad(){ fetch('procedures.json', { cache:'no-cache' }).then(function(r){ return r.json(); }).then(function(j){ PROC = j; if (!PRSEL) { PRSEL = {}; Object.keys(j).forEach(function(ic){ j[ic].proc.forEach(function(pr){ PRSEL[ic+'|'+pr.id] = 1; }); }); } prcUI(); if (st.layers.proc) render(); }).catch(function(){ var b = document.getElementById('prcB'); if (b) b.innerHTML = '<div class="note">Az eljárásadatok nem tölthetők be.</div>'; }); }
-function prCons(c){ if (!c) return null; var m = /^([+-]?)(\d+)$/.exec(String(c)); if (!m) return null; return { t:m[1] === '+' ? '≥' : m[1] === '-' ? '≤' : '', v:+m[2] }; }
-function prConsTxt(c){ var q = prCons(c); return q ? q.t+q.v : ''; }
+function procLoad(){ fetch('procedures.json', { cache:'no-cache' }).then(function(r){ return r.json(); }).then(function(j){ PROC = j; if (!PRSEL) { PRSEL = {}; (j.LHPR ? j.LHPR.proc : []).forEach(function(pr){ PRSEL['LHPR|'+pr.id] = 1; }); } prcUI(); if (st.layers.proc) render(); }).catch(function(){ var b = document.getElementById('prcB'); if (b) b.innerHTML = '<div class="note">Az eljárásadatok nem tölthetők be.</div>'; }); }
+/* magasságkorlát: +4000 = legalább, -3000 = legfeljebb, @4000 = pontosan, 5000-9000 = sáv, +FL110 = repülési szint */
+function prCons(c){ if (!c) return null; var s0 = String(c), fl = /FL/.test(s0), s = s0.replace(/FL(\d+)/g, function(_, x){ return String(+x*100); });
+  var w = /^(\d+)-(\d+)$/.exec(s); if (w) return { t:'↕', v:+w[1], hi:+w[2], fl:fl };
+  var m = /^([+\-@]?)(\d+)$/.exec(s); if (!m) return null; return { t:m[1] === '+' ? '≥' : m[1] === '-' ? '≤' : m[1] === '@' ? '=' : '', v:+m[2], fl:fl }; }
+function prConsTxt(c){ var q = prCons(c); if (!q) return ''; var u = function(v){ return q.fl ? 'FL'+Math.round(v/100) : String(v); }; return q.t === '↕' ? u(q.v)+'–'+u(q.hi) : (q.t === '=' ? '' : q.t)+u(q.v); }
 function prNm(a, b){ return hav({ lat:a[0], lon:a[1] }, { lat:b[0], lon:b[1] }); }
 /* egy eljárás pontsorozata megjelenítési magassággal (ft) – a konkrét magasságok közti szakasz becsült, csak szemléltetés */
 function procGeom(ic, pr){ var A = PROC[ic], P = A.pts, out = { main:[], ma:[], hold:null };
@@ -2899,9 +2911,9 @@ function procGeom(ic, pr){ var A = PROC[ic], P = A.pts, out = { main:[], ma:[], 
     var cum = [0]; for (var i = 1; i < arr.length; i++) cum.push(cum[i-1] + prNm(arr[i-1].ll, arr[i].ll));
     arr.forEach(function(q, i){ if (q.alt != null) return; var lo = -1, hi = -1; known.forEach(function(k){ if (k < i) lo = k; if (k > i && hi < 0) hi = k; }); if (lo < 0) q.alt = arr[hi].alt; else if (hi < 0) q.alt = arr[lo].alt; else q.alt = arr[lo].alt + (arr[hi].alt - arr[lo].alt)*(cum[i]-cum[lo])/(cum[hi]-cum[lo]); }); }
   if (pr.legs) {
-    var m = pr.legs.map(function(q){ var c = prCons(q.a); return { n:q.p, ll:P[q.p], c:q.a, r:q.r, fo:q.fo, alt:c && c.t !== '≤' ? c.v : null }; });
+    var m = pr.legs.map(function(q){ var c = prCons(q.a); return { n:q.p, ll:P[q.p], c:q.a, r:q.r, fo:q.fo, alt:c && c.t !== '≤' && c.t !== '↕' ? c.v : null }; });
     m.forEach(function(q, i){ if (q.alt == null && prCons(q.c) && prCons(q.c).t === '≤') { for (var k = i+1; k < m.length; k++) if (m[k].alt != null) { q.alt = Math.min(prCons(q.c).v, m[k].alt); break; } } });
-    fill(m); out.main = m;
+    fill(m); m.forEach(function(q){ var c = prCons(q.c); if (c && c.t === '↕') q.alt = Math.max(c.v, Math.min(c.hi, q.alt)); }); out.main = m;
     if (pr.ma && pr.ma.length) { var last = m[m.length-1], fin = 0; pr.ma.forEach(function(q){ var c = prCons(q.a); if (c) fin = Math.max(fin, c.v); }); if (!fin) fin = last.alt + 1500;
       var seq = [{ n:last.n, ll:last.ll, alt:last.alt }], d = 0, hm = null; pr.ma.forEach(function(q){ if (q.pt === 'HM') { hm = q; return; } var ll = P[q.p]; d += prNm(seq[seq.length-1].ll, ll); seq.push({ n:q.p, ll:ll, c:q.a, r:q.r, fo:q.fo, alt:Math.min(fin, last.alt + d*152) }); });
       out.ma = seq; if (hm) { var crs = parseFloat(hm.hold), fx = P[hm.p]; out.hold = { n:hm.p, ll:fx, crs:crs, turn:hm.turn || 'R', alt:fin, txt:hm.hold }; } }
@@ -2952,15 +2964,17 @@ function fmtLL(la, lo){ var c = function(v, w){ var a = Math.abs(v), d = Math.fl
 function prcUI(){ var b = document.getElementById('prcB'); if (!b || !PROC) return; var TN = { IAP:'megközelítés', SID:'indulás (SID)', STAR:'érkezés (STAR)' };
   var h = '<div class="note" style="margin:0 0 6px">SID, STAR és műszeres megközelítés a TIZ-es repterekre: térképen és a 3D nézetben, magassági profillal. Forrás: eAIP térképek (kódolási táblázat, pontkoordináták). A konkrét magasságkorlátok közti magasság becsült, csak szemléltetés. Oktatási segédlet, nem navigációs célra.</div>';
   h += '<label style="display:flex;gap:6px;align-items:center;font-weight:600"><input type="checkbox" id="prcOn"'+(st.layers.proc ? ' checked' : '')+'> Eljárások megjelenítése</label>';
-  Object.keys(PROC).forEach(function(ic){ var A = PROC[ic]; h += '<div class="subh" style="display:flex;justify-content:space-between;align-items:center">'+esc(ic)+' – '+esc(A.n || '')+'<button class="prcZ" data-ic="'+ic+'" style="font-size:12px;padding:2px 8px">Ráközelít</button></div>';
+  Object.keys(PROC).forEach(function(ic){ var A = PROC[ic], on = A.proc.filter(function(pr){ return PRSEL[ic+'|'+pr.id]; }).length; h += '<div class="subh" style="display:flex;justify-content:space-between;align-items:center;gap:6px"><label style="display:flex;gap:6px;align-items:center"><input type="checkbox" class="prcA" data-ic="'+ic+'"'+(on === A.proc.length ? ' checked' : '')+'>'+esc(ic)+' – '+esc(A.n || '')+' <small>('+on+'/'+A.proc.length+')</small></label><button class="prcZ" data-ic="'+ic+'" style="font-size:12px;padding:2px 8px">Ráközelít</button></div>';
     A.proc.forEach(function(pr){ var k = ic+'|'+pr.id; h += '<label style="display:flex;gap:6px;align-items:center;margin:2px 0"><input type="checkbox" class="prcC" data-k="'+esc(k)+'"'+(PRSEL[k] ? ' checked' : '')+'><span style="width:9px;height:9px;border-radius:2px;background:'+(PRCOL[pr.t] || '#555')+'"></span><b>'+esc(pr.id)+'</b> <small>'+TN[pr.t]+(pr.rwy ? ' · RWY '+esc(pr.rwy) : '')+'</small></label>'; });
     if (A.todo && A.todo.length) h += '<div class="note" style="margin:2px 0 6px">Még feldolgozás alatt: '+A.todo.map(esc).join(', ')+'</div>'; });
-  h += '<div class="note" style="margin-top:6px">Folyamatban: LHSM (Sármellék), LHDC (Debrecen).</div>';
+  h += '<div class="note" style="margin-top:6px">LHUD (Szeged): nincs műszeres eljárás, csak VFR. A hagyományos (ILS/LOC, VOR, NDB) megközelítések feldolgozása folyamatban.</div>';
   b.innerHTML = h;
   b.querySelector('#prcOn').onchange = function(){ var lc = document.querySelector('input[data-l=proc]'); if (lc && lc.checked !== this.checked) lc.click(); else { st.layers.proc = this.checked; render(); } };
+  [].forEach.call(b.querySelectorAll('.prcA'), function(c){ c.onchange = function(){ var ic = c.getAttribute('data-ic'); PROC[ic].proc.forEach(function(pr){ PRSEL[ic+'|'+pr.id] = c.checked ? 1 : 0; }); try { localStorage.setItem('ficProcSel', JSON.stringify(PRSEL)); } catch(e){} if (c.checked && !st.layers.proc) { var lc = document.querySelector('input[data-l=proc]'); if (lc) lc.click(); } else render(); prcUI(); try { rebuild3D(); } catch(e){} }; });
   [].forEach.call(b.querySelectorAll('.prcC'), function(c){ c.onchange = function(){ PRSEL[c.getAttribute('data-k')] = c.checked ? 1 : 0; try { localStorage.setItem('ficProcSel', JSON.stringify(PRSEL)); } catch(e){} if (c.checked && !st.layers.proc) { var lc = document.querySelector('input[data-l=proc]'); if (lc) lc.click(); } else render(); try { rebuild3D(); } catch(e){} }; });
   [].forEach.call(b.querySelectorAll('.prcZ'), function(z){ z.onclick = function(){ var A = PROC[z.getAttribute('data-ic')], xs = [], ys = []; Object.keys(A.pts).forEach(function(n){ xs.push(A.pts[n][1]*D.KX); ys.push(A.pts[n][0]); }); if (!st.layers.proc) { var lc = document.querySelector('input[data-l=proc]'); if (lc) lc.click(); }
-    var x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs), y0 = sy(Math.max.apply(0, ys)), y1 = sy(Math.min.apply(0, ys)), pad = 0.12; window.__setView([x0-pad, y0-pad, x1-x0+2*pad, y1-y0+2*pad]); }; }); }
+    var x0 = Math.min.apply(0, xs), x1 = Math.max.apply(0, xs), y0 = sy(Math.max.apply(0, ys)), y1 = sy(Math.min.apply(0, ys)), pad = 0.12; window.__setView([x0-pad, y0-pad, x1-x0+2*pad, y1-y0+2*pad]);
+      var v3 = document.getElementById('v3'); if (v3 && v3.__cam) { var la = (Math.max.apply(0, ys) + Math.min.apply(0, ys))/2, lo = (x0 + x1)/2/D.KX; v3.__cam(la, lo, 140, 200, -28); } }; }); }
 
 /* Román határmenti RNAV 5 útvonalak – AIP Romania ENR 3.2 (AIRAC 2026-11-26). Folyosó ±5 NM, felső határ FL105, C osztály,
    egység: București Radar (BUDOP 1 / NAPOC 1 szektor: alsó határ = az útvonal alsó határa, felső FL175 – ENR 2.1). */
