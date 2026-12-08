@@ -871,7 +871,7 @@ def test_sun_box_and_austrian_dynamic_units(browser):
     import re
     assert re.search(r'\d\d:\d\d.*ECET \d\d:\d\d', pg.inner_text('#sunbx'))
     txt = pg.evaluate("[...document.querySelectorAll('g.bx')].map(g => [...g.querySelectorAll('text')].map(x => x.textContent).join('|')).filter(s => /\\|SOPRO\\|/.test(s)).join('')")
-    assert re.search(r'WIEN (INFO \((TFI|FIC N)\)|FIC zárva)', txt)
+    assert re.search(r'WIEN (INFO \((TFI|FIC N)\)|RADAR \(APP\))', txt)
     assert not errs
 
 
