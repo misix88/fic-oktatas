@@ -371,9 +371,9 @@ def test_traffic_info_drill(browser):
         else:
             pg.click('g.cb[data-cl="%d"]' % c['cl'])
             pg.click('.tich[data-g=alt] button[data-v="%d"]' % c['talt'])
-            pg.click('.tich[data-g=dir] button[data-v="%s"]' % c['dir'])
+            pg.click('.tich[data-g=jl] button[data-t=dir][data-v="%s"]' % c['dir'])
             if c.get('ex'):
-                pg.click('.tich[data-g=ex] button[data-v="%s"]' % c['ex'])
+                pg.click('.tich[data-g=jl] button[data-t=ex][data-v="%s"]' % c['ex'])
             pg.click('.tich[data-g=typ] button[data-v="%s"]' % ('UNK' if c.get('unk') else c['tac'][0]))
             if i % 2:
                 pg.click('.tich[data-g=dm] button[data-v="%d"]' % max(1, round(c['cpa']['t'])))
@@ -427,9 +427,9 @@ def test_traffic_info_hard_multi(browser):
             pg.click('[data-g=tab] button[data-v="%d"]' % i)
             pg.click('g.cb[data-cl="%d"]' % z['cl'])
             pg.click('.tich[data-g=alt] button[data-v="%d"]' % z['talt'])
-            pg.click('.tich[data-g=dir] button[data-v="%s"]' % z['dir'])
+            pg.click('.tich[data-g=jl] button[data-t=dir][data-v="%s"]' % z['dir'])
             if z['ex']:
-                pg.click('.tich[data-g=ex] button[data-v="%s"]' % z['ex'])
+                pg.click('.tich[data-g=jl] button[data-t=ex][data-v="%s"]' % z['ex'])
             pg.click('.tich[data-g=typ] button[data-v="%s"]' % z['typ'])
             pg.click('.tich[data-g=d] button[data-v="%d"]' % round(z['d']))
             if z['vt'] != 'lvl':
@@ -902,8 +902,12 @@ def test_traffic_situations_in_trainer(browser):
     assert 'OVERTAKING' in pg.inner_text('#tiBox')
     pg.select_option('#tiN', '5')
     pg.click('#tiGo')
-    pg.wait_for_selector('.tich[data-g=ex] button')
-    assert pg.locator('.tich[data-g=ex] button').count() == 3
+    pg.wait_for_selector('.tich[data-g=jl] button[data-t=ex]')
+    assert pg.locator('.tich[data-g=jl] button').count() == 6
+    # egymást követő feladatokban ritkán ugyanaz a jelleg
+    rep = pg.evaluate("""(() => { const T = { lvl: 2 }; let prev = '', same = 0; for (let i = 0; i < 200; i++) { const z = window.__tiPick(T, 9500)[0]; const k = z.dir + '|' + (z.ex || '') + '|' + (z.unk ? 'u' : ''); if (k === prev) same++; prev = k;
+        const jl = window.__tiJl(z); if (jl.length !== 6 || !jl.some(o => o[0] === 'dir' && o[1] === z.dir) || (z.ex && !jl.some(o => o[0] === 'ex' && o[1] === z.ex))) return -1; } return same; })()""")
+    assert 0 <= rep <= 20, rep
     assert pg.locator('.tich[data-g=typ] button[data-v=UNK]').count() == 1
     # helyes válasz megadása a kiegészítővel együtt → 100%
     for i in range(5):
@@ -916,7 +920,7 @@ def test_traffic_situations_in_trainer(browser):
                 v = c[g]
                 if g == 'ex' and not v or g == 'vt' and v == 'lvl':
                     continue
-                pg.click(f".tich[data-g={g}] button[data-v='{v}']")
+                pg.click(f"{'.tich[data-g=jl] button[data-t=' + g + ']' if g in ('dir', 'ex') else '.tich[data-g=' + g + '] button'}[data-v='{v}']")
         pg.click('#tiChk')
         pg.click('#tiChk')
     pg.wait_for_selector('text=Eredmény: 100%')

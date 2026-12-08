@@ -2084,6 +2084,14 @@ var TIEX = { ovt:['Előz – mögötted, gyorsabb','OVERTAKING'], slow:['Lassú'
 /* kiegészítő elem a gyakorló saját határaival: OVERTAKING = azonos irány, 4–8 óra (mögötted, gyorsabb); SLOW MOVING ≤ 0,5×, FAST MOVING ≥ 2× a saját sebesség */
 function tiExOf(c){ if (c.dir === 'same' && c.cl >= 4 && c.cl <= 8) return 'ovt'; var r = c.tgs/c.ogs; return r <= 0.5 ? 'slow' : r >= 2 ? 'fast' : ''; }
 function tiExAmb(c){ var r = c.tgs/c.ogs; return (r > 0.45 && r < 0.58) || (r > 1.75 && r < 2.2) || (c.dir === 'same' && (Math.abs(c.rel-105) < 12 || Math.abs(c.rel-255) < 12)); }
+/* nem szabványos kifejezések – csak zavaró választási lehetőségként, sosem helyesek */
+var TIEXN = { par:['Párhuzamos – nem szabványos','PARALLEL'], conv:['Összetartó – nem szabványos','CONVERGING'], div:['Széttartó – nem szabványos','DIVERGING'] };
+function tiExL(k){ return (TIEX[k] || TIEXN[k] || ['', ''])[1]; }
+/* feladatonként 6 jelleg-lehetőség: a helyes irány és kiegészítő mindig benne van, a többi véletlenszerű */
+function tiJlOpts(z){ if (z.jl) return z.jl; var need = [['dir', z.dir]].concat(z.ex ? [['ex', z.ex]] : []), pool = [];
+  Object.keys(TIDIR).forEach(function(k){ if (k !== z.dir) pool.push(['dir', k]); }); Object.keys(TIEX).concat(Object.keys(TIEXN)).forEach(function(k){ if (k !== z.ex) pool.push(['ex', k]); });
+  pool.sort(function(){ return Math.random()-0.5; }); z.jl = need.concat(pool.slice(0, 6-need.length)).sort(function(){ return Math.random()-0.5; }); return z.jl; }
+function tiJlKey(z){ return z.dir+'|'+(z.ex || '')+'|'+(z.unk ? 'u' : ''); }
 var TISIT = { ovt:'Mögötted haladó, előző forgalom', pre:'Előtted haladó forgalom (utoléred)', slow:'Lassú forgalom', fast:'Gyors forgalom', unk:'Ismeretlen forgalom' };
 var TIDIR = { same:['Azonos irány','SAME DIRECTION','⇈'], opp:['Szemben','OPPOSITE DIRECTION','⇅'], l2r:['Balról jobbra','CROSSING LEFT TO RIGHT','→'], r2l:['Jobbról balra','CROSSING RIGHT TO LEFT','←'] };
 var TIVT = { lvl:['Vízszintes',''], clb:['Emelkedik','CLIMBING'], dsc:['Süllyed','DESCENDING'] };
@@ -2091,7 +2099,7 @@ var TISTYLE = '.tip .qzc{max-width:1180px}.tig{display:grid;grid-template-column
   + '.tisc{background:#0d1f2d;border-radius:14px;padding:6px;box-shadow:inset 0 0 0 1px #1f3a50}.tisc svg{display:block;width:100%;height:auto;max-height:76vh}'
   + '.tipn{background:#fff;border:1px solid #cfd8e3;border-radius:14px;padding:12px 14px}.tipn h3{margin:12px 0 5px;font-size:13px;color:#425466;font-weight:600}.tipn h3:first-child{margin-top:0}'
   + '.tich{display:flex;flex-wrap:wrap;gap:5px}.tich button{font:inherit;font-size:14px;min-width:38px;padding:7px 10px;border:1.5px solid #c5d0dc;border-radius:9px;background:#f7f9fb;color:#1b2631;cursor:pointer}.tich button:hover{border-color:#7f97ad}.tich button.on{background:#14324a;border-color:#14324a;color:#fff}'
-  + '.tich button.ok{background:#1e8449;border-color:#1e8449;color:#fff}.tich button.bad{background:#c0392b;border-color:#c0392b;color:#fff}.tich button.sol{outline:3px solid #2ecc71;outline-offset:1px}'
+  + '.tijl button{display:flex;flex-direction:column;align-items:flex-start;text-align:left;font-size:13.5px;letter-spacing:.2px}.tijl button small{font-size:11.5px;opacity:.75;letter-spacing:0}.tich button.ok{background:#1e8449;border-color:#1e8449;color:#fff}.tich button.bad{background:#c0392b;border-color:#c0392b;color:#fff}.tich button.sol{outline:3px solid #2ecc71;outline-offset:1px}'
   + '.ticlk{display:block;margin:0 auto;width:190px;height:190px;touch-action:manipulation}.ticlk g.cb{cursor:pointer}.ticlk g.cb circle{fill:#f7f9fb;stroke:#c5d0dc;stroke-width:1.5}.ticlk g.cb:hover circle{stroke:#7f97ad}.ticlk g.cb text{font-size:15px;font-weight:600;fill:#1b2631;text-anchor:middle;dominant-baseline:central;pointer-events:none}'
   + '.ticlk g.cb.on circle{fill:#14324a;stroke:#14324a}.ticlk g.cb.on text{fill:#fff}.ticlk g.cb.ok circle{fill:#1e8449;stroke:#1e8449}.ticlk g.cb.ok text,.ticlk g.cb.bad text{fill:#fff}.ticlk g.cb.bad circle{fill:#c0392b;stroke:#c0392b}.ticlk g.cb.sol circle{stroke:#2ecc71;stroke-width:4}'
   + '.tiph{margin-top:12px;padding:9px 11px;border-radius:9px;background:#0d1f2d;color:#e8f1f8;font-size:15px;line-height:1.45;letter-spacing:.2px;min-height:44px}.tiph i{color:#7f97ad;font-style:normal}'
@@ -2265,7 +2273,7 @@ function tiTypN(k){ if (k === 'UNK') return 'UNKNOWN'; for (var i = 0; i < TIAC.
 function tiMin(c){ return Math.max(1, Math.round(c.cpa.t)); }
 function tiPhrase(c, a, k){ if (a.nc) return 'Nincs forgalmi tájékoztatás – a forgalom nem mérvadó (nincs konfliktus).'; var dir = a.dir ? TIDIR[a.dir][1] : '<i>(jelleg)</i>';
   var ds = a.d ? a.d+(a.d === 1 ? ' MILE' : ' MILES') : a.dm ? a.dm+(a.dm === 1 ? ' MINUTE' : ' MINUTES') : '<i>(távolság)</i>';
-  return (k ? 'ADDITIONAL TRAFFIC ' : c.ocs+', TRAFFIC ')+(a.cl ? a.cl+' O\'CLOCK' : '<i>(óraállás)</i>')+', '+(a.alt ? a.alt+' FEET' : '<i>(magasság)</i>')+', '+dir+(a.ex ? ', '+TIEX[a.ex][1] : '')+', '+(a.typ ? esc(tiTypN(a.typ)) : '<i>(típus)</i>')+', '+ds+(a.vt === 'clb' ? ', CLIMBING' : a.vt === 'dsc' ? ', DESCENDING' : '')+'.'; }
+  return (k ? 'ADDITIONAL TRAFFIC ' : c.ocs+', TRAFFIC ')+(a.cl ? a.cl+' O\'CLOCK' : '<i>(óraállás)</i>')+', '+(a.alt ? a.alt+' FEET' : '<i>(magasság)</i>')+', '+dir+(a.ex ? ', '+tiExL(a.ex) : '')+', '+(a.typ ? esc(tiTypN(a.typ)) : '<i>(típus)</i>')+', '+ds+(a.vt === 'clb' ? ', CLIMBING' : a.vt === 'dsc' ? ', DESCENDING' : '')+'.'; }
 function tiSolA(z){ return { cl:z.cl, alt:z.talt, dir:z.dir, ex:z.ex || undefined, typ:tiTyp(z), d:Math.round(z.d), vt:z.vt === 'lvl' ? undefined : z.vt }; }
 function tiPhraseAll(){ var set = TI.set; if (set.length === 1) return tiPhrase(set[0], TI.A[0], 0);
   var seq = TI.ord.slice(); set.forEach(function(z, i){ if (seq.indexOf(i) < 0) seq.push(i); });
@@ -2275,13 +2283,16 @@ function tiTypOpts(set){ var o = set.map(function(z){ return z.tac; }), want = s
   return o.filter(function(t){ return !set.some(function(z){ return z.unk && z.tac === t; }); }).map(function(t){ return [t[0], t[1]]; }).sort(function(){ return Math.random()-0.5; }).concat([['UNK', 'UNKNOWN – ismeretlen']]); }
 function tiInputs(c){ return '<h3>Óraállás</h3>'+tiClock()
   + '<h3>Magasság</h3><div class="tich" data-g="alt">'+c.alts.map(function(v){ return '<button data-v="'+v+'">'+v+' ft</button>'; }).join('')+'</div>'
-  + '<h3>Jelleg – haladási irány</h3><div class="tich" data-g="dir">'+Object.keys(TIDIR).map(function(k){ return '<button data-v="'+k+'">'+TIDIR[k][2]+' '+TIDIR[k][0]+'</button>'; }).join('')+'</div>'
-  + '<h3>Kiegészítő – csak ha releváns</h3><div class="tich" data-g="ex">'+Object.keys(TIEX).map(function(k){ return '<button data-v="'+k+'" title="'+TIEX[k][0]+'">'+TIEX[k][1]+'</button>'; }).join('')+'</div><div class="tiw" style="margin-left:0">OVERTAKING: mögötted, azonos irányban, gyorsabban. SLOW / FAST MOVING: legfeljebb fele / legalább kétszerese a saját sebességnek.</div>'
+  + '<h3>Jelleg – haladási irány és kiegészítő</h3><div class="tich tijl" data-g="jl">'+tiJlOpts(c).map(function(o){ var L = o[0] === 'dir' ? [TIDIR[o[1]][1], TIDIR[o[1]][0]] : [tiExL(o[1]), (TIEX[o[1]] || TIEXN[o[1]])[0]]; return '<button data-t="'+o[0]+'" data-v="'+o[1]+'">'+L[0]+'<small>'+L[1]+'</small></button>'; }).join('')+'</div><div class="tiw" style="margin-left:0">Egy haladási irány kötelező; mellé egy kiegészítő, ha releváns (OVERTAKING: mögötted, azonos irányban, gyorsabban; SLOW / FAST MOVING: legfeljebb fele / legalább kétszerese a saját sebességnek). A lehetőségek feladatonként változnak, nem mind szabványos.</div>'
   + '<h3>Típus</h3><div class="tich" data-g="typ">'+TI.typs.map(function(t){ return '<button data-v="'+t[0]+'">'+esc(t[1])+'</button>'; }).join('')+'</div>'
   + '<h3>Távolság – NM vagy perc (egy is elég)</h3><div class="tich" data-g="d"><span class="tiu">NM</span>'+[1,2,3,4,5,6,7,8,9,10].map(function(v){ return '<button data-v="'+v+'">'+v+'</button>'; }).join('')+'</div><div class="tich" data-g="dm" style="margin-top:5px"><span class="tiu">perc</span>'+[1,2,3,4,5,6].map(function(v){ return '<button data-v="'+v+'">'+v+'</button>'; }).join('')+'</div>'
   + '<h3>Emelkedik / süllyed – csak ha releváns</h3><div class="tich" data-g="vt"><button data-v="clb">↑ Emelkedik</button><button data-v="dsc">↓ Süllyed</button></div><div class="tiw" style="margin-left:0">Vízszintes repülésnél ne válassz semmit.</div>'; }
+function tiPick(mx){ var pk = TI.lastK || '', pd = pk.split('|')[0], set, k;
+  for (var tr = 0; tr < 10; tr++) { var sit = Math.random() < 0.5 ? tiP(['ovt', 'ovt', 'pre', 'pre', 'slow', 'fast', 'unk'].filter(function(x){ return x !== TI.lastS; })) : null, want = tiP(['same', 'opp', 'l2r', 'r2l'].filter(function(x){ return x !== pd; }));
+    set = [tiGen(TI.lvl, want, null, mx, null, null, sit)]; k = tiJlKey(set[0]); if (k !== pk || Math.random() < 0.1) break; }
+  TI.lastK = k; TI.lastS = set[0].sit || ''; return set; }
 function tiNext(){ clearInterval(TI.tmr); if (TI.i >= TI.n) { tiEnd(); return; }
-  var loc = TI.bg ? tiLoc() : null, mx = loc ? loc.ceil : 9500, sit = TI.lvl < 3 && Math.random() < 0.4 ? tiP(['ovt', 'ovt', 'pre', 'pre', 'slow', 'fast', 'unk']) : null, set = TI.lvl === 3 ? tiScene(mx) : [tiGen(TI.lvl, null, null, mx, null, null, sit)], multi = set.length > 1;
+  var loc = TI.bg ? tiLoc() : null, mx = loc ? loc.ceil : 9500, set = TI.lvl === 3 ? tiScene(mx) : tiPick(mx), multi = set.length > 1;
   set.forEach(function(z){ z.loc = loc; }); TI.set = set; var c = TI.cur = set[0]; TI.A = set.map(function(){ return {}; }); TI.tab = 0; TI.a = TI.A[0]; TI.ord = []; TI.qp = []; TI.R = null; TI.done = false; TI.t0 = Date.now(); TI.lim = 30*set.length; TI.typs = tiTypOpts(set);
   TI.sol = set.map(function(z, i){ return i; }).sort(function(p, q){ return set[p].cpa.t - set[q].cpa.t; });
   var b = TI.box;
@@ -2297,7 +2308,7 @@ function tiNext(){ clearInterval(TI.tmr); if (TI.i >= TI.n) { tiEnd(); return; }
   tiDraw(); tiMark(); b.scrollTop = 0; try { window.scrollTo(0, 0); } catch(e){}
   var pn = b.querySelector('.tipn');
   pn.addEventListener('click', function(e){ var tb = e.target.closest('[data-g=tab] button'); if (tb) { TI.tab = +tb.getAttribute('data-v'); TI.a = TI.A[TI.tab]; b.querySelector('#tiIn').innerHTML = tiInputs(TI.set[TI.tab]); if (TI.done) tiMarkRes(); else tiMark(); return; }
-    if (TI.done) return; var cb = e.target.closest('g.cb'); if (cb) { delete TI.a.nc; TI.a.cl = +cb.getAttribute('data-cl'); tiMark(); return; }
+    if (TI.done) return; var cb = e.target.closest('g.cb'); var jb = e.target.closest('.tijl button'); if (jb) { delete TI.a.nc; var jt = jb.getAttribute('data-t'), jv = jb.getAttribute('data-v'); if (TI.a[jt] === jv) delete TI.a[jt]; else TI.a[jt] = jv; tiMark(); return; } if (cb) { delete TI.a.nc; TI.a.cl = +cb.getAttribute('data-cl'); tiMark(); return; }
     var bt = e.target.closest('.tich button'); if (!bt) return; var g = bt.parentNode.getAttribute('data-g'), v = bt.getAttribute('data-v');
     if (g === 'ord') { v = +v; var ix = TI.ord.indexOf(v); if (ix >= 0) TI.ord.splice(ix, 1); else TI.ord.push(v); }
     else if (g === 'nc') { TI.a = TI.A[0] = TI.a.nc ? {} : { nc:true }; }
@@ -2308,7 +2319,7 @@ function tiNext(){ clearInterval(TI.tmr); if (TI.i >= TI.n) { tiEnd(); return; }
   if (TI.lvl === 3) TI.tmr = setInterval(function(){ var left = TI.lim - Math.floor((Date.now()-TI.t0)/1000), t = document.getElementById('tiTm'); if (t) { t.textContent = Math.max(0, left); t.className = 'titm'+(left <= 10 ? ' lo' : ''); } if (left <= 0) { clearInterval(TI.tmr); if (!TI.done) tiCheck(); } }, 250); }
 function tiDone(a){ return !!(a.nc || a.cl && a.alt && a.dir && a.typ && (a.d || a.dm)); }
 function tiMark(){ var b = TI.box, a = TI.a; [].forEach.call(b.querySelectorAll('g.cb'), function(g){ g.classList.toggle('on', +g.getAttribute('data-cl') === a.cl); });
-  [].forEach.call(b.querySelectorAll('#tiIn .tich, .tich[data-g=nc]'), function(ch){ var g = ch.getAttribute('data-g'); [].forEach.call(ch.querySelectorAll('button'), function(bt){ bt.classList.toggle('on', String(a[g]) === bt.getAttribute('data-v')); }); });
+  [].forEach.call(b.querySelectorAll('#tiIn .tich, .tich[data-g=nc]'), function(ch){ var g0 = ch.getAttribute('data-g'); [].forEach.call(ch.querySelectorAll('button'), function(bt){ var g = bt.getAttribute('data-t') || g0; bt.classList.toggle('on', String(a[g]) === bt.getAttribute('data-v')); }); });
   [].forEach.call(b.querySelectorAll('.tich[data-g=ord] button'), function(bt){ var ix = TI.ord.indexOf(+bt.getAttribute('data-v')); bt.classList.toggle('on', ix >= 0); bt.firstChild.textContent = ix >= 0 ? (ix+1)+'.' : ''; });
   [].forEach.call(b.querySelectorAll('[data-g=tab] button'), function(bt){ var i = +bt.getAttribute('data-v'); bt.classList.toggle('cur', i === TI.tab); bt.textContent = TI.set[i].tcs+(tiDone(TI.A[i]) ? ' ✓' : ''); });
   var ti = b.querySelector('#tiIn'); if (ti) ti.classList.toggle('dim', !!a.nc); b.querySelector('#tiPh').innerHTML = tiPhraseAll(); }
@@ -2320,7 +2331,7 @@ function tiMarkRes(){ var b = TI.box, i = TI.tab, z = TI.set[i], a = TI.A[i], r 
   var ti = b.querySelector('#tiIn'); if (ti) ti.classList.remove('dim');
   [].forEach.call(b.querySelectorAll('g.cb'), function(g){ var v = +g.getAttribute('data-cl'); g.classList.remove('on', 'ok', 'bad', 'sol'); if (c0.nc) return; if (v === a.cl) g.classList.add(r.cl === 1 ? 'ok' : 'bad'); if (v === z.cl && r.cl !== 1) g.classList.add('sol'); });
   var sol = { alt:z.talt, dir:z.dir, ex:z.ex || null, typ:tiTyp(z), d:Math.round(z.d), dm:tiMin(z), vt:z.vt === 'lvl' ? null : z.vt };
-  [].forEach.call(b.querySelectorAll('#tiIn .tich'), function(ch){ var g = ch.getAttribute('data-g'), rk = g === 'dm' ? 'd' : g; [].forEach.call(ch.querySelectorAll('button'), function(bt){ var v = bt.getAttribute('data-v'); bt.classList.remove('on', 'ok', 'bad', 'sol'); if (c0.nc) return; if (String(a[g]) === v) bt.classList.add(r[rk] ? 'ok' : 'bad'); if (String(sol[g]) === v && !r[rk]) bt.classList.add('sol'); }); });
+  [].forEach.call(b.querySelectorAll('#tiIn .tich'), function(ch){ var g0 = ch.getAttribute('data-g'); [].forEach.call(ch.querySelectorAll('button'), function(bt){ var g = bt.getAttribute('data-t') || g0, rk = g === 'dm' ? 'd' : g, v = bt.getAttribute('data-v'); bt.classList.remove('on', 'ok', 'bad', 'sol'); if (c0.nc) return; if (String(a[g]) === v) bt.classList.add(r[rk] ? 'ok' : 'bad'); if (String(sol[g]) === v && !r[rk]) bt.classList.add('sol'); }); });
   [].forEach.call(b.querySelectorAll('.tich[data-g=ord] button'), function(bt){ var k = +bt.getAttribute('data-v'), u = TI.ordUsed.indexOf(k), s = TI.sol.indexOf(k); bt.classList.remove('on', 'ok', 'bad', 'sol'); bt.classList.add(u === s ? 'ok' : 'bad'); bt.firstChild.textContent = (u >= 0 ? (u+1)+'.' : '–')+(u === s ? '' : ' → '+(s+1)+'.'); });
   [].forEach.call(b.querySelectorAll('[data-g=tab] button'), function(bt){ var k = +bt.getAttribute('data-v'), rr = TI.R[k], all = TIK.every(function(q){ return rr[q] === 1; }); bt.classList.toggle('cur', k === TI.tab); bt.classList.remove('ok', 'bad'); bt.classList.add(all ? 'ok' : 'bad'); bt.textContent = TI.set[k].tcs+(all ? ' ✓' : ' ✘'); }); }
 function tiWhy(c, a, r){ var p3 = function(v){ return ('00'+Math.round(tiN(v))).slice(-3)+'°'; }, rows = [];
@@ -2343,8 +2354,9 @@ function tiWhy(c, a, r){ var p3 = function(v){ return ('00'+Math.round(tiN(v))).
   /* kiegészítő */
   var rto = (c.tgs/c.ogs).toFixed(2).replace('.', ',');
   w = c.ex === 'ovt' ? 'Azonos irányban, mögötted ('+c.cl+' óra) halad, és mivel konfliktus lesz, gyorsabb nálad ('+c.tgs+' kt, te '+c.ogs+' kt): ő előz téged → <b>OVERTAKING</b>.' : c.ex === 'slow' ? 'A forgalom '+c.tgs+' kt, te '+c.ogs+' kt: a sebessége a tiédnek '+rto+'-szerese, legfeljebb a fele → <b>SLOW MOVING</b>.' : c.ex === 'fast' ? 'A forgalom '+c.tgs+' kt, te '+c.ogs+' kt: a sebessége a tiédnek '+rto+'-szerese, legalább kétszeres → <b>FAST MOVING</b>.' : 'Nincs külön kiegészítő: nem mögötted előz, és a sebessége ('+c.tgs+' kt, te '+c.ogs+' kt, '+rto+'-szeres) nem kirívóan kicsi vagy nagy.';
+  if (TIEXN[a.ex]) w += '<span class="tip2">A '+tiExL(a.ex)+' nem szabványos kulcsszó (a SERA és a Doc 4444 nem ismeri), forgalmi tájékoztatásban ne használd.</span>';
   if (a.ex === 'ovt' && c.ex !== 'ovt' && c.dir === 'same') w += '<span class="tip2">Az OVERTAKING akkor jár, ha a forgalom mögötted van és ő ér utol. Ha előtted halad, te éred utol: ilyenkor az óraállás (12 óra) és a SAME DIRECTION mondja el a helyzetet.</span>';
-  row(r.ex, 'Kiegészítő', (c.ex ? TIEX[c.ex][1] : 'nincs')+(r.ex ? '' : ' (te: '+(a.ex ? TIEX[a.ex][1] : 'nem választottál')+')'), w+'<br><small>Kulcsszavak: AMC1 SERA.14001 1. függelék és ICAO Doc 4444 12.3.1.2 (UNKNOWN, SLOW MOVING, FAST MOVING, CLOSING, OVERTAKING stb.). A ×0,5 és ×2 határ a gyakorló saját egyszerűsítése.</small>');
+  row(r.ex, 'Kiegészítő', (c.ex ? TIEX[c.ex][1] : 'nincs')+(r.ex ? '' : ' (te: '+(a.ex ? tiExL(a.ex) : 'nem választottál')+')'), w+'<br><small>Kulcsszavak: AMC1 SERA.14001 1. függelék és ICAO Doc 4444 12.3.1.2 (UNKNOWN, SLOW MOVING, FAST MOVING, CLOSING, OVERTAKING stb.). A ×0,5 és ×2 határ a gyakorló saját egyszerűsítése.</small>');
   /* típus */
   w = c.unk ? 'A címkén nincs hívójel és típus (7000-es kód, ????): a forgalom <b>ismeretlen</b>, ezért a típus helyett <b>UNKNOWN</b> hangzik el. Csak az ismert adatot mondjuk.' : 'A címke 2. sorában '+c.tac[0]+' áll: ez az ICAO-típusjel (Doc 8643). A rádióban a kimondott típusnév kell: <b>'+esc(c.tac[1])+'</b>.';
   if (a.typ && !r.typ) w += a.typ === 'UNK' ? '<span class="tip2">Ennek a gépnek ismert a típusa (a címkén ott áll), ezért nem UNKNOWN.</span>' : '<span class="tip2">Egy másik gép típusát választottad – nézd meg, melyik címke tartozik a fehér négyzethez.</span>';
@@ -2397,7 +2409,7 @@ function tiEnd(){ var b = TI.box, p = Math.round(TI.pts/TI.n*100), nm = QN.name,
   b.querySelector('#tiX').onclick = tiClose; b.querySelector('#tiCl').onclick = tiClose; b.querySelector('#tiAg').onclick = tiSetup;
   if (nm) scPost('ti', nm, Math.round(TI.pts*10)/10, TI.n).then(function(ok){ var s = document.getElementById('tiSv'); if (s) s.textContent = ok ? '✔ Felkerültél a ranglistára.' : 'A ranglista most nem érhető el (csak a közös szerveren működik).'; var l = document.getElementById('tiLb'); if (l) l.innerHTML = scBoard('ti', 10); });
   try { var bs = JSON.parse(lsGet('ficQuizBest') || '{}'); if (!(bs.ti >= p)) { bs.ti = p; lsSet('ficQuizBest', JSON.stringify(bs)); } } catch(e){} }
-window.__tiGen = tiGen; window.__tiScene = tiScene; window.__tiOpen = function(){ tiOpen(); }; window.__tiCur = function(){ return TI && TI.cur; }; window.__tiSet = function(){ return TI && TI.set; }; window.__tiPts = function(){ return TI && TI.pts; }; window.__tiLay = tiLay; window.__tiLoc = tiLoc;
+window.__tiGen = tiGen; window.__tiScene = tiScene; window.__tiOpen = function(){ tiOpen(); }; window.__tiCur = function(){ return TI && TI.cur; }; window.__tiSet = function(){ return TI && TI.set; }; window.__tiPts = function(){ return TI && TI.pts; }; window.__tiLay = tiLay; window.__tiLoc = tiLoc; window.__tiPick = function(T, mx){ var s0 = TI; TI = T; try { return tiPick(mx); } finally { TI = s0; } }; window.__tiJl = tiJlOpts;
 /* Közös elem – FIC villámkártya (saját játék: két kártyán mindig pontosan egy közös elem van). Projektív sík: n=5 (6 elem/kártya) vagy n=7 (8 elem/kártya). */
 var FC = null;
 function fcDeck(n){ var cards = [], a, b, x, c, k, i;
