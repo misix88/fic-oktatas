@@ -358,6 +358,23 @@ details.asg > summary { list-style:none; display:flex; align-items:center; gap:7
 .qs .qsx { margin-top:8px; height:auto; min-height:0 !important; line-height:1.3; padding:6px 12px; border-radius:6px; border:1px solid var(--pb); background:var(--pn2); color:var(--tx); font-weight:600; cursor:pointer; }
 .qs .qsx:hover { background:var(--strip-hi); }
 </style>
+<style id="zbarcss">
+/* vezérlősáv: fixen a kép alján, kompakt, bezárható (bezárva kis fül) */
+#zoomui { position:fixed !important; top:auto !important; right:auto !important; left:50% !important; bottom:calc(8px + env(safe-area-inset-bottom)) !important; transform:translateX(-50%); z-index:9400 !important; cursor:default !important; padding:2px 3px !important; gap:1px !important; border-radius:10px !important; max-width:calc(100vw - 12px); overflow-x:auto; scrollbar-width:none; touch-action:pan-x !important; }
+#zoomui::-webkit-scrollbar { display:none; }
+#zoomui button { height:28px !important; min-width:28px !important; font-size:13px !important; padding:0 5px !important; flex:0 0 auto; }
+#zoomui button svg { width:16px !important; height:16px !important; }
+#zoomui #zsimp, #zoomui #z3d, #zoomui #zrt, #zoomui #zq { padding:0 8px !important; }
+#zoomui #zinfo { min-width:36px !important; font-size:11.5px !important; }
+#zoomui #zhide { color:var(--tm, #667); }
+@media (pointer:coarse) { #zoomui button { height:36px !important; min-width:36px !important; font-size:14px !important; } }
+@media (max-width: 860px) { body:not(.menu):not(.mfs) #zoomui { left:72px !important; transform:none; max-width:calc(100vw - 80px); } }
+#zoomui.zhid { display:none !important; }
+#ztab { position:fixed; left:50%; transform:translateX(-50%); bottom:0; z-index:9400; display:none; align-items:center; gap:6px; height:22px; padding:0 14px calc(env(safe-area-inset-bottom)) ; border:1px solid var(--pb, #aab7c4); border-bottom:0; border-radius:10px 10px 0 0; background:var(--pn, #fff); color:var(--tx, #1b2631); font:600 12px system-ui, sans-serif; box-shadow:0 -2px 10px rgba(0,0,0,.15); cursor:pointer; }
+@media (pointer:coarse) { #ztab { height:30px; padding:0 20px env(safe-area-inset-bottom); font-size:13px; } }
+#zoomui.zhid ~ #ztab, body.zhid #ztab { display:inline-flex; }
+@media print { #ztab { display:none !important; } }
+</style>
 </head>
 <body>
 <div id="bd"></div>
@@ -432,7 +449,7 @@ details.asg > summary { list-style:none; display:flex; align-items:center; gap:7
   </div>
 
   <h2>Rétegek</h2>
-  <div style="margin:4px 0"><button id="pE2" title="Minden réteg kikapcsolása">Mindent kikapcsol</button> <button id="zfix" title="Ha a +/−/⌂ gombsor eltűnt vagy kicsúszott a képből">Gombsor (+ − ⌂) visszaállítása</button></div>
+  <div style="margin:4px 0"><button id="pE2" title="Minden réteg kikapcsolása">Mindent kikapcsol</button> <button id="zfix" title="A kép alján lévő vezérlősáv újra megjelenik">Vezérlősáv megjelenítése</button></div>
   <div id="layers"></div>
   <label style="margin-top:4px">Domborzat erőssége <input type="range" id="terOp" min="0.2" max="1" step="0.05" value="0.9" style="flex:1"></label>
   <label style="margin-top:4px">Feliratok betűmérete (a ki-/belépőpontok kivételével) <input type="range" id="townFs" min="0.2" max="3" step="0.1" value="1" style="flex:1"></label>
@@ -491,7 +508,7 @@ details.asg > summary { list-style:none; display:flex; align-items:center; gap:7
   <div id="stage">
    <div id="sheet">
     <div id="hd"><div id="ttl"></div><div id="lg"></div></div>
-    <div id="mapbox" style="position:relative"><div id="zoomui"><button id="zfs" title="Teljes képernyős térkép (telefonon fektetve a legjobb)" aria-label="Teljes képernyő"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button id="zside" title="Menüsáv ki/be" aria-label="Menüsáv ki/be"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/></svg></button><span class="zsep"></span><button id="zin" title="Nagyítás" aria-label="Nagyítás"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" title="Kicsinyítés" aria-label="Kicsinyítés"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="zres" title="Teljes nézet (az egész FIR)" aria-label="Teljes nézet"><svg viewBox="0 0 24 24"><path d="M4 11.5L12 5l8 6.5M6.5 10v9h11v-9"/></svg></button><span id="zinfo">100%</span><span class="zsep"></span><button id="zsimp" type="button" title="Egyszerűsített nézet: csak az alapadatok, nagyobb dobozszöveg, kevesebb funkció" aria-pressed="false">Egyszerű</button><button id="z3d" title="3D légtérnézet">3D</button><button id="zrt" title="Útvonaltervező és függőleges metszet">Útvonal</button><button id="zq" title="Kvíz">Kvíz</button></div><svg id="map" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg></div>
+    <div id="mapbox" style="position:relative"><div id="zoomui"><button id="zfs" title="Teljes képernyős térkép (telefonon fektetve a legjobb)" aria-label="Teljes képernyő"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg></button><button id="zside" title="Menüsáv ki/be" aria-label="Menüsáv ki/be"><svg viewBox="0 0 24 24"><rect x="3.5" y="4.5" width="17" height="15" rx="2"/><path d="M9.5 4.5v15"/></svg></button><span class="zsep"></span><button id="zin" title="Nagyítás" aria-label="Nagyítás"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button><button id="zout" title="Kicsinyítés" aria-label="Kicsinyítés"><svg viewBox="0 0 24 24"><path d="M5 12h14"/></svg></button><button id="zres" title="Teljes nézet (az egész FIR)" aria-label="Teljes nézet"><svg viewBox="0 0 24 24"><path d="M4 11.5L12 5l8 6.5M6.5 10v9h11v-9"/></svg></button><span id="zinfo">100%</span><span class="zsep"></span><button id="zsimp" type="button" title="Egyszerűsített nézet: csak az alapadatok, nagyobb dobozszöveg, kevesebb funkció" aria-pressed="false">Egyszerű</button><button id="z3d" title="3D légtérnézet">3D</button><button id="zrt" title="Útvonaltervező és függőleges metszet">Útvonal</button><button id="zq" title="Kvíz">Kvíz</button><span class="zsep"></span><button id="zhide" title="Vezérlősáv bezárása (alul egy kis fül marad)" aria-label="Vezérlősáv bezárása"><svg viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg></button></div><svg id="map" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid meet"></svg></div>
     <div id="ft"><span>Oktatási célú anyag, műveleti használatra NEM alkalmas. Forrás: AIP HU ENR 2.1–2.2, ENR 4.4.1, ENR 5 (AIRAC 2026-11-26) és a szomszéd AIP-k – ellenőrizendő a hatályos kiadással.</span><span id="ftr"></span></div>
    </div>
   </div>
@@ -3579,11 +3596,12 @@ window.__ficUi = function(){ if (!D || !gHost.airsp) return; try { st.fOff = JSO
   [].forEach.call(document.querySelectorAll('input[name=paper]'), function(r){ r.addEventListener('change', function(){ st.paper = this.value; fitStage(); render(); }); });
   document.getElementById('z3d').addEventListener('click', open3D);
   document.getElementById('zoomui').__home = document.getElementById('zoomui').parentNode;
-  makeDrag(document.getElementById('zoomui'), 'ficZoomPos', function(t){ return t.tagName !== 'BUTTON'; });
-  var zfix = function(){ var z = document.getElementById('zoomui'), r = z.getBoundingClientRect(); if (r.right < 40 || r.left > innerWidth-40 || r.bottom < 10 || r.top > innerHeight-20 || z.style.position === 'fixed' && !r.width) { if (z.__home && z.parentNode !== z.__home) z.__home.appendChild(z); z.style.position = ''; z.style.left = ''; z.style.top = ''; z.style.right = ''; z.style.zIndex = ''; lsSet('ficZoomPos', ''); } };
-  document.getElementById('zfix').onclick = function(){ var z = document.getElementById('zoomui'); if (z.__home && z.parentNode !== z.__home) z.__home.appendChild(z); z.style.position = ''; z.style.left = ''; z.style.top = ''; z.style.right = ''; z.style.zIndex = ''; z.style.display = ''; lsSet('ficZoomPos', ''); };
-  zfix(); window.addEventListener('resize', zfix);
-  document.getElementById('zoomui').style.cursor = 'move'; document.getElementById('zoomui').title = 'Húzd arrébb'; (function(){ var z = document.getElementById('zoomui'); if (document.getElementById('zgrip')) return; var g = document.createElement('span'); g.id = 'zgrip'; g.setAttribute('aria-label', 'Húzd arrébb'); g.title = 'Fogd meg és húzd arrébb'; g.textContent = '⠿'; z.insertBefore(g, z.firstChild); })();
+  (function(){ var z = document.getElementById('zoomui'); if (z.parentNode !== document.body) document.body.appendChild(z); z.style.cssText = ''; z.removeAttribute('title'); try { localStorage.removeItem('ficZoomPos'); } catch(e){}
+    var tb = document.createElement('button'); tb.id = 'ztab'; tb.type = 'button'; tb.title = 'Vezérlősáv megnyitása'; tb.setAttribute('aria-label', 'Vezérlősáv megnyitása'); tb.innerHTML = '<span aria-hidden="true">▴</span> Vezérlők'; document.body.appendChild(tb);
+    var setH = function(h){ z.classList.toggle('zhid', h); document.body.classList.toggle('zhid', h); lsSet('ficZoomHide', h ? '1' : ''); var w = document.getElementById('boxEd'); if (w && typeof beFit === 'function') beFit(w); };
+    document.getElementById('zhide').onclick = function(){ setH(true); }; tb.onclick = function(){ setH(false); };
+    document.getElementById('zfix').onclick = function(){ setH(false); };
+    if (lsGet('ficZoomHide') === '1') setH(true); window.__zbarHide = setH; })();
   document.getElementById('zq').addEventListener('click', openQuiz); document.getElementById('zrt').addEventListener('click', function(){ rtSet(!RT.on); });
   var qi = document.getElementById('q'), qr = document.getElementById('qres'), cur = [];
   var CMD = [['Térképelemek, rétegek', 'map', 'Rétegek', 'reteg alapterkep hatter domborzat legter vasut telepules vezetek'], ['Pontdobozok', 'map', 'Pontdobozok', 'doboz cimke elrendezes rogzites'], ['Országok – pontok és dobozok', 'map', 'Szomszédos ország – pontok és dobozok', 'orszag szomszed ausztria szlovakia romania szerbia horvat szloven ukrajna'], ['Nézetek és előbeállítások', 'map', 'Nézetek', 'nezet elobeallitas tanulo oktato'], ['Mérés és lekérdezés', 'map', 'Mérés és lekérdezés', 'meres tavolsag irany nm km'], ['Szektor – kilépési pont', 'sec', '', 'szektor kilepo pont szomszed'], ['Útvonaltervező', 'route', '', 'utvonal tervezo route profil'], ['Repterek', 'ap', '', 'repter repuloter ad metar taf'], ['Frekvenciák', 'freq', '', 'frekvencia radio'], ['Lajstrom', 'lj', '', 'lajstrom gep ha- regisztracio'], ['Típussegédlet', 'typ', '', 'tipus tipusok tipussegedlet icao jelolo wtc doc 8643 gep repulogep helikopter vitorlazo ballon osszehasonlitas cessna'], ['AIS – gyorslinkek', 'info', 'AIS – gyorslinkek', 'ais aip notam aup vfr manual link'], ['Adatállapot, AIRAC', 'info', 'Források és adatállapot', 'airac forras adat allapot frissites'], ['Súgó – kezelés', 'info', 'Súgó', 'sugo help kezeles'], ['Kvíz', 'quiz', '', 'kviz teszt ranglista'], ['Forgalmi tájékoztatás gyakorló', 'edu', 'ti', 'forgalmi tajekoztatas traffic information ora oraallas gyakorlo radar helyzetek frazeologia fonia overtaking elozes eloze preceding mogottes elotte same opposite crossing unknown ismeretlen slow fast lassu gyors'], ['Gyakorlás – gyakorló feladatok', 'edu', '', 'gyakorlas oktatas feladat gyakorlo'], ['Nyomtatás', 'print', '', 'nyomtatas papir pdf a3 a4'], ['Admin', 'admin', '', 'admin belepes mentes szerkesztes'], ['3D nézet', '', '3d', '3d terkep domborzat repules']].map(function(c){ return { l:c[0], tab:c[1], sec:c[2], n:nrm(c[0]+' '+c[3]), cmd:1 }; });
@@ -3745,10 +3763,10 @@ function setupEdit(){
   function beFit(w){ if (!w || w.style.display === 'none') return; w.style.maxHeight = ''; if (w.classList.contains('befs')) return; var W = innerWidth, H = innerHeight, top0 = 4;
     /* a vezérlősáv (zoom, Egyszerű, 3D…) ne takarja: ha vízszintesen fedik egymást, az adatlap a sáv alá kerül */
     var z = document.getElementById('zoomui'), r = w.getBoundingClientRect();
-    if (z && z.offsetParent !== null) { var zr = z.getBoundingClientRect(); if (zr.bottom > 0 && zr.top < H*0.5 && zr.left < r.right && zr.right > r.left) top0 = Math.max(top0, zr.bottom + 6); }
-    w.style.maxHeight = Math.max(160, H - top0 - 6)+'px'; r = w.getBoundingClientRect();
-    if (r.left >= 0 && r.top >= top0 && r.right <= W && r.bottom <= H) return;
-    w.style.left = Math.max(4, Math.min(W - r.width - 4, r.left))+'px'; w.style.top = Math.max(top0, Math.min(H - r.height - 4, r.top))+'px'; w.style.right = 'auto'; w.style.bottom = 'auto'; }
+    var bot = H; if (z && !z.classList.contains('zhid') && getComputedStyle(z).display !== 'none') { var zr = z.getBoundingClientRect(); if (zr.width && zr.left < r.right && zr.right > r.left) { if (zr.top > H*0.5) bot = Math.min(bot, zr.top - 6); else if (zr.bottom > 0) top0 = Math.max(top0, zr.bottom + 6); } }
+    w.style.maxHeight = Math.max(160, bot - top0 - 6)+'px'; r = w.getBoundingClientRect();
+    if (r.left >= 0 && r.top >= top0 && r.right <= W && r.bottom <= bot) return;
+    w.style.left = Math.max(4, Math.min(W - r.width - 4, r.left))+'px'; w.style.top = Math.max(top0, Math.min(bot - r.height - 4, r.top))+'px'; w.style.right = 'auto'; w.style.bottom = 'auto'; }
   /* az adott ország pontjai a magyar határ mentén, az óramutató járása szerinti körbejárási sorrendben (a határvonal legközelebbi pontja szerint), a legnagyobb hézagnál kezdve */
   var BESEQ = {};
   function beSeq(p){ if (BESEQ[p.nb]) return BESEQ[p.nb]; var ring = ((D.countries || {}).Hungary || [[]]).reduce(function(m, r){ return r.length > m.length ? r : m; }, []), n = ring.length, A = 0;

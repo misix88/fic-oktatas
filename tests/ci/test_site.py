@@ -990,8 +990,9 @@ def test_box_sheet_nav_and_toolbar(browser):
     assert pg.evaluate("window.__beSeq('Austria')") == ['GOTAR', 'SUNIS', 'ADGOH', 'SASAL', 'STEIN', 'ARSIN', 'SOPRO', 'ABETI', 'PESAT', 'BEGLA', 'GASNA', 'NATEX']
     assert pg.evaluate("window.__beSeq('Serbia')") == ['PARAK', 'KEROP', 'TONDO', 'BABIT']
     pg.evaluate("window.__boxEd('TONDO')"); pg.wait_for_timeout(150)
-    r = pg.evaluate("(() => { const a = document.getElementById('boxEd').getBoundingClientRect(), z = document.getElementById('zoomui').getBoundingClientRect(); return [a.top, a.bottom, a.left, a.right, z.bottom, z.left, z.right]; })()")
-    assert r[1] <= 440 and (r[0] >= r[4] or r[2] >= r[6] or r[3] <= r[5]), r
+    r = pg.evaluate("(() => { const a = document.getElementById('boxEd').getBoundingClientRect(), z = document.getElementById('zoomui').getBoundingClientRect(); return [a.top, a.bottom, a.left, a.right, z.top, z.left, z.right, z.bottom]; })()")
+    assert r[0] >= 0 and r[1] <= 440 and (r[1] <= r[4] or r[2] >= r[6] or r[3] <= r[5]), r
+    assert r[7] <= 440 and r[4] > 300, r  # a vezérlősáv fixen a kép alján
     assert pg.inner_text('#beI') == '3/4'
     pg.click('#beN2'); pg.wait_for_timeout(100)
     assert pg.inner_text('#beH').startswith('BABIT')
@@ -1004,6 +1005,13 @@ def test_box_sheet_nav_and_toolbar(browser):
     assert pg.inner_text('#beH').startswith('BABIT')
     pg.evaluate("window.__boxEd('DIMLO')"); pg.wait_for_timeout(100)
     assert pg.locator('#beL').count() == 0
+    # a vezérlősáv bezárható, bezárva kis fül marad, és újranyitható (megjegyzi)
+    pg.click('#zhide'); pg.wait_for_timeout(100)
+    assert not pg.locator('#zoomui').is_visible() and pg.locator('#ztab').is_visible()
+    pg.reload(); pg.wait_for_timeout(2000)
+    assert not pg.locator('#zoomui').is_visible()
+    pg.click('#ztab'); pg.wait_for_timeout(100)
+    assert pg.locator('#zoomui').is_visible() and not pg.locator('#ztab').is_visible()
     assert not errs
     pg.close()
 
