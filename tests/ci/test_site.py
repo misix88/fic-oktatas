@@ -875,6 +875,20 @@ def test_sun_box_and_austrian_dynamic_units(browser):
     assert not errs
 
 
+def test_box_text_locked_without_unlock(browser):
+    """Feloldás nélkül a doboz szövege nem írható (nincs szerkesztő, nincs kódkérés), a helyzete viszont mozgatható."""
+    pg, errs = open_page(browser)
+    pg.evaluate("document.querySelector('#map rect.cell[data-p=\"SOPRO\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))")
+    pg.evaluate("document.querySelector('#map rect.mcell[data-p=\"SOPRO\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))")
+    pg.wait_for_timeout(300)
+    assert pg.evaluate("![...document.querySelectorAll('input')].some(i => i.style.display === 'block' && i.offsetParent !== null && !i.closest('#ctl'))")
+    assert pg.locator('#admModal').count() == 0 or pg.locator('#admModal').is_hidden()
+    pg.evaluate("window.__boxEd('SOPRO')")
+    pg.wait_for_timeout(200)
+    assert pg.evaluate("document.getElementById('beM').readOnly") and pg.locator('#beK').is_hidden()
+    assert not errs
+
+
 def test_simple_view_and_touch(browser):
     """Egyszerűsített nézet (kapcsoló, megjegyzi, visszaállít) és iPad-érintés: koppintás = adatlap, gyors húzás = térkép, hosszú nyomás = doboz mozgatása."""
     pg, errs = open_page(browser)
