@@ -897,3 +897,16 @@ def test_traffic_situations_module(browser):
     pg.keyboard.press('Escape')
     assert pg.evaluate("!document.getElementById('tsBox')")
     assert not errs
+
+
+def test_hems_matias_extras(browser):
+    pg, errs = open_page(browser)
+    reg = pg.evaluate("fetch('ad_reg.json').then(r => r.json())")
+    hems = [q for q in reg if q.get('src') == 'hems']
+    assert len(hems) >= 30 and all(not q['tel'] for q in hems)
+    cs = {q['cs']: q for q in reg if q.get('cs')}
+    assert set(cs) == {'MEDIC %d' % i for i in range(1, 8)}
+    assert 'MACI' in cs['MEDIC 3']['mat'] and abs(cs['MEDIC 3']['y'] - 46.589) < 0.01
+    pg.fill('#q', 'XKKR')
+    pg.wait_for_function("document.getElementById('qres').textContent.indexOf('XKKR') >= 0", timeout=10000)
+    assert not errs

@@ -1213,7 +1213,7 @@ function buildIdx(){
   D.pts.forEach(function(p){ a.push({ l:p.name, k:'Pont · '+p.nb+' · '+p.role, x:p.x, y:p.y, z:5 }); });
   D.as.forEach(function(s){ a.push({ l:s.name, k:'Légtér', x:s.lx, y:s.ly, poly:s.poly, z:5 }); });
   if (AP) AP.forEach(function(r){ a.push({ l:r.i+' – '+r.n, k:'Repülőtér', x:r.x*K, y:r.y, z:12 }); });
-  if (REG) REG.forEach(function(g){ if (!g.ap) a.push({ l:(g.i ? g.i+' – ' : '')+g.n+' ('+g.t+')', k:g.h ? 'Repülőtér (heliport)' : 'Repülőtér', x:g.x*K, y:g.y, z:13 }); });
+  if (REG) REG.forEach(function(g){ if (!g.ap || g.mat) a.push({ l:(g.i ? g.i+' – ' : '')+g.n+' ('+g.t+')'+(g.cs ? ' · '+g.cs : '')+(g.mat ? ' · '+g.mat : ''), k:g.h ? 'Repülőtér (heliport)' : 'Repülőtér', x:g.x*K, y:g.y, z:13 }); });
   if (WP) WP.forEach(function(n){ a.push({ l:n[0]+(n[5] ? ' – '+n[5] : ''), k:n[3] === 'V' ? 'VFR pont' : n[3] === 'T' ? 'Terminál pont' : 'Jelentőpont', x:n[2]*K, y:n[1], z:12 }); });
   if (NV) NV.forEach(function(n){ a.push({ l:n[0]+' – '+n[1]+' ('+n[2]+' '+n[3]+')', k:'Navaid', x:n[4]*K, y:n[5], z:12 }); });
   var twSeen = {}; if (TW) TW.forEach(function(t){ twSeen[t[0]+'|'+Math.round(t[2]*20)+'|'+Math.round(t[1]*20)] = 1; a.push({ l:t[0], k:'Település'+(t[3] && t[3] !== 'HU' ? ' · '+t[3] : ''), x:t[1]*K, y:t[2], z:14 }); });
@@ -1292,16 +1292,19 @@ function infoAt0(pt){
     var dm = function(v, p, n){ var a = Math.abs(v), d = Math.floor(a), m = Math.floor((a-d)*60), sc = ((a-d)*60-m)*60; return d+'°'+(m < 10 ? '0' : '')+m+"'"+(sc < 10 ? '0' : '')+sc.toFixed(0)+'" '+(v >= 0 ? p : n); };
     h += '<div style="margin-top:8px;padding:6px 8px;border:1px solid #c9d3dc;border-radius:6px;background:#f6f9fb"><b>'+(q.h ? '🚁 ' : '🛩 ')+esc((q.i ? q.i+' – ' : '')+q.n)+'</b><br><small><i>'+esc(q.k)+'</i> · '+esc(q.t)+'</small>'
       + '<table style="font-size:12px;margin-top:4px;border-collapse:collapse">'
-      + '<tr><td style="padding-right:8px;color:#566">ARP</td><td>'+dm(q.y, 'N', 'S')+' '+dm(q.x, 'E', 'W')+'</td></tr>'
+      + (q.cs ? '<tr><td style="padding-right:8px;color:#566">HEMS-bázis</td><td><b>'+esc(q.cs)+'</b> (teljes R/T hívójel, FPL-ben is)</td></tr>' : '')
+      + (q.mat ? '<tr><td style="padding-right:8px;color:#566">MATIAS</td><td><b>'+esc(q.mat)+'</b></td></tr>' : '')
+      + '<tr><td style="padding-right:8px;color:#566">'+(q.src ? 'Koord.' : 'ARP')+'</td><td>'+dm(q.y, 'N', 'S')+' '+dm(q.x, 'E', 'W')+'</td></tr>'
       + (q.el != null ? '<tr><td style="color:#566">Magasság</td><td>'+q.el+' m ('+Math.round(q.el/0.3048)+' ft)</td></tr>' : '')
       + (q.rw.length ? q.rw.map(function(r, i){ return '<tr><td style="color:#566">'+(i ? '' : 'Futópálya')+'</td><td><b>'+esc(r[0])+'</b> '+esc(r[1])+' '+esc(r[2])+'</td></tr>'; }).join('') : '')
       + (q.rt ? '<tr><td style="color:#566">FATO/TLOF</td><td>'+esc(q.rt)+'</td></tr>' : '')
-      + '<tr><td style="color:#566">Frekvencia</td><td>'+(q.fq.length ? esc(q.fq.join(' · ')) : 'NIL')+(q.fq.length && q.fq[0] !== 'NIL' ? ' MHz' : '')+'</td></tr>'
-      + '<tr><td style="color:#566">Üzemben-<br>tartó</td><td>'+esc(q.op)+'</td></tr>'
-      + '<tr><td style="color:#566">Cím</td><td>'+esc(q.ad)+'</td></tr>'
+      + (q.src ? '' : '<tr><td style="color:#566">Frekvencia</td><td>'+(q.fq.length ? esc(q.fq.join(' · ')) : 'NIL')+(q.fq.length && q.fq[0] !== 'NIL' ? ' MHz' : '')+'</td></tr>')
+      + (q.op ? '<tr><td style="color:#566">Üzemben-<br>tartó</td><td>'+esc(q.op)+'</td></tr>' : '')
+      + (q.ad ? '<tr><td style="color:#566">Cím</td><td>'+esc(q.ad)+'</td></tr>' : '')
       + (q.tel.length ? '<tr><td style="color:#566">Telefon</td><td>'+q.tel.map(function(z){ return '<a href="tel:'+esc(z.replace(/[^+\d]/g, ''))+'">'+esc(z)+'</a>'; }).join('<br>')+'</td></tr>' : '')
       + (q.web.length ? '<tr><td style="color:#566">Web / e-mail</td><td>'+li(q.web)+'</td></tr>' : '')
-      + '</table><small style="color:#7f8c8d">Forrás: Légügyi Hatóság – Magyarországi repülőterek nyilvántartása, 2026.08. A műveleti adatok az AIP / NOTAM szerint érvényesek.</small></div>'; });
+      + '</table>'+(q.cs || q.mat ? '<div style="font-size:12px;margin-top:3px">🚁 Légimentő helikopter: EC 135 (ICAO: EC35), sárga, ELT; szabvány konfiguráció 3 fő + 1 beteg, üzemanyag kb. 1 óra 20 perc. Az aktuális adatokat a HEMS-koordinátor adja. A MEDIC 8 és 9 tartalék gép, állandó bázis nélkül.</div>' : '')
+      + '<small style="color:#7f8c8d">Forrás: '+(q.src ? 'a mentőhelikopter-leszállóhelyek MATIAS-listája' : 'Légügyi Hatóság – Magyarországi repülőterek nyilvántartása, 2026.08'+(q.mat ? '; MATIAS-kód: mentőhelikopter-leszállóhely lista' : ''))+'. A műveleti adatok az AIP / NOTAM szerint érvényesek.</small></div>'; });
   var best = null, bd = 1e9; (X.idx || (buildIdx(), X.idx)).forEach(function(r){ if (/^(Repülőtér|Navaid|Település|Pont)/.test(r.k)) { var d = hav(g, { lat:r.y, lon:r.x/D.KX }); if (d < bd) { bd = d; best = r; } } });
   var np = null, nd = 5; D.pts.forEach(function(q){ var d = hav(g, { lat:q.y, lon:q.x/D.KX }); if (d < nd) { nd = d; np = q; } });
   if (np) { var pr = rowsOf(np).filter(function(r){ return r[0] || r[1] || r[2]; });
