@@ -2570,11 +2570,14 @@ function spCen(h){ var m = spM(h), x = 0, y = 0; m.forEach(function(q){ x += q[0
 function spLim(h){ var u = h.up, m = u.match(/^FL(\d+)/); if (m) return +m[1]*100; m = u.match(/^(\d+)/); return m ? +m[1] : 0; }
 function makeDrag(el, key, ok){
   el.addEventListener('pointerdown', function(ev){ if (ev.button || (ok && !ok(ev.target))) return; var r = el.getBoundingClientRect(), sx = ev.clientX, sy0 = ev.clientY, ox = r.left, oy = r.top, moved = false; if (ev.pointerType !== 'mouse') ev.preventDefault();
-    var mv = function(e){ var dx = e.clientX-sx, dy = e.clientY-sy0; if (!moved && Math.abs(dx)+Math.abs(dy) < 4) return; if (!moved) { moved = true; el.style.position = 'fixed'; el.style.right = 'auto'; el.style.bottom = 'auto'; el.style.zIndex = 9500; }
-      el.style.left = Math.max(0, Math.min(innerWidth-60, ox+dx))+'px'; el.style.top = Math.max(0, Math.min(innerHeight-30, oy+dy))+'px'; };
+    var mv = function(e){ var dx = e.clientX-sx, dy = e.clientY-sy0; if (!moved && Math.abs(dx)+Math.abs(dy) < 4) return; if (!moved) { moved = true; if (el.parentNode !== document.body) document.body.appendChild(el); el.style.position = 'fixed'; el.style.right = 'auto'; el.style.bottom = 'auto'; el.style.zIndex = 9500; }
+      var w = el.offsetWidth || 60, h = el.offsetHeight || 30; el.style.left = Math.max(0, Math.min(innerWidth-w, ox+dx))+'px'; el.style.top = Math.max(0, Math.min(innerHeight-h, oy+dy))+'px'; };
     var up = function(){ document.removeEventListener('pointermove', mv); document.removeEventListener('pointerup', up); document.removeEventListener('pointercancel', up); if (moved && key) lsSet(key, JSON.stringify([el.style.left, el.style.top])); };
     document.addEventListener('pointermove', mv); document.addEventListener('pointerup', up); document.addEventListener('pointercancel', up); });
-  if (key) { try { var p = JSON.parse(lsGet(key) || 'null'); if (p) { el.style.position = 'fixed'; el.style.right = 'auto'; el.style.bottom = 'auto'; el.style.left = p[0]; el.style.top = p[1]; el.style.zIndex = 9500; } } catch(e){} }
+  if (key) { try { var p = JSON.parse(lsGet(key) || 'null'); if (p) { if (el.parentNode !== document.body) document.body.appendChild(el); el.style.position = 'fixed'; el.style.right = 'auto'; el.style.bottom = 'auto'; el.style.left = p[0]; el.style.top = p[1]; el.style.zIndex = 9500; } } catch(e){} }
+  /* mindig teljesen a képernyőn belül maradjon (betöltéskor, átméretezéskor, elforgatáskor is) */
+  var clamp = function(){ if (el.style.position !== 'fixed' || !el.offsetWidth) return; var w = el.offsetWidth, h = el.offsetHeight, l = parseFloat(el.style.left) || 0, t = parseFloat(el.style.top) || 0, nl = Math.max(0, Math.min(innerWidth-w, l)), nt = Math.max(0, Math.min(innerHeight-h, t)); if (nl !== l || nt !== t) { el.style.left = nl+'px'; el.style.top = nt+'px'; if (key) lsSet(key, JSON.stringify([el.style.left, el.style.top])); } };
+  addEventListener('resize', clamp); addEventListener('orientationchange', function(){ setTimeout(clamp, 300); }); setTimeout(clamp, 0); setTimeout(clamp, 1500); el.__clamp = clamp;
 }
 
 function dlabel(key, x, y, lines, size, opts){
@@ -3519,9 +3522,10 @@ window.__ficUi = function(){ if (!D || !gHost.airsp) return; try { st.fOff = JSO
   function setAllC(v){ Object.keys(CNAME).forEach(function(k){ st.countries[k] = v; }); [].forEach.call(document.querySelectorAll('#cntry input'), function(i){ i.checked = v; }); render(); }
   [].forEach.call(document.querySelectorAll('input[name=paper]'), function(r){ r.addEventListener('change', function(){ st.paper = this.value; fitStage(); render(); }); });
   document.getElementById('z3d').addEventListener('click', open3D);
+  document.getElementById('zoomui').__home = document.getElementById('zoomui').parentNode;
   makeDrag(document.getElementById('zoomui'), 'ficZoomPos', function(t){ return t.tagName !== 'BUTTON'; });
-  var zfix = function(){ var z = document.getElementById('zoomui'), r = z.getBoundingClientRect(); if (r.right < 40 || r.left > innerWidth-40 || r.bottom < 10 || r.top > innerHeight-20 || z.style.position === 'fixed' && !r.width) { z.style.position = ''; z.style.left = ''; z.style.top = ''; z.style.right = ''; z.style.zIndex = ''; lsSet('ficZoomPos', ''); } };
-  document.getElementById('zfix').onclick = function(){ var z = document.getElementById('zoomui'); z.style.position = ''; z.style.left = ''; z.style.top = ''; z.style.right = ''; z.style.zIndex = ''; z.style.display = ''; lsSet('ficZoomPos', ''); };
+  var zfix = function(){ var z = document.getElementById('zoomui'), r = z.getBoundingClientRect(); if (r.right < 40 || r.left > innerWidth-40 || r.bottom < 10 || r.top > innerHeight-20 || z.style.position === 'fixed' && !r.width) { if (z.__home && z.parentNode !== z.__home) z.__home.appendChild(z); z.style.position = ''; z.style.left = ''; z.style.top = ''; z.style.right = ''; z.style.zIndex = ''; lsSet('ficZoomPos', ''); } };
+  document.getElementById('zfix').onclick = function(){ var z = document.getElementById('zoomui'); if (z.__home && z.parentNode !== z.__home) z.__home.appendChild(z); z.style.position = ''; z.style.left = ''; z.style.top = ''; z.style.right = ''; z.style.zIndex = ''; z.style.display = ''; lsSet('ficZoomPos', ''); };
   zfix(); window.addEventListener('resize', zfix);
   document.getElementById('zoomui').style.cursor = 'move'; document.getElementById('zoomui').title = 'Húzd arrébb'; (function(){ var z = document.getElementById('zoomui'); if (document.getElementById('zgrip')) return; var g = document.createElement('span'); g.id = 'zgrip'; g.setAttribute('aria-label', 'Húzd arrébb'); g.title = 'Fogd meg és húzd arrébb'; g.textContent = '⠿'; z.insertBefore(g, z.firstChild); })();
   document.getElementById('zq').addEventListener('click', openQuiz); document.getElementById('zrt').addEventListener('click', function(){ rtSet(!RT.on); });
