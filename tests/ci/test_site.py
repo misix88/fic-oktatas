@@ -932,3 +932,15 @@ def test_colleague_feedback_dec08(browser):
     # rétegcsoportonkénti Mind be / Mind ki
     assert pg.locator('.lyab').count() >= 3
     assert not errs
+    assert vis == 0
+    # rétegcsoportonkénti Mind be / Mind ki
+    assert pg.locator('.lyab').count() >= 3
+    assert not errs
+
+
+def test_types_beechcraft_and_peers(browser):
+    pg, errs = open_page(browser, 'tipusok#BE20')
+    pg.wait_for_selector('.card[data-k="BE20"]', timeout=15000)
+    for k in ('BE20', 'BE9L', 'B350', 'BE58', 'BE36', 'PC12', 'TBM9', 'P180', 'PA46', 'M20P', 'PC24'):
+        assert pg.locator('.card[data-k="%s"]' % k).count() == 1, k
+    assert not errs
