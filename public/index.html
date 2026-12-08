@@ -50,6 +50,14 @@ details.sec[data-k="Közös mentés"] { display:none; }
 #mapbox { flex:1 1 auto; min-height:0; margin-top:1.5mm; }
 #map { width:100%; height:100%; display:block; touch-action:none; cursor:grab; -webkit-user-select:none; user-select:none; -webkit-touch-callout:none; -webkit-tap-highlight-color:transparent; }
 #map g.bx.lift { opacity:.82; }
+/* kiválasztott doboz és pont kiemelése: a többi doboz halványabb, a keret és a pont gyűrűje pulzál */
+#map:has(g.bx.sel) g.bx:not(.sel) { opacity:.5; transition:opacity .2s; }
+#map .bxsel { animation:bxsel 1.1s ease-in-out infinite; }
+#map .ptpulse { transform-box:fill-box; transform-origin:center; animation:ptpulse 1.4s ease-out infinite; }
+@keyframes bxsel { 0%,100% { stroke-opacity:1; } 50% { stroke-opacity:.35; } }
+@keyframes ptpulse { 0% { transform:scale(1); opacity:.95; } 100% { transform:scale(2.6); opacity:0; } }
+@media (prefers-reduced-motion: reduce) { #map .bxsel, #map .ptpulse { animation:none; } }
+@media print { #map:has(g.bx.sel) g.bx:not(.sel) { opacity:1; } #map .ptsel, #map .ldhalo, #map .bxsel, #map .bxhalo { display:none; } }
 #lpRing { position:fixed; width:56px; height:56px; margin:-28px 0 0 -28px; border-radius:50%; border:3px solid #1d5fa7; pointer-events:none; z-index:9600; opacity:0; transform:scale(.4); transition:transform .38s ease-out, opacity .38s ease-out; }
 #lpRing.on { opacity:.9; transform:scale(1); }
 @media (pointer:coarse) {
@@ -3246,8 +3254,13 @@ function render(){ try { atTick(); } catch(x){}
   var vis = D.pts.filter(function(p){ return st.countries[p.nb]; });
   // leader lines (box <-> point)
   vis.forEach(function(p){ var c = D.col[p.nb]; if (!L.boxes) return; if (SM && !SM[p.name] && !st.layout[p.name]) return; var bp = bpos(p), a = bp.moved ? anchorOf(p, bp.x, bp.y) : [p.ax, p.ay];
-    o.push('<line id="ld'+D.pts.indexOf(p)+'" x1="'+f(p.x)+'" y1="'+f(sy(p.y))+'" x2="'+f(a[0])+'" y2="'+f(sy(a[1]))+'" stroke="'+c+'" stroke-width="'+f(0.6*PT)+'"/>'); });
+    var sl = X.selBox === p.name; if (sl) o.push('<line class="ldhalo" x1="'+f(p.x)+'" y1="'+f(sy(p.y))+'" x2="'+f(a[0])+'" y2="'+f(sy(a[1]))+'" stroke="#fff" stroke-width="'+f(3.4*PT)+'" stroke-linecap="round" pointer-events="none"/>');
+    o.push('<line id="ld'+D.pts.indexOf(p)+'"'+(sl ? ' class="ldsel"' : '')+' x1="'+f(p.x)+'" y1="'+f(sy(p.y))+'" x2="'+f(a[0])+'" y2="'+f(sy(a[1]))+'" stroke="'+(sl ? '#e91e63' : c)+'" stroke-width="'+f((sl ? 1.8 : 0.6)*PT)+'"'+(sl ? ' stroke-linecap="round"' : '')+'/>'); });
   if (L.mark) vis.forEach(function(p){ o.push(marker(p, D.col[p.nb])); });
+  /* kiválasztott pont: tartós, kontrasztos gyűrű + pulzáló hullám */
+  (function(){ var sp = X.selBox && vis.filter(function(q){ return q.name === X.selBox; })[0]; if (!sp) return; var cx = f(sp.x), cy = f(sy(sp.y));
+    o.push('<g class="ptsel" pointer-events="none"><circle class="ptpulse" cx="'+cx+'" cy="'+cy+'" r="'+f(8*PT)+'" fill="none" stroke="#e91e63" stroke-width="'+f(1.6*PT)+'"/>'
+      + '<circle cx="'+cx+'" cy="'+cy+'" r="'+f(7*PT)+'" fill="none" stroke="#fff" stroke-width="'+f(3.6*PT)+'"/><circle cx="'+cx+'" cy="'+cy+'" r="'+f(7*PT)+'" fill="#e91e63" fill-opacity=".14" stroke="#e91e63" stroke-width="'+f(2*PT)+'"/></g>'); })();
   var HUN = {'Danube':'Duna','Donau':'Duna','Dunaj':'Duna','Tisa':'Tisza','Tisza':'Tisza','Mures':'Maros','Mureș':'Maros','Drau':'Dráva','Drava':'Dráva','Raab':'Rába','Mur':'Mura','Sava':'Száva','Save':'Száva','Inn':'Inn','Vltava':'Moldva','Morava':'Morva','Oder':'Odera','Vistula':'Visztula','Dniester':'Dnyeszter','Sio':'Sió','Bug':'Bug','Zakhidnyy Buh':'Nyugati-Bug','Soroksari Duna':'Soroksári-Duna','Ferenc Csatorna':'Ferenc-csatorna','Lake Balaton':'Balaton','Lake Tisza':'Tisza-tó','Neusiedlersee':'Fertő','Wörthersee':'Wörthi-tó','Traunsee':'Traun-tó','Attersee':'Atter-tó','Argeș':'Argeș','Beli Timok':'Fehér-Timok','Bistrita':'Beszterce','Bistrița':'Beszterce','Bosna':'Boszna','Crisul Alb':'Fehér-Körös','Dyje':'Thaya','Elbe':'Elba','Hornád':'Hernád','Hron':'Garam','Ipel':'Ipoly','Kupa':'Kulpa','Latorytsya':'Latorca','Moldova':'Moldva','Mosoni-Duna':'Mosoni-Duna','Prut':'Prut','Raab ':'Rába','Sebes Koros':'Sebes-Körös','Slana':'Sajó','Timiş':'Temes','Váh':'Vág','Zagyva':'Zagyva','Zala':'Zala','Olt':'Olt','Siret':'Szeret','Jiu':'Zsil','Ialomița':'Jalomica','Ialomita':'Jalomica','Someșul Mare':'Nagy-Szamos','Someşul Cald':'Meleg-Szamos','Haryn':'Horin','Styr':'Sztir','San':'San','Dunajec':'Dunajec','Neretva':'Neretva','Vrbas':'Vrbász','Una':'Una','Drina':'Drina','Ljubljanica':'Ljubljanica','Svitava':'Svitava','Svratka':'Svratka','Sázava':'Százava','Uhlava':'Uhlava','Enns':'Enns','Traun':'Traun','Salzach':'Salzach','Trotuș':'Tatros','Vedea':'Vedea','Golijska Moravica':'Golija-Morava'};
   function hu(n){ return n ? (HUN[n] || n) : n; }
   var BIGW = {'Duna':1,'Mura':1,'Dráva':1,'Rába':1,'Száva':1,'Mosoni-Duna':1,'Odera':1,'Enns':1,'Traun':1,'Salzach':1,'Kulpa':1,'Una':1,'Zala':1,'Rajna':1,'Pó':1};
@@ -3419,11 +3432,11 @@ function render(){ try { atTick(); } catch(x){}
   if (L.boxes) vis.forEach(function(p){
     if (SM && !SM[p.name] && !st.layout[p.name]) return;
     var c = D.col[p.nb], bw = p.bw*bk(p), bh = bhOf(p), BF = bk(p)*st.boxFs*(SIMPLE ? 1.12 : 1), bp = bpos(p), x0 = bp.x - bw/2, yTop = sy(bp.y) - bh/2;
-    o.push('<g class="bx" data-i="'+D.pts.indexOf(p)+'">');
+    o.push('<g class="bx'+(X.selBox === p.name ? ' sel' : '')+'" data-i="'+D.pts.indexOf(p)+'">');
     var vr = vrows(p), nr = vr.length, KK = bk(p), hh = BHH*KK, rh = (nr > 1 ? BRH2 : BRH1)*KK, SPL = 0.68;
     o.push('<rect x="'+f(x0)+'" y="'+f(yTop)+'" width="'+f(bw)+'" height="'+f(bh)+'" fill="#fff" stroke="'+c+'" stroke-width="'+f(1*PT)+'"/>');
     o.push('<rect x="'+f(x0)+'" y="'+f(yTop)+'" width="'+f(bw)+'" height="'+f(hh)+'" fill="'+c+'" fill-opacity=".16"/>');
-    if (X.selBox === p.name) o.push('<rect class="bxsel" x="'+f(x0-0.035)+'" y="'+f(yTop-0.035)+'" width="'+f(bw+0.07)+'" height="'+f(bh+0.07)+'" rx="'+f(0.01)+'" fill="none" stroke="#e91e63" stroke-width="'+f(2.4*PT)+'" pointer-events="none"/>');
+    if (X.selBox === p.name) o.push('<rect class="bxhalo" x="'+f(x0-0.04)+'" y="'+f(yTop-0.04)+'" width="'+f(bw+0.08)+'" height="'+f(bh+0.08)+'" rx="'+f(0.012)+'" fill="none" stroke="#fff" stroke-width="'+f(5*PT)+'" pointer-events="none"/><rect class="bxsel" x="'+f(x0-0.04)+'" y="'+f(yTop-0.04)+'" width="'+f(bw+0.08)+'" height="'+f(bh+0.08)+'" rx="'+f(0.012)+'" fill="none" stroke="#e91e63" stroke-width="'+f(2.8*PT)+'" pointer-events="none"/>');
     var nts = ntAct(p.name).filter(function(z){ return L.ntm || z.al; });
     if (nts.length) { var nf = Math.max(4.2*PT*BF, 5.4*PT), nl = nts.some(function(z){ return !z.b; }) ? '⚠ NOTAM – nem megbízható' : ((nts.filter(function(z){ return z.lab; })[0] || {}).lab || '⚠ Nyitvatartás: NOTAM szerint'), nla = String(nl).split('\n'), nw = Math.min(bw, Math.max.apply(null, nla.map(function(z){ return z.length; }))*0.56*nf + nf*0.4), nh = nf*1.25*nla.length + nf*0.3;
       o.push('<g class="ntm"><title>'+esc(nts.map(ntTxt).join('\n'))+'</title><rect x="'+f(x0-0.02)+'" y="'+f(yTop-0.02)+'" width="'+f(bw+0.04)+'" height="'+f(bh+0.04)+'" fill="none" stroke="#e67e22" stroke-width="'+f(1.6*PT)+'" stroke-dasharray="'+f(3*PT)+' '+f(2*PT)+'"/>'+(function(){ var yB = yTop+bh+0.02, yA = yTop-nh-0.02, yy = bxFree(p.name, x0, yB, nw, nh) ? yB : (bxFree(p.name, x0, yA, nw, nh) ? yA : null); if (yy === null) return '<circle cx="'+f(x0)+'" cy="'+f(yTop)+'" r="'+f(nf*0.95)+'" fill="#e67e22" stroke="#fff" stroke-width="'+f(0.6*PT)+'"/><text x="'+f(x0)+'" y="'+f(yTop+nf*0.36)+'" text-anchor="middle" font-size="'+f(nf*1.1)+'" font-weight="800" fill="#fff">!</text>'; return '<rect x="'+f(x0)+'" y="'+f(yy)+'" width="'+f(nw)+'" height="'+f(nh)+'" fill="#e67e22"/>'+nla.map(function(z, zi){ var av = nw - nf*0.4, ta = z.length*0.56*nf > av ? ' textLength="'+f(av)+'" lengthAdjust="spacingAndGlyphs"' : ''; return '<text x="'+f(x0+nf*0.2)+'" y="'+f(yy+nf*1.25*(zi+1))+'" font-size="'+f(nf)+'" font-weight="700" fill="#fff"'+ta+'>'+esc(z)+'</text>'; }).join(''); })()+'</g>'); }

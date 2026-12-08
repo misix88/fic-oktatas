@@ -995,6 +995,9 @@ def test_box_sheet_nav_and_toolbar(browser):
     assert pg.inner_text('#beI') == '3/4'
     pg.click('#beN2'); pg.wait_for_timeout(100)
     assert pg.inner_text('#beH').startswith('BABIT')
+    # a kiemelés követi a kiválasztást: doboz keret, vezetővonal, pont gyűrű, a többi doboz halványabb
+    sel = pg.evaluate("(() => { const g = [...document.querySelectorAll('#map g.bx.sel')]; return [g.length, g.length ? /BABIT/.test(g[0].textContent) : false, document.querySelectorAll('#map .ptsel').length, document.querySelectorAll('#map line.ldsel').length, getComputedStyle(document.querySelector('#map g.bx:not(.sel)')).opacity]; })()")
+    assert sel[:4] == [1, True, 1, 1] and float(sel[4]) < 0.8, sel
     pg.click('#beN2'); pg.wait_for_timeout(100)
     assert pg.inner_text('#beH').startswith('PARAK')
     pg.keyboard.press('ArrowLeft'); pg.wait_for_timeout(100)
