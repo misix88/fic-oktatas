@@ -875,6 +875,71 @@ def test_sun_box_and_austrian_dynamic_units(browser):
     assert not errs
 
 
+def test_simple_view_and_touch(browser):
+    """Egyszerűsített nézet (kapcsoló, megjegyzi, visszaállít) és iPad-érintés: koppintás = adatlap, gyors húzás = térkép, hosszú nyomás = doboz mozgatása."""
+    pg, errs = open_page(browser)
+    n0 = pg.evaluate("Object.keys(window.__cf.st.layers).filter(k => window.__cf.st.layers[k]).length")
+    pg.click('#zsimp')
+    pg.wait_for_timeout(400)
+    assert pg.evaluate("document.body.classList.contains('simple') && window.__simple()")
+    assert pg.locator('#z3d').is_hidden() and pg.locator('#zq').is_hidden()
+    on = pg.evaluate("Object.keys(window.__cf.st.layers).filter(k => window.__cf.st.layers[k]).sort().join(',')")
+    assert on == 'as_HU,boxes,countries,hufir,mark,ptlab', on
+    assert pg.evaluate("[...document.querySelectorAll('#map text')].every(t => t.textContent !== 'MIN IFR')")
+    pg.reload()
+    pg.wait_for_timeout(2500)
+    assert pg.evaluate("window.__simple()")
+    pg.click('#zsimp')
+    pg.wait_for_timeout(400)
+    assert not pg.evaluate("window.__simple()")
+    assert pg.evaluate("Object.keys(window.__cf.st.layers).filter(k => window.__cf.st.layers[k]).length") == n0
+    assert not errs
+    pg.close()
+    # érintés (iPad-emuláció)
+    ctx = browser.b.new_context(viewport={'width': 1194, 'height': 834}, has_touch=True, is_mobile=False, device_scale_factor=1)
+    ctx.add_init_script(SKIP_WELCOME)
+    pg = ctx.new_page()
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(BASE)
+    pg.evaluate("localStorage.clear()")
+    pg.reload()
+    pg.wait_for_timeout(3000)
+    cdp = ctx.new_cdp_session(pg)
+    def touch(t, x=0, y=0):
+        cdp.send('Input.dispatchTouchEvent', {'type': t, 'touchPoints': [] if t == 'touchEnd' else [{'x': x, 'y': y}]})
+    def boxc():
+        return pg.evaluate("(() => { const g = [...document.querySelectorAll('#map g.bx')].find(g => /VAMOG/.test(g.textContent)); const r = g.getBoundingClientRect(); return [r.x + r.width/2, r.y + r.height*0.7]; })()")
+    x, y = boxc()
+    touch('touchStart', x, y); pg.wait_for_timeout(60); touch('touchEnd'); pg.wait_for_timeout(500)
+    assert pg.evaluate("document.getElementById('boxEd') && document.getElementById('boxEd').style.display === 'block'")
+    assert pg.locator('#admModal').count() == 0 or pg.locator('#admModal').is_hidden()
+    pg.evaluate("document.getElementById('beX').click()")
+    # gyors húzás üres térképrészen: a nézet elmozdul, semmi nem kerül át
+    pg.evaluate("(() => { const v = window.__curView(); window.__setView([v[0]+v[2]*0.1, v[1]+v[3]*0.1, v[2]*0.6, v[3]*0.6]); })()")
+    pg.wait_for_timeout(300)
+    v0 = pg.evaluate("window.__curView()")
+    l0 = pg.evaluate("JSON.stringify(window.__cf.st.layout)")
+    touch('touchStart', 800, 500)
+    for k in range(1, 8):
+        touch('touchMove', 800 + k*15, 500 + k*5)
+        pg.wait_for_timeout(16)
+    touch('touchEnd'); pg.wait_for_timeout(300)
+    assert pg.evaluate("window.__curView()") != v0
+    assert pg.evaluate("JSON.stringify(window.__cf.st.layout)") == l0
+    # hosszú nyomás + húzás: a doboz áthelyeződik
+    pg.click('#zres'); pg.wait_for_timeout(300)
+    x, y = boxc()
+    touch('touchStart', x, y); pg.wait_for_timeout(650)
+    for k in range(1, 11):
+        touch('touchMove', x + k*12, y + k*10)
+        pg.wait_for_timeout(16)
+    touch('touchEnd'); pg.wait_for_timeout(500)
+    assert pg.evaluate("!!window.__cf.st.layout.VAMOG")
+    assert not errs
+    ctx.close()
+
+
 def test_traffic_situations_in_trainer(browser):
     """Különböző jellegű forgalom a forgalmi tájékoztatás gyakorlóban (előző, előtted haladó, lassú, gyors, ismeretlen)."""
     pg, errs = open_page(browser, '#forgalom')
