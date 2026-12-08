@@ -934,11 +934,18 @@ def test_simple_view_and_touch(browser):
     pg.wait_for_timeout(300)
     v0 = pg.evaluate("window.__curView()")
     l0 = pg.evaluate("JSON.stringify(window.__cf.st.layout)")
-    touch('touchStart', 800, 500)
-    for k in range(1, 8):
-        touch('touchMove', 800 + k*15, 500 + k*5)
-        pg.wait_for_timeout(16)
-    touch('touchEnd'); pg.wait_for_timeout(300)
+    free = pg.evaluate("""(() => { const out = []; for (let y = 300; y <= 700 && out.length < 3; y += 40) for (let x = 500; x <= 1000 && out.length < 3; x += 40) {
+        const e = document.elementFromPoint(x, y); if (!e || !e.closest('#map') || e.closest('g.bx') || /plab|dlab|hdr|cell/.test(e.getAttribute('class') || '')) continue;
+        const e2 = document.elementFromPoint(x + 105, y + 35); if (e2 && (e2.closest('g.bx') || /plab|dlab|hdr/.test(e2.getAttribute('class') || ''))) continue; out.push([x, y]); } return out; })()""")
+    assert free, 'nincs szabad térképrész'
+    for (sx, sy) in free:
+        touch('touchStart', sx, sy); pg.wait_for_timeout(30)
+        for k in range(1, 8):
+            touch('touchMove', sx + k*15, sy + k*5)
+            pg.wait_for_timeout(30)
+        touch('touchEnd'); pg.wait_for_timeout(400)
+        if pg.evaluate("window.__curView()") != v0:
+            break
     assert pg.evaluate("window.__curView()") != v0
     assert pg.evaluate("JSON.stringify(window.__cf.st.layout)") == l0
     # hosszú nyomás + húzás: a doboz áthelyeződik
@@ -973,6 +980,27 @@ def test_box_sheet_fits_and_fullscreen(browser):
     assert pg.evaluate("document.getElementById('boxEd').classList.contains('befs')")
     pg.click('#beF'); pg.wait_for_timeout(100)
     assert not pg.evaluate("document.getElementById('boxEd').classList.contains('befs')")
+    assert not errs
+    pg.close()
+
+
+def test_box_sheet_nav_and_toolbar(browser):
+    """Az adatlap nem kerül a vezérlősáv alá; ‹ › nyíllal az ország pontjai a határ mentén léptethetők."""
+    pg, errs = open_page(browser, '', w=956, h=440)
+    assert pg.evaluate("window.__beSeq('Austria')") == ['GOTAR', 'SUNIS', 'ADGOH', 'SASAL', 'STEIN', 'ARSIN', 'SOPRO', 'ABETI', 'PESAT', 'BEGLA', 'GASNA', 'NATEX']
+    assert pg.evaluate("window.__beSeq('Serbia')") == ['PARAK', 'KEROP', 'TONDO', 'BABIT']
+    pg.evaluate("window.__boxEd('TONDO')"); pg.wait_for_timeout(150)
+    r = pg.evaluate("(() => { const a = document.getElementById('boxEd').getBoundingClientRect(), z = document.getElementById('zoomui').getBoundingClientRect(); return [a.top, a.bottom, a.left, a.right, z.bottom, z.left, z.right]; })()")
+    assert r[1] <= 440 and (r[0] >= r[4] or r[2] >= r[6] or r[3] <= r[5]), r
+    assert pg.inner_text('#beI') == '3/4'
+    pg.click('#beN2'); pg.wait_for_timeout(100)
+    assert pg.inner_text('#beH').startswith('BABIT')
+    pg.click('#beN2'); pg.wait_for_timeout(100)
+    assert pg.inner_text('#beH').startswith('PARAK')
+    pg.keyboard.press('ArrowLeft'); pg.wait_for_timeout(100)
+    assert pg.inner_text('#beH').startswith('BABIT')
+    pg.evaluate("window.__boxEd('DIMLO')"); pg.wait_for_timeout(100)
+    assert pg.locator('#beL').count() == 0
     assert not errs
     pg.close()
 

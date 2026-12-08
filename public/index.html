@@ -61,11 +61,11 @@ details.sec[data-k="Közös mentés"] { display:none; }
   #ctl input[type=range] { height:34px; }
   details.sec > summary { padding-top:12px; padding-bottom:12px; }
   #boxEd button { min-height:44px; padding:0 12px; font-size:15px; }
-  #boxEd #beX, #boxEd #beF { min-width:44px; }
+  #boxEd #beX, #boxEd #beF, #boxEd #beL, #boxEd #beN2 { min-width:44px; }
   #boxEd input[type=range] { height:34px; }
   #sunbx { font-size:13px !important; padding:6px 10px !important; }
 }
-#boxEd.befs { left:0 !important; top:0 !important; right:0 !important; bottom:0 !important; width:100vw !important; height:100dvh; max-height:none !important; border-radius:0 !important; border:0 !important; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); box-sizing:border-box; }
+#boxEd.befs { z-index:2147483000 !important; left:0 !important; top:0 !important; right:0 !important; bottom:0 !important; width:100vw !important; height:100dvh; max-height:none !important; border-radius:0 !important; border:0 !important; padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); box-sizing:border-box; }
 #boxEd.befs #beH { border-radius:0 !important; }
 #boxEd.befs > div:last-child { max-width:900px; margin:0 auto; font-size:15px; }
 details.lg { margin:6px 0; border:1px solid #d5dbe3; border-radius:6px; padding:3px 7px; background:#fafbfc; }
@@ -3694,7 +3694,7 @@ function setupEdit(){
     var w = document.getElementById('boxEd');
     if (!w) {
       w = document.createElement('div'); w.id = 'boxEd';
-      w.style.cssText = 'position:fixed;right:14px;bottom:14px;width:min(430px,94vw);z-index:9100;background:#fff;color:#1b2631;border:1px solid #9fb3c4;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.35);font:13px system-ui,sans-serif;max-height:calc(100dvh - 20px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch';
+      w.style.cssText = 'position:fixed;right:14px;bottom:14px;width:min(430px,94vw);z-index:9550;background:#fff;color:#1b2631;border:1px solid #9fb3c4;border-radius:10px;box-shadow:0 8px 28px rgba(0,0,0,.35);font:13px system-ui,sans-serif;max-height:calc(100dvh - 20px);overflow:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch';
       document.body.appendChild(w);
       if (localStorage.getItem('ficBeFs') === '1') w.classList.add('befs');
       addEventListener('resize', function(){ beFit(w); }); addEventListener('orientationchange', function(){ setTimeout(function(){ beFit(w); }, 300); });
@@ -3702,13 +3702,15 @@ function setupEdit(){
     var c = D.col[p.nb] || '#1f4e79', rows = rowsOf(p), k = bszOf(p), H = esc(p.name);
     var vrr = vrows(p).slice(); if (st.stackUp && vrr.length > 1) vrr.reverse(); var lm = (function(h){ var m = /^#?([0-9a-f]{6})$/i.exec(h || ''); if (!m) return 0; var n = parseInt(m[1], 16); return 0.2126*(n >> 16 & 255)/255 + 0.7152*(n >> 8 & 255)/255 + 0.0722*(n & 255)/255; })(c), ptx = lm > 0.42 ? '#111' : '#fff';
     function tbl(){ return vrr.map(function(o2){ var r = o2.r; return '<tr><td style="padding:6px 8px;border-bottom:1px solid #d5dde5;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums lining-nums">'+esc(String(r[0] || '').replace(/\s*[–-]$/, '\u2009↑').replace(/\s*[–-]\s*/g, '\u2009–\u2009'))+'</td><td style="padding:6px 8px;border-bottom:1px solid #d5dde5;font-size:15px;font-weight:700;color:#2b3640;overflow-wrap:break-word">'+esc(r[1] || '').replace(/\//g, '/\u200b')+'</td><td style="padding:6px 4px;border-bottom:1px solid #d5dde5;text-align:right;white-space:nowrap">'+String(r[2] || '').split(/\s*\/\s*/).map(function(fq){ return '<span style="display:block;width:max-content;margin:1px 0 1px auto;background:'+c+';color:'+ptx+';border-radius:6px;padding:2px 8px;font-size:18px;font-weight:800;font-variant-numeric:tabular-nums lining-nums">'+esc(fq)+'</span>'; }).join('')+'</td></tr>'; }).join('') + '<tr><td style="padding:6px 8px;font-size:12px;font-weight:800;color:#44515c;white-space:nowrap">MIN IFR</td><td colspan="2" style="padding:4px 4px"><input id="beM" type="text"'+(ADM.on ? '' : ' readonly title="Szerkesztéshez oldd fel a menüben (Admin)"')+' value="'+esc(minMan(p))+'" placeholder="'+esc(amaAt(p.y, p.x/D.KX) ? 'AMA '+amaAt(p.y, p.x/D.KX)+' ft (üresen hagyva ez látszik)' : 'pl. 3000 ft / FL060')+'" style="width:100%;box-sizing:border-box;font-size:18px;font-weight:800;padding:4px 8px;border:1px dashed #8a97a3;border-radius:6px;background:#f7f9fb"></td></tr>'; }
-    w.innerHTML = '<div id="beH" style="position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:7px 10px;background:'+c+';color:#fff;border-radius:9px 9px 0 0;cursor:move;touch-action:none;user-select:none"><b style="flex:1;font-size:16px">'+H+' <small style="opacity:.85;font-weight:400">'+esc(p.role)+' · '+esc(CNAME[p.nb] || p.nb)+'</small></b><button id="beF" style="background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:6px;padding:3px 9px;cursor:pointer;font-size:15px" title="Teljes képernyő be/ki">⛶</button><button id="beX" style="background:#c0392b;color:#fff;border:0;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:14px" title="Bezár">✕</button></div>'
+    w.innerHTML = '<div id="beH" style="position:sticky;top:0;z-index:1;display:flex;align-items:center;gap:8px;padding:7px 10px;background:'+c+';color:#fff;border-radius:9px 9px 0 0;cursor:move;touch-action:none;user-select:none"><b style="flex:1;font-size:16px">'+H+' <small style="opacity:.85;font-weight:400">'+esc(p.role)+' · '+esc(CNAME[p.nb] || p.nb)+'</small></b>'+(function(){ var sq = beSeq(p); if (sq.length < 2) return ''; var bs = 'background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:6px;padding:3px 10px;cursor:pointer;font-size:17px;line-height:1'; return '<button id="beL" style="'+bs+'" title="Előző pont az ország mentén (←)" aria-label="Előző pont">‹</button><small id="beI" style="opacity:.9;font-variant-numeric:tabular-nums;white-space:nowrap">'+(sq.indexOf(p)+1)+'/'+sq.length+'</small><button id="beN2" style="'+bs+'" title="Következő pont az ország mentén (→)" aria-label="Következő pont">›</button>'; })()+'<button id="beF" style="background:rgba(255,255,255,.22);color:#fff;border:1px solid rgba(255,255,255,.6);border-radius:6px;padding:3px 9px;cursor:pointer;font-size:15px" title="Teljes képernyő be/ki">⛶</button><button id="beX" style="background:#c0392b;color:#fff;border:0;border-radius:6px;padding:3px 9px;cursor:pointer;font-size:14px" title="Bezár">✕</button></div>'
       + '<div style="padding:10px 12px"><table style="border-collapse:collapse;width:100%;table-layout:auto">'+tbl()+'</table><div style="overflow-wrap:anywhere">'+ptInfo(p, 1)+'</div>'
       + '<div style="margin-top:10px'+(ADM.on ? '' : ';display:none')+'"><label style="display:block;font-size:12px">Ennek a doboznak a mérete (a globális csúszkához képest) <b id="beV">'+k.toFixed(2)+'×</b></label>'
       + '<div style="display:flex;gap:8px;align-items:center"><input type="range" id="beK" min="0.3" max="4" step="0.05" value="'+k+'" style="flex:1"><input type="number" id="beN" min="0.3" max="4" step="0.05" value="'+k.toFixed(2)+'" style="width:64px;padding:3px"></div></div>'
       + '<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:8px"><button id="beR"'+(ADM.on ? '' : ' style="display:none"')+'>↺ alapméret</button><button id="beZ">🔍 Ráközelítés a ponthoz</button><button id="beP">ⓘ Pont infó</button></div></div>';
     w.style.display = 'block'; w.scrollTop = 0; beFit(w);
     var hd = document.getElementById('beH'), dr2 = null;
+    (function(){ var sq = beSeq(p), i = sq.indexOf(p), go = function(d){ boxEd(sq[(i + d + sq.length) % sq.length]); }, bl = document.getElementById('beL'), bn = document.getElementById('beN2');
+      if (bl) bl.onclick = function(){ go(-1); }; if (bn) bn.onclick = function(){ go(1); }; w.__nav = sq.length > 1 ? go : null; })();
     document.getElementById('beF').onclick = function(){ var on = !w.classList.contains('befs'); w.classList.toggle('befs', on); try { localStorage.setItem('ficBeFs', on ? '1' : '0'); } catch(e){} beFit(w); };
     document.getElementById('beX').onclick = function(){ w.style.display = 'none'; X.selBox = null; X.hl = null; render(); };
     hd.addEventListener('pointerdown', function(e){ if (e.target.closest('button') || w.classList.contains('befs')) return; var r = w.getBoundingClientRect(); dr2 = { dx:e.clientX - r.left, dy:e.clientY - r.top }; hd.setPointerCapture(e.pointerId); });
@@ -3727,9 +3729,24 @@ function setupEdit(){
     document.getElementById('beP').onclick = function(){ X.pick = { x:p.x, y:p.y }; var bx = document.getElementById('info'); if (bx) { bx.innerHTML = infoAt({ x:p.x, y:p.y }); } if (typeof infoPop === 'function') infoPop(document.getElementById('info').innerHTML); render(); };
   }
   /* az adatlap mindig a képernyőn belül marad (a bezárás gomb mindig elérhető) */
-  function beFit(w){ if (!w || w.style.display === 'none' || w.classList.contains('befs')) return; var r = w.getBoundingClientRect(), W = innerWidth, H = innerHeight;
-    if (r.left >= 0 && r.top >= 0 && r.right <= W && r.bottom <= H) return;
-    w.style.left = Math.max(4, Math.min(W - r.width - 4, r.left))+'px'; w.style.top = Math.max(4, Math.min(H - r.height - 4, r.top))+'px'; w.style.right = 'auto'; w.style.bottom = 'auto'; }
+  function beFit(w){ if (!w || w.style.display === 'none') return; w.style.maxHeight = ''; if (w.classList.contains('befs')) return; var W = innerWidth, H = innerHeight, top0 = 4;
+    /* a vezérlősáv (zoom, Egyszerű, 3D…) ne takarja: ha vízszintesen fedik egymást, az adatlap a sáv alá kerül */
+    var z = document.getElementById('zoomui'), r = w.getBoundingClientRect();
+    if (z && z.offsetParent !== null) { var zr = z.getBoundingClientRect(); if (zr.bottom > 0 && zr.top < H*0.5 && zr.left < r.right && zr.right > r.left) top0 = Math.max(top0, zr.bottom + 6); }
+    w.style.maxHeight = Math.max(160, H - top0 - 6)+'px'; r = w.getBoundingClientRect();
+    if (r.left >= 0 && r.top >= top0 && r.right <= W && r.bottom <= H) return;
+    w.style.left = Math.max(4, Math.min(W - r.width - 4, r.left))+'px'; w.style.top = Math.max(top0, Math.min(H - r.height - 4, r.top))+'px'; w.style.right = 'auto'; w.style.bottom = 'auto'; }
+  /* az adott ország pontjai a magyar határ mentén, az óramutató járása szerinti körbejárási sorrendben (a határvonal legközelebbi pontja szerint), a legnagyobb hézagnál kezdve */
+  var BESEQ = {};
+  function beSeq(p){ if (BESEQ[p.nb]) return BESEQ[p.nb]; var ring = ((D.countries || {}).Hungary || [[]]).reduce(function(m, r){ return r.length > m.length ? r : m; }, []), n = ring.length, A = 0;
+    for (var i = 0; i < n; i++) { var u = ring[i], v = ring[(i+1) % n]; A += u[0]*v[1] - v[0]*u[1]; }
+    var pos = function(q){ if (!n) return Math.atan2(q.x, q.y); var bi = 0, bd = 1e18; for (var i = 0; i < n; i++) { var d = Math.pow(ring[i][0]-q.x, 2) + Math.pow(ring[i][1]-q.y, 2); if (d < bd) { bd = d; bi = i; } } return A > 0 ? n-1-bi : bi; };
+    var a = D.pts.filter(function(q){ return q.nb === p.nb; }).map(function(q){ return { q:q, g:pos(q) }; }).sort(function(u, v){ return u.g - v.g || (u.q.name < v.q.name ? -1 : 1); });
+    var L = n || 2*Math.PI, gi = 0, gm = -1; a.forEach(function(o, i){ var nx = a[(i+1) % a.length], gap = a.length === 1 ? L : (nx.g - o.g + L) % L; if (gap > gm) { gm = gap; gi = (i+1) % a.length; } });
+    BESEQ[p.nb] = a.slice(gi).concat(a.slice(0, gi)).map(function(o){ return o.q; }); return BESEQ[p.nb]; }
+  window.__beSeq = function(nb){ var p = D.pts.filter(function(q){ return q.nb === nb; })[0]; return p ? beSeq(p).map(function(q){ return q.name; }) : []; };
+  addEventListener('keydown', function(e){ var w = document.getElementById('boxEd'); if (!w || w.style.display === 'none' || !w.__nav || /INPUT|TEXTAREA|SELECT/.test((document.activeElement || {}).tagName || '') || document.activeElement && document.activeElement.isContentEditable) return;
+    if (e.key === 'ArrowLeft') { w.__nav(-1); e.preventDefault(); } else if (e.key === 'ArrowRight') { w.__nav(1); e.preventDefault(); } });
   window.__boxEd = function(n){ var p = D.pts.filter(function(q){ return q.name === n; })[0]; if (p) boxEd(p); };
   function keyOf(kind, p){ return kind === 'lab' ? 'L:' + p.name : p.name; }
   svgEl.addEventListener('contextmenu', function(ev){ ev.preventDefault(); });
