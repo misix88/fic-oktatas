@@ -372,7 +372,9 @@ def test_traffic_info_drill(browser):
             pg.click('g.cb[data-cl="%d"]' % c['cl'])
             pg.click('.tich[data-g=alt] button[data-v="%d"]' % c['talt'])
             pg.click('.tich[data-g=dir] button[data-v="%s"]' % c['dir'])
-            pg.click('.tich[data-g=typ] button[data-v="%s"]' % c['tac'][0])
+            if c.get('ex'):
+                pg.click('.tich[data-g=ex] button[data-v="%s"]' % c['ex'])
+            pg.click('.tich[data-g=typ] button[data-v="%s"]' % ('UNK' if c.get('unk') else c['tac'][0]))
             if i % 2:
                 pg.click('.tich[data-g=dm] button[data-v="%d"]' % max(1, round(c['cpa']['t'])))
             else:
@@ -381,7 +383,7 @@ def test_traffic_info_drill(browser):
                 pg.click('.tich[data-g=vt] button[data-v="%s"]' % c['vt'])
             ph = pg.inner_text('#tiPh')
             # sorrend: óraállás, magasság, jelleg, típus, távolság, (emelkedik/süllyed)
-            assert ph.index("O'CLOCK") < ph.index('FEET') < ph.index(c['tac'][1]) < ph.rindex('MI'), ph
+            assert ph.index("O'CLOCK") < ph.index('FEET') < ph.index('UNKNOWN' if c.get('unk') else c['tac'][1]) < ph.rindex('MI'), ph
         pg.keyboard.press('Enter')
         pg.wait_for_timeout(150)
         assert pg.locator('.tirs .n').count() == 0
@@ -415,7 +417,7 @@ def test_traffic_info_hard_multi(browser):
     pg.click('#tiGo')
     for task in range(2):
         pg.wait_for_timeout(150)
-        s = pg.evaluate("window.__tiSet().map(z => ({ cl:z.cl, d:z.d, dir:z.dir, talt:z.talt, vt:z.vt, typ:z.tac[0], nm:z.tac[1], t:z.cpa.t, tcs:z.tcs }))")
+        s = pg.evaluate("window.__tiSet().map(z => ({ cl:z.cl, d:z.d, dir:z.dir, talt:z.talt, vt:z.vt, typ:z.tac[0], nm:z.tac[1], t:z.cpa.t, tcs:z.tcs, ex:z.ex || '' }))")
         assert len(s) >= 2 and pg.locator('.tinc').count() == 0
         sol = sorted(range(len(s)), key=lambda i: s[i]['t'])
         order = sol if task == 0 else list(reversed(sol))
@@ -426,6 +428,8 @@ def test_traffic_info_hard_multi(browser):
             pg.click('g.cb[data-cl="%d"]' % z['cl'])
             pg.click('.tich[data-g=alt] button[data-v="%d"]' % z['talt'])
             pg.click('.tich[data-g=dir] button[data-v="%s"]' % z['dir'])
+            if z['ex']:
+                pg.click('.tich[data-g=ex] button[data-v="%s"]' % z['ex'])
             pg.click('.tich[data-g=typ] button[data-v="%s"]' % z['typ'])
             pg.click('.tich[data-g=d] button[data-v="%d"]' % round(z['d']))
             if z['vt'] != 'lvl':
@@ -871,31 +875,51 @@ def test_sun_box_and_austrian_dynamic_units(browser):
     assert not errs
 
 
-def test_traffic_situations_module(browser):
-    pg, errs = open_page(browser)
-    pg.wait_for_function("typeof window.ficTsOpen === 'function'", timeout=15000)
-    # minden feladattípus 150-szer: a helyes válasz létezik, a lehetőségek egyediek
-    bad = pg.evaluate("""() => { const G = window.__tsGen, out = [];
-      for (const k of Object.keys(G)) for (let i = 0; i < 150; i++) { const q = G[k]();
-        if (!(q.ok >= 0 && q.ok < q.opts.length)) out.push(k + ':ok'); if (new Set(q.opts).size !== q.opts.length) out.push(k + ':dup'); if (q.opts.length < 3) out.push(k + ':n'); }
-      return out.slice(0, 5); }""")
-    assert bad == []
-    assert pg.evaluate("window.__tsCat.length") >= 14
-    pg.evaluate("window.ficTsOpen('cat')")
-    pg.wait_for_selector('#tsBox .tsi')
-    assert pg.locator('#tsBox .tsi').count() == pg.evaluate("window.__tsCat.length")
-    assert 'OVERTAKING' in pg.inner_text('#tsBox')
-    pg.click('#tsGo2')
-    pg.select_option('#tsN', '5')
-    pg.click('#tsGo')
+def test_traffic_situations_in_trainer(browser):
+    """Különböző jellegű forgalom a forgalmi tájékoztatás gyakorlóban (előző, előtted haladó, lassú, gyors, ismeretlen)."""
+    pg, errs = open_page(browser, '#forgalom')
+    pg.wait_for_selector('#tiGo')
+    st = pg.evaluate("""(() => { const out = {}, bad = [];
+      for (const s of ['ovt', 'pre', 'slow', 'fast', 'unk']) { let ok = 0;
+        for (let i = 0; i < 60; i++) { const g = window.__tiGen(2, null, false, 9500, null, null, s); if (!g) continue;
+          const conf = g.cpa.t > 0.8 && g.cpa.t < 6 && g.cpa.d < 2; if (!conf) bad.push(s + ':conf');
+          const good = s === 'ovt' ? g.ex === 'ovt' && g.dir === 'same' && g.cl >= 4 && g.cl <= 8 && g.tgs > g.ogs
+            : s === 'pre' ? g.dir === 'same' && (g.cl >= 11 || g.cl <= 1) && g.tgs < g.ogs && g.ex !== 'ovt'
+            : s === 'slow' ? g.ex === 'slow' && g.tgs / g.ogs <= 0.5
+            : s === 'fast' ? g.ex === 'fast' && g.tgs / g.ogs >= 2
+            : g.unk && g.tcs === '7000';
+          if (good && g.sit === s) ok++; }
+        out[s] = ok; }
+      for (let i = 0; i < 300; i++) { const g = window.__tiGen(2); const r = g.tgs / g.ogs;
+        const want = g.dir === 'same' && g.cl >= 4 && g.cl <= 8 ? 'ovt' : r <= 0.5 ? 'slow' : r >= 2 ? 'fast' : '';
+        if (!g.nc && (g.ex || '') !== want) bad.push('ex'); }
+      return { out, bad: bad.slice(0, 5) }; })()""")
+    assert st['bad'] == [], st
+    assert all(v >= 50 for v in st['out'].values()), st
+    # a külön modul megszűnt
+    assert pg.evaluate("typeof window.ficTsOpen") == 'undefined'
+    assert pg.locator('#tiTs').count() == 0
+    assert 'OVERTAKING' in pg.inner_text('#tiBox')
+    pg.select_option('#tiN', '5')
+    pg.click('#tiGo')
+    pg.wait_for_selector('.tich[data-g=ex] button')
+    assert pg.locator('.tich[data-g=ex] button').count() == 3
+    assert pg.locator('.tich[data-g=typ] button[data-v=UNK]').count() == 1
+    # helyes válasz megadása a kiegészítővel együtt → 100%
     for i in range(5):
-        pg.wait_for_selector('#tsBox .tso button')
-        ok = pg.evaluate("window.__tsState().Q.ok")
-        pg.locator('#tsBox .tso button').nth(ok).click()
-        pg.click('#tsNx')
+        c = pg.evaluate("(() => { const z = window.__tiCur(); return { nc: !!z.nc, cl: z.cl, alt: z.talt, dir: z.dir, ex: z.ex || '', typ: z.unk ? 'UNK' : z.tac[0], d: Math.max(1, Math.min(10, Math.round(z.d))), vt: z.vt }; })()")
+        if c['nc']:
+            pg.click('.tich[data-g=nc] button')
+        else:
+            pg.click(f"g.cb[data-cl='{c['cl']}']")
+            for g in ('alt', 'dir', 'ex', 'typ', 'd', 'vt'):
+                v = c[g]
+                if g == 'ex' and not v or g == 'vt' and v == 'lvl':
+                    continue
+                pg.click(f".tich[data-g={g}] button[data-v='{v}']")
+        pg.click('#tiChk')
+        pg.click('#tiChk')
     pg.wait_for_selector('text=Eredmény: 100%')
-    pg.keyboard.press('Escape')
-    assert pg.evaluate("!document.getElementById('tsBox')")
     assert not errs
 
 
