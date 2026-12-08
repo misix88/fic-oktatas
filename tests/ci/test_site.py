@@ -954,6 +954,50 @@ def test_simple_view_and_touch(browser):
     ctx.close()
 
 
+def test_box_sheet_fits_and_fullscreen(browser):
+    """A doboz-adatlap mindig a képernyőn belül marad, és teljes képernyőre nyitható."""
+    pg, errs = open_page(browser, '')
+    pg.set_viewport_size({'width': 1024, 'height': 520})
+    pg.wait_for_timeout(500)
+    for n in ['STEIN', 'DIMLO', 'TONDO', 'VAMOG']:
+        pg.evaluate("n => window.__boxEd(n)", n); pg.wait_for_timeout(150)
+        r = pg.evaluate("(() => { const a = document.getElementById('boxEd').getBoundingClientRect(), x = document.getElementById('beX').getBoundingClientRect(); return [a.top, a.bottom, a.left, a.right, x.top, x.bottom]; })()")
+        assert r[0] >= 0 and r[1] <= 520 and r[2] >= 0 and r[3] <= 1024, (n, r)
+        assert r[4] >= 0 and r[5] <= 520, (n, r)
+    pg.click('#beF'); pg.wait_for_timeout(150)
+    r = pg.evaluate("(() => { const a = document.getElementById('boxEd').getBoundingClientRect(); return [a.left, a.top, a.width, a.height]; })()")
+    assert r[0] == 0 and r[1] == 0 and r[2] >= 1000 and r[3] >= 515, r
+    pg.click('#beX'); pg.wait_for_timeout(100)
+    assert pg.evaluate("document.getElementById('boxEd').style.display") == 'none'
+    pg.evaluate("window.__boxEd('VAMOG')"); pg.wait_for_timeout(100)
+    assert pg.evaluate("document.getElementById('boxEd').classList.contains('befs')")
+    pg.click('#beF'); pg.wait_for_timeout(100)
+    assert not pg.evaluate("document.getElementById('boxEd').classList.contains('befs')")
+    assert not errs
+    pg.close()
+
+
+def test_direction_rules_in_trainer(browser):
+    """Azonos irány csak legfeljebb 5° eltérésnél; keresztezésnél mindig mindkét irány választható."""
+    pg, errs = open_page(browser, '#forgalom')
+    pg.wait_for_selector('#tiGo')
+    r = pg.evaluate("""(() => { const o = { n: 0, bad: [], dirs: {} };
+      for (let i = 0; i < 240; i++) { const s = [null, null, 'ovt', 'pre', 'slow', 'fast'][i % 6];
+        const c = window.__tiGen(1 + i % 3, null, null, 9500, null, [], s); if (!c) continue; o.n++; o.dirs[c.dir] = 1;
+        if (c.dir === 'same' && Math.abs(c.dl) > 5) o.bad.push('same ' + c.dl);
+        if (c.dir !== 'same' && Math.abs(c.dl) <= 5) o.bad.push('notsame ' + c.dl);
+        const jl = window.__tiJl(c), d = jl.filter(x => x[0] === 'dir').map(x => x[1]);
+        if (jl.length !== 6) o.bad.push('len');
+        if (d.includes('l2r') !== d.includes('r2l')) o.bad.push('cross ' + d.join(','));
+        if (!d.includes(c.dir)) o.bad.push('nodir'); }
+      return o; })()""")
+    assert r['n'] >= 220, r
+    assert not r['bad'], r['bad'][:5]
+    assert set(r['dirs']) == {'same', 'opp', 'l2r', 'r2l'}, r['dirs']
+    assert not errs
+    pg.close()
+
+
 def test_traffic_situations_in_trainer(browser):
     """Különböző jellegű forgalom a forgalmi tájékoztatás gyakorlóban (előző, előtted haladó, lassú, gyors, ismeretlen)."""
     pg, errs = open_page(browser, '#forgalom')
