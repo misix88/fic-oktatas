@@ -910,3 +910,25 @@ def test_hems_matias_extras(browser):
     pg.fill('#q', 'XKKR')
     pg.wait_for_function("document.getElementById('qres').textContent.indexOf('XKKR') >= 0", timeout=10000)
     assert not errs
+
+
+def test_colleague_feedback_dec08(browser):
+    pg, errs = open_page(browser)
+    pg.wait_for_function("window.__edu && window.RT", timeout=15000)
+    w = pg.evaluate("fetch('water2.json').then(r => r.json()).then(j => j.lakes.some(l => l.n === 'Velencei-tó'))")
+    assert w
+    hr = pg.evaluate("fetch('hu_roads.json').then(r => r.json()).then(j => j.r.filter(x => x.t !== '1').map(x => x.n))")
+    assert 'M1' in hr and 'M0' in hr
+    # útvonal: eljárás a tervben
+    pg.wait_for_function("document.querySelector('#prcB input')", timeout=15000)
+    pg.evaluate("window.__edu.rtLoad('IFR N0120A050 LHPR VAMOG1W VAMOG DCT LHBP', 'da62')")
+    pg.wait_for_timeout(500)
+    n = pg.evaluate("RT.pts.length"); names = pg.evaluate("RT.pts.map(p => p.nm).join(' ')")
+    assert n >= 4 and 'PR201' in names and not any('VAMOG1W' in x for x in pg.evaluate("RT.warn"))
+    # koordinációs adatlap gomb csak oktató módban
+    pg.wait_for_timeout(1500)
+    vis = pg.evaluate("[...document.querySelectorAll('.rtco')].filter(b => b.offsetParent).length")
+    assert vis == 0
+    # rétegcsoportonkénti Mind be / Mind ki
+    assert pg.locator('.lyab').count() >= 3
+    assert not errs
