@@ -90,9 +90,10 @@ var L = [
     ['A gyakorlóban az óraállás a saját gép haladási irányához viszonyított irány: 12 óra előre, 3 óra jobbra.', APP],
     ['A gyakorló elemsorrendje: óraállás, magasság, jelleg, típus, távolság (NM vagy perc), emelkedik/süllyed, ha releváns. Az ICAO-minta a távolságot közvetlenül az óraállás után hozza.', D4444],
     ['Kitérési elsőbbség: a motoros, levegőnél nehezebb légijármű kitér a léghajó, a vitorlázó és a ballon elől.', SERA],
-    ['A QDM-mérővel (Q billentyű) két gép távolsága és iránya mérhető feladat közben.', APP]
+    ['A QDM-mérővel (Q billentyű) két gép távolsága és iránya mérhető feladat közben.', APP],
+    ['A SERA szerinti kiegészítő elemek: UNKNOWN, SLOW MOVING, FAST MOVING, CLOSING, OPPOSITE (vagy SAME) DIRECTION, OVERTAKING, CROSSING LEFT TO RIGHT (vagy RIGHT TO LEFT), típus, magasság, CLIMBING (vagy DESCENDING). A PARALLEL, a CONVERGING és a DIVERGING nem szabványos kulcsszó.', ['AMC1 SERA.14001, 1. függelék 2.1.8', 'https://www.easa.europa.eu/en/document-library/easy-access-rules/online-publications/easy-access-rules-standardised-european']]
    ],
-   act:[['📡 Forgalmi tájékoztatás gyakorló', 'ti']],
+   act:[['📡 Forgalmi tájékoztatás gyakorló', 'ti'], ['📖 Forgalmi helyzetek és frazeológia', 'ts']],
    qs:[
     { q:'Ki tér ki: motoros repülőgép vagy vitorlázó?', o:['A vitorlázó', 'A motoros repülőgép', 'Aki jobbról jön'], a:1, e:'SERA.3210: a motoros, levegőnél nehezebb légijármű kitér a vitorlázó elől.' },
     { q:'Hol van a „3 óra” a saját géphez képest?', o:['Előre', 'Jobbra', 'Balra'], a:1, e:'12 előre, 3 jobbra, 6 hátra, 9 balra.' }
@@ -134,7 +135,7 @@ function act(a){
  if (k === 'tab' && window.__showTabN) { window.__showTabN(v); if (window.innerWidth > 860) return; document.body.classList.add('menu'); }
  else if (k === 'preset' && F().applyPreset) { try { F().applyPreset(v); } catch(e){} if (window.__showTabN) window.__showTabN('map'); }
  else if (k === 'quiz' && F().openQuiz) { try { F().openQuiz(); } catch(e){} setTimeout(function(){ var b = document.querySelector('.qzk[data-t="'+v+'"]'); if (b) b.click(); }, 250); }
- else if (k === 'ti' && F().tiOpen) { try { F().tiOpen(); } catch(e){} }
+ else if (k === 'ti' && F().tiOpen) { try { F().tiOpen(); } catch(e){} } else if (k === 'ts' && window.ficTsOpen) { try { window.ficTsOpen(); } catch(e){} }
 }
 
 /* --- stílus --- */

@@ -869,3 +869,31 @@ def test_sun_box_and_austrian_dynamic_units(browser):
     txt = pg.evaluate("[...document.querySelectorAll('g.bx')].map(g => [...g.querySelectorAll('text')].map(x => x.textContent).join('|')).filter(s => /\\|SOPRO\\|/.test(s)).join('')")
     assert re.search(r'WIEN (INFO \((TFI|FIC N)\)|FIC zárva)', txt)
     assert not errs
+
+
+def test_traffic_situations_module(browser):
+    pg, errs = open_page(browser)
+    pg.wait_for_function("typeof window.ficTsOpen === 'function'", timeout=15000)
+    # minden feladattípus 150-szer: a helyes válasz létezik, a lehetőségek egyediek
+    bad = pg.evaluate("""() => { const G = window.__tsGen, out = [];
+      for (const k of Object.keys(G)) for (let i = 0; i < 150; i++) { const q = G[k]();
+        if (!(q.ok >= 0 && q.ok < q.opts.length)) out.push(k + ':ok'); if (new Set(q.opts).size !== q.opts.length) out.push(k + ':dup'); if (q.opts.length < 3) out.push(k + ':n'); }
+      return out.slice(0, 5); }""")
+    assert bad == []
+    assert pg.evaluate("window.__tsCat.length") >= 14
+    pg.evaluate("window.ficTsOpen('cat')")
+    pg.wait_for_selector('#tsBox .tsi')
+    assert pg.locator('#tsBox .tsi').count() == pg.evaluate("window.__tsCat.length")
+    assert 'OVERTAKING' in pg.inner_text('#tsBox')
+    pg.click('#tsGo2')
+    pg.select_option('#tsN', '5')
+    pg.click('#tsGo')
+    for i in range(5):
+        pg.wait_for_selector('#tsBox .tso button')
+        ok = pg.evaluate("window.__tsState().Q.ok")
+        pg.locator('#tsBox .tso button').nth(ok).click()
+        pg.click('#tsNx')
+    pg.wait_for_selector('text=Eredmény: 100%')
+    pg.keyboard.press('Escape')
+    assert pg.evaluate("!document.getElementById('tsBox')")
+    assert not errs

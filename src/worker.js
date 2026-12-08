@@ -1,7 +1,7 @@
 const P = "/fic"; const T = "fic-terkep.pages.dev"; const MAX = 200000; const KEEP = 60; const HIST = 20;
 const J = (o, s) => new Response(JSON.stringify(o), { status: s || 200, headers: { "content-type": "application/json", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } });
 const meta = (s) => ({ rev: s.rev, by: s.by || "", at: s.at || 0, note: s.note || "" });
-const SC_KEEP = 40; const TOPICS = ["nb", "as", "map", "sera", "town", "river", "geo", "fq", "all", "ti"];
+const SC_KEEP = 40; const TOPICS = ["nb", "as", "map", "sera", "town", "river", "geo", "fq", "all", "ti", "tis"];
 /* Adminkód-ellenőrzés zárolással: IP-nként 8 hibás próbálkozás / 10 perc, összesen 40 hibás próbálkozás / óra után minden admin-művelet 1 órára zárol. */
 async function admCheck(req, env, code) {
   if (!env.ADMIN_CODE || !env.FIC_KV) { return false; }
