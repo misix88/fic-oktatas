@@ -1016,6 +1016,19 @@ def test_box_sheet_nav_and_toolbar(browser):
     pg.close()
 
 
+def test_hems_bases_layer(browser):
+    """Külön kapcsolható réteg: 7 légimentő bázis, sárga helikopter, jelölés + név + hívójel."""
+    pg, errs = open_page(browser, '')
+    assert pg.locator('#hemslayer').count() == 0
+    pg.evaluate("window.__cf.st.layers.hems = true; window.__setView(window.__curView())"); pg.wait_for_timeout(500)
+    t = pg.evaluate("[...document.querySelectorAll('#hemslayer g.hemsb')].map(g => [...g.querySelectorAll('text tspan')].map(s => s.textContent).join('|'))")
+    assert len(t) == 7, t
+    assert 'LHBB|Budaörs|MEDIC 1' in t and 'LHDC|Debrecen|MEDIC 7' in t, t
+    assert pg.evaluate("document.querySelector('#hemslayer path[fill=\"#ffd600\"]') !== null")
+    assert not errs
+    pg.close()
+
+
 def test_direction_rules_in_trainer(browser):
     """Azonos irány csak legfeljebb 5° eltérésnél; keresztezésnél mindig mindkét irány választható."""
     pg, errs = open_page(browser, '#forgalom')
