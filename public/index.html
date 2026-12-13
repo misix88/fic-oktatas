@@ -362,6 +362,7 @@ details.asg > summary { list-style:none; display:flex; align-items:center; gap:7
 #cfbar button { height:30px; padding:0 12px; border-radius:6px; border:1px solid var(--pb); background:var(--pn); color:var(--tx); font-weight:600; }
 #cfbar button:hover { background:var(--strip-hi); }
 .qs > summary { cursor:pointer; list-style:revert; }
+.qs > summary > b { display:inline !important; }
 .qs:not([open]) { padding-bottom:8px; }
 .qs { position:relative; border:1px solid var(--pb); border-left:5px solid var(--strip-tool); border-radius:5px; padding:10px 12px 10px 12px; margin:0 0 12px; background:var(--pn); }
 .qs b { display:block; font-size:14.5px; margin-bottom:4px; }
@@ -1417,7 +1418,38 @@ function dms(v, pos, neg){ var s = v < 0 ? neg : pos; v = Math.abs(v); var d = M
 function geo(pt){ return { lat:pt.y, lon:pt.x/D.KX }; }
 function hav(a, b){ var R = 3440.065, r = Math.PI/180, dl = (b.lat-a.lat)*r, dn = (b.lon-a.lon)*r, h = Math.sin(dl/2)*Math.sin(dl/2) + Math.cos(a.lat*r)*Math.cos(b.lat*r)*Math.sin(dn/2)*Math.sin(dn/2); return 2*R*Math.asin(Math.sqrt(h)); }
 function brg(a, b){ var r = Math.PI/180, y = Math.sin((b.lon-a.lon)*r)*Math.cos(b.lat*r), x = Math.cos(a.lat*r)*Math.sin(b.lat*r) - Math.sin(a.lat*r)*Math.cos(b.lat*r)*Math.cos((b.lon-a.lon)*r); return (Math.atan2(y, x)/r + 360) % 360; }
-function infoAt(pt){ return infoAt0(pt) + msaAt(pt) + procAt(pt) + rvSection(pt); }
+function infoAt(pt){ var a = infoAt0(pt), w = wxAt(pt), k = a.indexOf('<div style="margin-top:6px"><b>✈ '); if (k < 0) k = a.indexOf('<div style="margin-top:6px"><b>📻 '); if (k < 0) k = a.indexOf('<div style="margin-top:8px;padding:6px 8px;border:1px solid #c9d3dc'); a = k < 0 ? a + w : a.slice(0, k) + w + a.slice(k); return a + msaAt(pt) + procAt(pt) + rvSection(pt); }
+/* METAR/TAF a reptér információs dobozában: az időjárás-réteg adata, vagy igény szerint lekérve (api/wx), 5 perces gyorsítótárral */
+var WXC = {};
+function wxIcaoAt(g){ var s = {}, add = function(i, y, x, r){ if (i && /^[A-Z]{4}$/.test(i) && x != null && hav(g, { lat:y, lon:x }) <= r) s[i] = 1; };
+  if (AP) AP.forEach(function(q){ add(q.i, q.y, q.x, 3); }); if (ADF) ADF.forEach(function(q){ add(q.i, q.y, q.x, 3); }); if (REG) REG.forEach(function(q){ add(q.i, q.y, q.x, 1.5); });
+  return Object.keys(s).slice(0, 4); }
+function wxGet(ids){ var need = ids.filter(function(i){ var c = WXC[i]; return !(c && (c.busy || Date.now() - c.t < 300000)); }); if (!need.length) return;
+  need.forEach(function(i){ WXC[i] = { busy:1, t:Date.now() }; });
+  fetch('api/wx?ids='+need.join(','), { cache:'no-store' }).then(function(r){ if (!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
+    .then(function(j){ need.forEach(function(i){ WXC[i] = { t:Date.now(), m:(j.metar || {})[i] || null, taf:(j.taf || {})[i] || null }; }); })
+    .catch(function(e){ need.forEach(function(i){ WXC[i] = { t:Date.now() - 240000, err:String(e && e.message || e) }; }); })
+    .then(function(){ if (typeof rvRefresh === 'function') rvRefresh(); var bx = document.getElementById('info'); if (bx && X.pick && bx.innerHTML) bx.innerHTML = infoAt(X.pick); }); }
+function wxAt(pt){ var g = geo(pt), ids = wxIcaoAt(g); if (!ids.length) return ''; wxGet(ids);
+  var CC = { VFR:'#2e7d32', MVFR:'#1565c0', IFR:'#c62828', LIFR:'#ad1457' }, h = '';
+  ids.forEach(function(i){ var c = WXC[i] || {}, m = c.m || (WX.d && WX.d[i]) || null, tf = c.taf;
+    h += '<div style="margin-top:6px;padding:6px 8px;border:1px solid #c9d3dc;border-radius:6px;background:#f4f8fb"><b>🌤 METAR '+esc(i)+'</b>';
+    if (m && m.raw) { var age = m.t ? Math.round((Date.now()/1000 - m.t)/60) : null, old = age != null && age > 90, P = wxParse(m.raw), dd = [];
+      if (m.cat) h += ' <span style="display:inline-block;padding:0 6px;border-radius:8px;color:#fff;font-size:11px;background:'+(old ? '#7f8c8d' : (CC[m.cat] || '#455a64'))+'">'+esc(m.cat)+'</span>';
+      if (age != null) h += ' <small style="color:'+(old ? '#c0392b' : '#566')+'">'+(age < 1 ? 'most' : age+' perce')+(old ? ' – régi!' : '')+'</small>';
+      h += '<div style="font:12px ui-monospace,Menlo,Consolas,monospace;margin-top:3px;white-space:normal;overflow-wrap:anywhere">'+esc(m.raw)+'</div>';
+      if (m.wspd != null) dd.push('szél '+(m.wdir === 'VRB' || m.wdir == null ? 'változó' : ('00'+m.wdir).slice(-3)+'°')+' '+m.wspd+' kt'+(m.wgst ? ', lökés '+m.wgst+' kt' : ''));
+      if (P.cav) dd.push('CAVOK'); else if (P.vis != null) dd.push('látás '+(P.vis >= 9999 ? '10 km vagy több' : P.vis+' m'));
+      if (P.ceil != null) dd.push('felhőalap '+P.ceil+' ft'); if (P.cb) dd.push('CB/TCU');
+      if (m.temp != null) dd.push(m.temp+'/'+(m.dewp != null ? m.dewp : '–')+' °C'); if (m.altim != null) dd.push('QNH '+Math.round(m.altim));
+      if (dd.length) h += '<div style="font-size:12px;margin-top:2px">'+esc(dd.join(' · '))+'</div>';
+      if (tf && tf.raw) h += '<details style="margin-top:3px"><summary style="cursor:pointer;font-size:12px"><b>TAF</b></summary><div style="font:12px ui-monospace,Menlo,Consolas,monospace;overflow-wrap:anywhere">'+esc(tf.raw)+'</div></details>';
+      h += '<small style="color:#7f8c8d">Forrás: aviationweather.gov (NOAA) – tájékoztató, nem hivatalos; műveleti célra a hivatalos repülésmeteorológiai tájékoztatás (HungaroMet) az érvényes.</small>'; }
+    else if (c.busy) h += ' <small style="color:#566">betöltés…</small>';
+    else if (c.err) h += ' <small style="color:#c0392b">nem sikerült lekérni ('+esc(c.err)+')</small>';
+    else h += ' <small style="color:#566">– nincs elérhető METAR (a reptér nem ad ki, vagy most nincs friss)</small>';
+    h += '</div>'; });
+  return h; }
 function infoAt0(pt){
   var g = geo(pt), h = '<b>'+dms(g.lat, 'É', 'D')+' '+dms(g.lon, 'K', 'Ny')+'</b><br><small>'+g.lat.toFixed(4)+', '+g.lon.toFixed(4)+'</small>';
   var hit = D.as.filter(function(a){ var gp = grp(a.name); return st.layers['as_'+gp] && !st.asOff[a.name] && pip(pt, a.poly); });

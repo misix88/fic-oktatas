@@ -1174,6 +1174,18 @@ def test_portrait_tablet_layout(browser):
     ctx.close()
 
 
+def test_metar_in_airport_info(browser):
+    """A reptérre kattintva az információs dobozban megjelenik a METAR (és a TAF), ha elérhető."""
+    pg, errs = open_page(browser, '')
+    pg.route('**/api/wx?*', lambda r: r.fulfill(status=200, content_type='application/json', body='{"metar":{"LHBP":{"raw":"LHBP 131230Z 31008KT 9999 FEW030 04/M01 Q1021 NOSIG","t":%d,"cat":"VFR","wdir":310,"wspd":8,"temp":4,"dewp":-1,"altim":1021}},"taf":{"LHBP":{"raw":"TAF LHBP 131100Z 1312/1418 30008KT CAVOK","issue":0}}}' % int(__import__('time').time())))
+    pg.wait_for_function("window.__infoAt && /METAR LHBP/.test(window.__infoAt(47.4369, 19.2556))", timeout=15000)
+    pg.wait_for_function("/31008KT/.test(window.__infoAt(47.4369, 19.2556))", timeout=15000)
+    h = pg.evaluate("window.__infoAt(47.4369, 19.2556)")
+    assert 'VFR' in h and 'QNH 1021' in h and 'TAF LHBP' in h, h[:400]
+    assert not errs
+    pg.close()
+
+
 def test_direction_rules_in_trainer(browser):
     """Azonos irány csak legfeljebb 5° eltérésnél; keresztezésnél mindig mindkét irány választható."""
     pg, errs = open_page(browser, '#forgalom')
