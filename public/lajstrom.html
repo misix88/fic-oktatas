@@ -100,7 +100,9 @@ $('im').onclick=function(){$('imf').click()};
 $('imf').onchange=function(){var f=this.files[0];if(!f)return;f.text().then(function(t){var o=JSON.parse(t),n=0;for(var k in o){if(k.indexOf('t:')===0)continue;pset(k,o[k],o['t:'+k]);n++}$('bm').textContent=n+' kép betöltve.';render();mkTh()})};
 fetch('lj.json').then(function(r){return r.json()}).then(function(j){L=j;var T={};L.forEach(function(x){x._n=nrm([x.r,x.t,x.s,x.y,x.o,x.u].join(' '));T[tyOf(x.t)]=(T[tyOf(x.t)]||0)+1});
  $('ty').innerHTML='<option value="">Minden típus</option>'+Object.keys(T).sort().map(function(k){return'<option value="'+esc(k)+'">'+esc(k)+' ('+T[k]+')</option>'}).join('');
- $('ver').textContent='– állapot: 2026.11.26.';return idb()}).then(pget).then(function(){render();mkTh()});
+ $('ver').textContent='– állapot: 2026.11.26.';return idb()}).then(pget).then(function(){render();mkTh();ljGo(decodeURIComponent(location.hash.slice(1)))});
+function ljGo(r){if(!r||!L)return;r=String(r).toUpperCase();$('q').value=r;render();if(L.some(function(x){return x.r===r}))open(r)}
+window.addEventListener('message',function(e){var d=e.data;if(d&&d.fic==='lj'&&d.r)ljGo(d.r)});
 
 function regOf(n){var b=n.replace(/\.[^.]+$/,'').toUpperCase().replace(/[\s_]+/g,'-').replace(/-?\(?\d{1,2}\)?$/,function(m,o,str){return /HA-?[A-Z0-9]{3}$/.test(str.slice(0,o))?'':m});
  var m=/(?:HA)?-?([A-Z0-9]{3,4})/.exec(b.replace(/^HA-?/,'HA-'));b=b.replace(/^HA-?/,'');var i=L.findIndex(function(x){return x.r==='HA-'+b.slice(0,b.length)});if(i>=0)return L[i].r;var m2=/^(?:HA-?)?([A-Z0-9]{3,4})/.exec(n.toUpperCase().replace(/[\s_]/g,'-'));return m2&&L.some(function(x){return x.r==='HA-'+m2[1]})?'HA-'+m2[1]:null}

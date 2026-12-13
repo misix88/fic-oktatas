@@ -1104,6 +1104,34 @@ def test_weather_radar_layer(browser):
     pg.close()
 
 
+def test_global_search_and_base_sliders(browser):
+    """Globális kereső (típus, lajstrom, réteg, frekvencia, doboz) és a csúszkák az Alaptérkép erőssége alatt."""
+    pg, errs = open_page(browser, '')
+    ids = pg.evaluate("[...document.querySelectorAll('#basePick input[type=range], #basePick button')].map(e => e.id).filter(Boolean)")
+    for i in ('baseOp', 'terOp', 'townFs', 'rstBox', 'rstL'):
+        assert i in ids, ids
+    assert ids.index('baseOp') < ids.index('terOp') < ids.index('townFs') < ids.index('rstBox')
+    def q(v):
+        pg.evaluate("v => { const q = document.getElementById('q'); q.value = v; q.dispatchEvent(new Event('input')); }", v)
+        pg.wait_for_timeout(900)
+        pg.evaluate("v => { const q = document.getElementById('q'); q.value = v; q.dispatchEvent(new Event('input')); }", v)
+        return pg.evaluate("[...document.querySelectorAll('#qres > div')].map(d => d.textContent)")
+    r = q('C152')
+    assert any('Cessna 152' in t and 'Típus' in t for t in r), r
+    r = q('HA-GZQ')
+    assert any('HA-GZQ' in t and 'Lajstrom' in t for t in r), r
+    r = q('domborzat')
+    assert any('Réteg' in t for t in r), r
+    pg.evaluate("[...document.querySelectorAll('#qres > div')].find(d => /Réteg/.test(d.textContent)).click()")
+    assert pg.evaluate("window.__cf.st.layers.terrain") is True
+    r = q('BRATISLAVA')
+    assert any('ABULI' in t for t in r), r
+    r = q('118.715')
+    assert any('LHBP' in t and 'Frekvencia' in t for t in r), r
+    assert not errs
+    pg.close()
+
+
 def test_direction_rules_in_trainer(browser):
     """Azonos irány csak legfeljebb 5° eltérésnél; keresztezésnél mindig mindkét irány választható."""
     pg, errs = open_page(browser, '#forgalom')

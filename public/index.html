@@ -386,7 +386,7 @@ details.asg > summary { list-style:none; display:flex; align-items:center; gap:7
   <div class="sub">GND–9500 ft: ki- és belépőpontok, szomszédos egységek. Oktatási segédlet, műveleti használatra nem alkalmas.</div></div>
 
   <h2>Kereső</h2>
-  <input id="q" type="search" placeholder="Pont, légtér, reptér, navaid, település…" style="width:100%;box-sizing:border-box">
+  <input id="q" type="search" placeholder="Keresés bármire: pont, légtér, reptér, frekvencia, típus, lajstrom, réteg, hívójel…" style="width:100%;box-sizing:border-box">
   <div id="qres"></div>
 
   <h2>Eljárások</h2>
@@ -1320,7 +1320,38 @@ function searchQ(q){
   var cur = (AP?1:0)+(NV?1:0)+(TW?1:0)+(HS?1:0)+(REG?1:0)+(VL?1:0); if (!X.idx || X.idxN !== cur) buildIdx();
   q = nrm(q.trim()); if (!q) return [];
   var out = []; X.idx.forEach(function(r){ var i = r.n.indexOf(q); if (i >= 0) out.push({ r:r, s:(i === 0 ? 0 : (r.n[i-1] === ' ' ? 1 : 2)) + (r.k.charAt(0) === 'T' ? 0.5 : 0) }); });
+  gxQ(q, out);
   out.sort(function(a, b){ return a.s - b.s || a.r.l.length - b.r.l.length; }); return out.slice(0, 14).map(function(o){ return o.r; });
+}
+/* Globális kereső kiegészítése: rétegek, dobozok egységei/frekvenciái, repülőtéri frekvenciák, típusok, lajstrom, élő forgalom */
+var GX = { ty:null, lj:null, tyL:0, ljL:0 };
+function gxRefresh(){ var qi = document.getElementById('q'); if (qi && qi.value.trim()) qi.dispatchEvent(new Event('input')); }
+function gxLoad(){
+  if (!GX.tyL) { GX.tyL = 1; fetch('tipusok').then(function(r){ return r.text(); }).then(function(t){ var a = [], re = /^\s*\{k:'([^']+)'.*?,n:'([^']*)'(?:,m:'([^']*)')?/gm, m; while ((m = re.exec(t))) a.push({ k:m[1], n:m[2], m:m[3] || '', s:nrm(m[1]+' '+m[2]+' '+(m[3] || '')) }); GX.ty = a; gxRefresh(); }).catch(function(){ GX.tyL = 0; }); }
+  if (!GX.ljL) { GX.ljL = 1; fetch('lj.json').then(function(r){ return r.json(); }).then(function(j){ GX.lj = j.map(function(x){ return { r:x.r, t:x.t, rn:nrm(x.r).replace(/-/g, ''), tn:nrm(x.t) }; }); gxRefresh(); }).catch(function(){ GX.ljL = 0; }); }
+}
+function gxTab(tab, h, msg){
+  if (window.__showTabN) window.__showTabN(tab); var pn = document.querySelector('.tabpane.on'), fr = pn && pn.querySelector('iframe.tabfr'); if (!fr) return;
+  var had = (fr.getAttribute('src') || '').split('#')[0]; fr.src = fr.getAttribute('data-src') + '#' + encodeURIComponent(h);
+  setTimeout(function(){ try { fr.contentWindow.postMessage(msg, '*'); } catch (er) {} }, had ? 150 : 1200); }
+function gxLayer(k){
+  var g = layerGroup(k), gi = g && document.querySelector('[data-g="'+g+'"]'), on = !st.layers[k];
+  if (on && gi && !gi.checked) { gi.checked = true; gi.dispatchEvent(new Event('change', { bubbles:true })); }
+  var li = document.querySelector('input[data-l="'+k+'"]'); if (li) { li.checked = on ? true : false; li.dispatchEvent(new Event('change', { bubbles:true })); } else { st.layers[k] = on; render(); } }
+function gxQ(q, out){
+  if (!q) return; gxLoad(); var K = D.KX, dg = /\d/.test(q), qn = q.replace(/-/g, '');
+  function add(r, s){ r.n = r.n || nrm(r.l); out.push({ r:r, s:s }); }
+  if (q.length >= 3) LAYERS.forEach(function(l){ var nn = nrm(l[1] + ' ' + l[0]); if (nn.indexOf(q) < 0) return; var on = st.layers[l[0]];
+    add({ l:'Réteg: '+l[1], k:'Réteg · '+(on ? 'bekapcsolva – kattintás: kikapcsol' : 'kikapcsolva – kattintás: bekapcsol'), act:function(){ gxLayer(l[0]); } }, 1.2); });
+  if (q.length >= 3) D.pts.forEach(function(p){ if (nrm(p.name).indexOf(q) >= 0) return; var rw = rowsOf(p).filter(function(r){ return r && nrm(r.join(' ')).indexOf(q) >= 0; })[0];
+    if (rw) add({ l:p.name+' – '+rw.filter(Boolean).join(' · '), k:'Pont · doboz · '+p.nb, x:p.x, y:p.y, z:5 }, 1.4); });
+  if (dg && q.length >= 3 && ADF) ADF.forEach(function(a){ (a.f || []).forEach(function(fq){ if (String(fq.v).indexOf(q) !== 0) return; add({ l:fq.v+' – '+a.i+' '+a.n+(fq.s ? ' ('+fq.s+')' : ''), k:'Frekvencia · repülőtér', x:a.x*K, y:a.y, z:12 }, 0.8); }); });
+  if (GX.ty && q.length >= 2) { var nt = 0; GX.ty.forEach(function(t){ var kk = nrm(t.k), ex = kk === q; if (!ex && (q.length < 3 || t.s.indexOf(q) < 0) && kk.indexOf(q) !== 0) return; if (!ex && nt >= 5) return; nt++;
+    add({ l:t.k+' – '+t.n, k:'Típus (típussegédlet)', act:function(){ gxTab('typ', t.k, { fic:'typ', k:t.k }); } }, ex ? 0 : 1.3); }); }
+  if (GX.lj && q.length >= 3) { var nl = 0; GX.lj.forEach(function(x){ var hit = x.rn.indexOf(qn) >= 0 || (qn.length >= 4 && x.tn.indexOf(q) >= 0); if (!hit || nl >= 6) return; nl++;
+    add({ l:x.r+' – '+x.t, k:'Lajstrom', act:function(){ gxTab('lj', x.r, { fic:'lj', r:x.r }); } }, x.rn === qn ? 0 : 1.6); }); }
+  if (window.TR && TR.data && st.layers.trf && q.length >= 2) trAll().forEach(function(t){ var a = t.a, sn = nrm([a.cs, a.reg, a.ty, a.id].filter(Boolean).join(' ')); if (sn.indexOf(q) < 0) return;
+    add({ l:(a.cs || a.reg || String(a.id).toUpperCase())+(a.ty ? ' ('+a.ty+')' : ''), k:'Élő forgalom · '+Math.round(t.amsl)+' ft', x:t.x, y:t.lat, z:10 }, 0.6); });
 }
 function sxHl(p){ /* kiemelés nézetváltás nélkül: villogó jelölés; ha a pont kívül esik a nézeten, nyíl a térkép szélén */
   X.pick = null; X.hl = { x:p.x, y:p.y, l:p.name, poly:null, fu:Date.now()+4200, keep:1 }; clearTimeout(X.hlT); setTimeout(function(){ if (X.hl) render(); }, 4300); render(); }
@@ -2958,12 +2989,17 @@ function radarSync(svg, e, W, H){
   else { [].forEach.call(svg.querySelectorAll('.radarg'), function(q){ if (q !== RADG) q.remove(); }); svg.insertBefore(RADG, BASEG && BASEG.parentNode === svg ? BASEG.nextSibling : svg.firstChild); }
 }
 function baseUi(){
-  var ly = document.getElementById('layers'); if (!ly || !ly.parentNode) return; var old = document.getElementById('basePick'); if (old) old.remove();
+  var ly = document.getElementById('layers'); if (!ly || !ly.parentNode) return;
+  /* Domborzat / feliratok csúszka és a dobozok alaphelyzete egy helyen, az Alaptérkép erőssége alatt */
+  var mvL = ['terOp','townFs'].map(function(id){ var i = document.getElementById(id); return i && i.closest('label'); }).filter(Boolean), rb0 = document.getElementById('rstBox'), mvR = rb0 && rb0.closest('.row');
+  var old = document.getElementById('basePick'); if (old) old.remove();
   if (!document.getElementById('bpkStyle')) { var sy2 = document.createElement('style'); sy2.id = 'bpkStyle'; sy2.textContent = '#basePick{margin:6px 0 10px}.bpk{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.bpk button{padding:0;border:2px solid #cfd8e3;border-radius:9px;overflow:hidden;background:#fff;color:#1b2631;font-size:10px;line-height:1.1;cursor:pointer;text-align:center}.bpk .sw{height:22px;background:#dfe6ee center/cover no-repeat}.bpk span.t{display:block;padding:2px 1px 3px}.bpk button.on{border-color:#1f618d;box-shadow:0 0 0 2px #1f618d55}'; document.head.appendChild(sy2); }
   var d = document.createElement('div'); d.id = 'basePick';
   d.innerHTML = '<div class="note" style="margin:0 0 4px"><b>Alaptérkép (háttér)</b> – az internetről töltődik, felette a légterek és pontok változatlanok.</div><div class="bpk">' + BASES.map(function(b){ var sw = b.u ? bTile(b, 6, 35, 22) : ''; return '<button type="button" data-b="'+b.id+'" class="'+(b.id === st.base ? 'on' : '')+'" title="'+esc(b.n)+'"><div class="sw" style="'+(sw ? 'background-image:url('+sw+')' : 'background:linear-gradient(135deg,#eaf2f8 50%,#fdf6e3 50%)')+'"></div><span class="t">'+esc(b.n)+'</span></button>'; }).join('') + '</div><label style="display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12px">Alaptérkép erőssége <input type="range" id="baseOp" min="0.3" max="1" step="0.05" value="'+st.baseOp+'" style="flex:1"></label>';
   ly.parentNode.insertBefore(d, ly);
   d.querySelectorAll('.bpk button').forEach(function(bt){ bt.onclick = function(){ st.base = bt.getAttribute('data-b'); try { localStorage.setItem('ficBase', st.base); } catch(e){} d.querySelectorAll('.bpk button').forEach(function(x){ x.classList.toggle('on', x === bt); }); BASEK = ''; render(); }; });
+  mvL.forEach(function(l){ l.style.cssText = 'display:flex;gap:6px;align-items:center;margin-top:6px;font-size:12px'; d.appendChild(l); });
+  if (mvR) { var rh = document.createElement('div'); rh.id = 'bxRstHost'; rh.style.marginTop = '8px'; rh.innerHTML = '<div class="note" style="margin:0 0 3px"><b>Pontdobozok alaphelyzete</b> – méret, betűméret és kézzel áthelyezett pozíciók</div>'; rh.appendChild(mvR); d.appendChild(rh); }
   d.querySelector('#baseOp').oninput = function(){ st.baseOp = +this.value; try { localStorage.setItem('ficBaseOp', String(st.baseOp)); } catch(e){} if (BASEG) BASEG.setAttribute('opacity', String(st.baseOp)); render(); };
 }
 
@@ -3730,7 +3766,7 @@ window.__ficUi = function(){ if (!D || !gHost.airsp) return; try { st.fOff = JSO
   var qi = document.getElementById('q'), qr = document.getElementById('qres'), cur = [];
   var CMD = [['Térképelemek, rétegek', 'map', 'Rétegek', 'reteg alapterkep hatter domborzat legter vasut telepules vezetek'], ['Pontdobozok', 'map', 'Pontdobozok', 'doboz cimke elrendezes rogzites'], ['Országok – pontok és dobozok', 'map', 'Szomszédos ország – pontok és dobozok', 'orszag szomszed ausztria szlovakia romania szerbia horvat szloven ukrajna'], ['Nézetek és előbeállítások', 'map', 'Nézetek', 'nezet elobeallitas tanulo oktato'], ['Mérés és lekérdezés', 'map', 'Mérés és lekérdezés', 'meres tavolsag irany nm km'], ['Szektor – kilépési pont', 'sec', '', 'szektor kilepo pont szomszed'], ['Útvonaltervező', 'route', '', 'utvonal tervezo route profil'], ['Repterek', 'ap', '', 'repter repuloter ad metar taf'], ['Frekvenciák', 'freq', '', 'frekvencia radio'], ['Lajstrom', 'lj', '', 'lajstrom gep ha- regisztracio'], ['Típussegédlet', 'typ', '', 'tipus tipusok tipussegedlet icao jelolo wtc doc 8643 gep repulogep helikopter vitorlazo ballon osszehasonlitas cessna'], ['AIS – gyorslinkek', 'info', 'AIS – gyorslinkek', 'ais aip notam aup vfr manual link'], ['Adatállapot, AIRAC', 'info', 'Források és adatállapot', 'airac forras adat allapot frissites'], ['Súgó – kezelés', 'info', 'Súgó', 'sugo help kezeles'], ['Kvíz', 'quiz', '', 'kviz teszt ranglista'], ['Forgalmi tájékoztatás gyakorló', 'edu', 'ti', 'forgalmi tajekoztatas traffic information ora oraallas gyakorlo radar helyzetek frazeologia fonia overtaking elozes eloze preceding mogottes elotte same opposite crossing unknown ismeretlen slow fast lassu gyors'], ['Gyakorlás – gyakorló feladatok', 'edu', '', 'gyakorlas oktatas feladat gyakorlo'], ['Nyomtatás', 'print', '', 'nyomtatas papir pdf a3 a4'], ['Admin', 'admin', '', 'admin belepes mentes szerkesztes'], ['3D nézet', '', '3d', '3d terkep domborzat repules']].map(function(c){ return { l:c[0], tab:c[1], sec:c[2], n:nrm(c[0]+' '+c[3]), cmd:1 }; });
   function cmdQ(v){ v = nrm(v.trim()); if (v.length < 2) return []; return CMD.filter(function(c){ return (c.tab !== 'info' || ADM.on) && (c.n.split(' ').some(function(w){ return w.indexOf(v) === 0; }) || c.n.indexOf(v) >= 0); }).slice(0, 3); }
-  function qGo(r){ qr.innerHTML = ''; if (!r) return; if (!r.cmd) { gotoItem(r); return; } qi.value = ''; if (r.sec === '3d') { var z = document.getElementById('z3d'); if (z) z.click(); return; } if (r.sec === 'ti') { tiOpen(); return; }
+  function qGo(r){ qr.innerHTML = ''; if (!r) return; if (r.act) { qi.value = ''; X.hl = null; r.act(); return; } if (!r.cmd) { gotoItem(r); return; } qi.value = ''; if (r.sec === '3d') { var z = document.getElementById('z3d'); if (z) z.click(); return; } if (r.sec === 'ti') { tiOpen(); return; }
     if (window.__showTabN) window.__showTabN(r.tab); if (r.sec) setTimeout(function(){ var d = document.querySelector('.tabpane.on details.sec[data-k="'+r.sec+'"]'); if (d) { d.open = true; d.scrollIntoView({ block:'start', behavior:'smooth' }); var sm = d.querySelector('summary'); if (sm) sm.focus({ preventScroll:true }); } }, 60); }
   var qSel = 0;
   function showQ(){ var cm = cmdQ(qi.value); cur = cm.concat(searchQ(qi.value)).slice(0, 16); qSel = 0; var NV2 = window.__ficNav || {};
