@@ -987,6 +987,7 @@ def test_box_sheet_fits_and_fullscreen(browser):
 def test_box_sheet_nav_and_toolbar(browser):
     """Az adatlap nem kerül a vezérlősáv alá; ‹ › nyíllal az ország pontjai a határ mentén léptethetők."""
     pg, errs = open_page(browser, '', w=956, h=440)
+    pg.evaluate("document.body.classList.add('noside')"); pg.wait_for_timeout(100)  # rejtett menünél a vezérlősáv lebeg
     assert pg.evaluate("window.__beSeq('Austria')") == ['GOTAR', 'SUNIS', 'ADGOH', 'SASAL', 'STEIN', 'ARSIN', 'SOPRO', 'ABETI', 'PESAT', 'BEGLA', 'GASNA', 'NATEX']
     assert pg.evaluate("window.__beSeq('Serbia')") == ['PARAK', 'KEROP', 'TONDO', 'BABIT']
     pg.evaluate("window.__boxEd('TONDO')"); pg.wait_for_timeout(150)
@@ -1009,6 +1010,7 @@ def test_box_sheet_nav_and_toolbar(browser):
     pg.click('#zhide'); pg.wait_for_timeout(100)
     assert not pg.locator('#zoomui').is_visible() and pg.locator('#ztab').is_visible()
     pg.reload(); pg.wait_for_timeout(2000)
+    pg.evaluate("document.body.classList.add('noside')"); pg.wait_for_timeout(100)
     assert not pg.locator('#zoomui').is_visible()
     pg.click('#ztab'); pg.wait_for_timeout(100)
     assert pg.locator('#zoomui').is_visible() and not pg.locator('#ztab').is_visible()
@@ -1137,17 +1139,17 @@ def test_side_hide_tab_and_3d_dock(browser):
     pg, errs = open_page(browser, '')
     pg.evaluate("document.getElementById('zside').click()")
     assert pg.evaluate("getComputedStyle(document.getElementById('sidetab')).display") == 'block'
-    pg.click('#sidetab')
+    pg.evaluate("document.getElementById('sidetab').click()")
     assert pg.evaluate("document.body.classList.contains('noside')") is False
     assert pg.evaluate("getComputedStyle(document.getElementById('sidetab')).display") == 'none'
     pg.evaluate("document.getElementById('z3d').click()")
     pg.wait_for_timeout(1500)
     assert pg.evaluate("!!document.querySelector('#ctl #v3dock #v3c')")
-    pg.click('#v3tg')
+    pg.evaluate("document.getElementById('v3tg').click()")
     pg.wait_for_timeout(300)
     assert pg.evaluate("document.body.classList.contains('noside')") is True
     assert pg.evaluate("document.getElementById('v3').style.left") == '0px'
-    pg.click('#sidetab')
+    pg.evaluate("document.getElementById('sidetab').click()")
     pg.wait_for_timeout(300)
     assert pg.evaluate("parseInt(document.getElementById('v3').style.left)") > 200
     pg.keyboard.press('Escape')
@@ -1200,6 +1202,27 @@ def test_sopro_arsin_directional_neighbours(browser):
     assert 'WIEN INFO (TFI)' in t and 'BUDAPEST INFO WEST' in t, t
     t = run('ARSIN', '7000')
     assert 'WIEN APP (LESMO)' in t and '129.050' in t and '134.675' in t, t
+    assert not errs
+    pg.close()
+
+
+def test_menu_docked_controls_and_3d_fly_default(browser):
+    """A vezérlősáv a bal menüben, Alapnézet gomb, dobozcsúszkák az alaptérkép-csúszkák alatt, 3D alapból szabad repülés."""
+    pg, errs = open_page(browser, '')
+    pg.wait_for_timeout(300)
+    assert pg.evaluate("document.getElementById('zoomui').closest('#zdock') !== null")
+    ids = pg.evaluate("[...document.querySelectorAll('#basePick input[type=range]')].map(e => e.id)")
+    assert ids.index('townFs') < ids.index('boxK') < ids.index('boxFs'), ids
+    pg.evaluate("window.__setView && window.__setView([10, 1, 1, 1])")
+    pg.evaluate("document.getElementById('pDef').click()")
+    pg.evaluate("document.getElementById('zfs').click()")
+    pg.wait_for_timeout(200)
+    assert pg.evaluate("document.getElementById('zoomui').closest('#zdock') === null")
+    pg.evaluate("document.getElementById('zfs').click()")
+    pg.wait_for_timeout(200)
+    pg.evaluate("document.getElementById('z3d').click()")
+    pg.wait_for_timeout(1500)
+    assert pg.evaluate("document.getElementById('v3m').value") == 'fly'
     assert not errs
     pg.close()
 

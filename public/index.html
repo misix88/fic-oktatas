@@ -381,6 +381,10 @@ details.asg > summary { list-style:none; display:flex; align-items:center; gap:7
 #zoomui #zsimp, #zoomui #z3d, #zoomui #zrt, #zoomui #zq { padding:0 8px !important; }
 #zoomui #zinfo { min-width:36px !important; font-size:11.5px !important; }
 #zoomui #zhide { color:var(--tm, #667); }
+#app #zdock #zoomui { position:static !important; transform:none !important; left:auto !important; right:auto !important; bottom:auto !important; top:auto !important; display:flex !important; flex-wrap:wrap; justify-content:flex-start; width:100%; max-width:none; overflow:visible; box-shadow:none !important; border-radius:8px !important; margin:0 0 4px; padding:3px !important; }
+#app #zdock #zoomui #zhide, body.zdock #ztab, body.zdock #zfix { display:none !important; }
+#zdock h2 { margin-top:4px !important; }
+#zdock, #v3dock { padding:0 14px; }
 @media (pointer:coarse) { #zoomui button { height:36px !important; min-width:36px !important; font-size:14px !important; } }
 @media (max-width: 860px) { body:not(.menu):not(.mfs) #zoomui { left:72px !important; transform:none; max-width:calc(100vw - 80px); } }
 #zoomui.zhid { display:none !important; }
@@ -459,8 +463,8 @@ details.asg > summary { list-style:none; display:flex; align-items:center; gap:7
   <h2>Pontdobozok</h2>
   <div class="bxp">
    <div class="bxg">
-    <label><span>Méret <b id="boxKv">1.00×</b></span><input type="range" id="boxK" min="0.3" max="4" step="0.05" value="1"></label>
-    <label><span>Betű <b id="boxFsv">1.00×</b></span><input type="range" id="boxFs" min="0.3" max="4" step="0.05" value="1"></label>
+    <label><span>Dobozok mérete <b id="boxKv">1.00×</b></span><input type="range" id="boxK" min="0.3" max="4" step="0.05" value="1"></label>
+    <label><span>Dobozok betűmérete <b id="boxFsv">1.00×</b></span><input type="range" id="boxFs" min="0.3" max="4" step="0.05" value="1"></label>
    </div>
    <div class="bxc"><span>Mutat:</span>
     <label><input type="checkbox" id="c0" checked> Magasság</label>
@@ -476,7 +480,7 @@ details.asg > summary { list-style:none; display:flex; align-items:center; gap:7
   </div>
 
   <h2>Rétegek</h2>
-  <div style="margin:4px 0"><button id="pE2" title="Minden réteg kikapcsolása">Mindent kikapcsol</button> <button id="zfix" title="A kép alján lévő vezérlősáv újra megjelenik">Vezérlősáv megjelenítése</button></div>
+  <div style="margin:4px 0"><button id="pE2" title="Minden réteg kikapcsolása">Mindent kikapcsol</button> <button id="pDef" title="Alapértelmezett rétegek és a teljes FIR nézete">Alapnézet</button> <button id="zfix" title="A kép alján lévő vezérlősáv újra megjelenik">Vezérlősáv megjelenítése</button></div>
   <div id="layers"></div>
   <label style="margin-top:4px">Domborzat erőssége <input type="range" id="terOp" min="0.2" max="1" step="0.05" value="0.9" style="flex:1"></label>
   <label style="margin-top:4px">Feliratok betűmérete (a ki-/belépőpontok kivételével) <input type="range" id="townFs" min="0.2" max="3" step="0.1" value="1" style="flex:1"></label>
@@ -1313,6 +1317,7 @@ function open3D(RS){
   V3 = { close:close, snap:function(){ var c = {}; [].forEach.call(ov.querySelectorAll('#v3c select, #v3c input'), function(el){ c[el.id] = el.type === 'checkbox' ? el.checked : el.value; }); return { S:{ yaw:S.yaw, pit:S.pit, dist:S.dist, tgt:S.tgt.slice(), pos:S.pos.slice(), mode:S.mode, ex:S.ex, op:S.op, spd:S.spd, auto:S.auto }, ctl:c }; } };
   if (RS && RS.ctl && RS.S) { Object.keys(RS.ctl).forEach(function(id){ var el = ov.querySelector('#'+id); if (!el) return; if (el.type === 'checkbox') el.checked = RS.ctl[id]; else el.value = RS.ctl[id]; });
     Object.keys(RS.S).forEach(function(k){ S[k] = RS.S[k]; }); try { setMode(S.mode); } catch (er) {} ['v3tx', 'v3rs'].forEach(function(id){ var el = ov.querySelector('#'+id); el.dispatchEvent(new Event('change')); }); if (ov.__sync) ov.__sync(); }
+  else { var d0 = dirv(); S.pos = [S.tgt[0]-d0[0]*S.dist, S.tgt[1]-d0[1]*S.dist, S.tgt[2]-d0[2]*S.dist]; S.mode = 'fly'; ov.querySelector('#v3m').value = 'fly'; setHelp(); }
   raf = requestAnimationFrame(frame);
 }
 function pipesAll(){ return (PIPE || []).concat((OSME || []).filter(function(e){ return e.k !== 'pw' && e.big; })); }
@@ -3075,7 +3080,7 @@ function radarSync(svg, e, W, H){
 function baseUi(){
   var ly = document.getElementById('layers'); if (!ly || !ly.parentNode) return;
   /* Domborzat / feliratok csúszka és a dobozok alaphelyzete egy helyen, az Alaptérkép erőssége alatt */
-  var mvL = ['terOp','townFs'].map(function(id){ var i = document.getElementById(id); return i && i.closest('label'); }).filter(Boolean), rb0 = document.getElementById('rstBox'), mvR = rb0 && rb0.closest('.row');
+  var mvL = ['terOp','townFs','boxK','boxFs'].map(function(id){ var i = document.getElementById(id); return i && i.closest('label'); }).filter(Boolean), rb0 = document.getElementById('rstBox'), mvR = rb0 && rb0.closest('.row');
   var old = document.getElementById('basePick'); if (old) old.remove();
   if (!document.getElementById('bpkStyle')) { var sy2 = document.createElement('style'); sy2.id = 'bpkStyle'; sy2.textContent = '#basePick{margin:6px 0 10px}.bpk{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.bpk button{padding:0;border:2px solid #cfd8e3;border-radius:9px;overflow:hidden;background:#fff;color:#1b2631;font-size:10px;line-height:1.1;cursor:pointer;text-align:center}.bpk .sw{height:22px;background:#dfe6ee center/cover no-repeat}.bpk span.t{display:block;padding:2px 1px 3px}.bpk button.on{border-color:#1f618d;box-shadow:0 0 0 2px #1f618d55}'; document.head.appendChild(sy2); }
   var d = document.createElement('div'); d.id = 'basePick';
@@ -3848,6 +3853,13 @@ window.__ficUi = function(){ if (!D || !gHost.airsp) return; try { st.fOff = JSO
     document.getElementById('zhide').onclick = function(){ setH(true); }; tb.onclick = function(){ setH(false); };
     document.getElementById('zfix').onclick = function(){ setH(false); };
     if (lsGet('ficZoomHide') === '1') setH(true); window.__zbarHide = setH; })();
+  (function(){ /* a vezérlősáv a bal menü tetején van, ha a menü látszik; teljes képernyőn, rejtett menünél és telefonon lebegő sáv marad */
+    var z = document.getElementById('zoomui'), home = z && z.parentNode, ctl = document.getElementById('ctl'); if (!z || !home || !ctl) return;
+    var dk = document.createElement('section'); dk.id = 'zdock'; dk.innerHTML = '<h2>Térkép vezérlése</h2>';
+    function place(){ if (!dk.isConnected) { var c2 = document.getElementById('ctl'), br = document.getElementById('brand'); if (!c2) return; if (br && br.parentNode === c2) c2.insertBefore(dk, br.nextSibling); else c2.insertBefore(dk, c2.firstChild); } var b = document.body.classList, on = (window.innerWidth > 860 || b.contains('ptab')) && !b.contains('noside') && !b.contains('mfs');
+      if (on && z.parentNode !== dk) dk.appendChild(z); else if (!on && z.parentNode !== home) home.insertBefore(z, home.firstChild);
+      dk.style.display = on ? '' : 'none'; if (b.contains('zdock') !== on) b.toggle('zdock', on); }
+    new MutationObserver(place).observe(document.body, { attributes:true, attributeFilter:['class'] }); window.addEventListener('resize', place); setTimeout(place, 0); window.__zdock = place; })();
   document.getElementById('zq').addEventListener('click', openQuiz); document.getElementById('zrt').addEventListener('click', function(){ rtSet(!RT.on); });
   var qi = document.getElementById('q'), qr = document.getElementById('qres'), cur = [];
   var CMD = [['Térképelemek, rétegek', 'map', 'Rétegek', 'reteg alapterkep hatter domborzat legter vasut telepules vezetek'], ['Pontdobozok', 'map', 'Pontdobozok', 'doboz cimke elrendezes rogzites'], ['Országok – pontok és dobozok', 'map', 'Szomszédos ország – pontok és dobozok', 'orszag szomszed ausztria szlovakia romania szerbia horvat szloven ukrajna'], ['Nézetek és előbeállítások', 'map', 'Nézetek', 'nezet elobeallitas tanulo oktato'], ['Mérés és lekérdezés', 'map', 'Mérés és lekérdezés', 'meres tavolsag irany nm km'], ['Szektor – kilépési pont', 'sec', '', 'szektor kilepo pont szomszed'], ['Útvonaltervező', 'route', '', 'utvonal tervezo route profil'], ['Repterek', 'ap', '', 'repter repuloter ad metar taf'], ['Frekvenciák', 'freq', '', 'frekvencia radio'], ['Lajstrom', 'lj', '', 'lajstrom gep ha- regisztracio'], ['Típussegédlet', 'typ', '', 'tipus tipusok tipussegedlet icao jelolo wtc doc 8643 gep repulogep helikopter vitorlazo ballon osszehasonlitas cessna'], ['AIS – gyorslinkek', 'info', 'AIS – gyorslinkek', 'ais aip notam aup vfr manual link'], ['Adatállapot, AIRAC', 'info', 'Források és adatállapot', 'airac forras adat allapot frissites'], ['Súgó – kezelés', 'info', 'Súgó', 'sugo help kezeles'], ['Kvíz', 'quiz', '', 'kviz teszt ranglista'], ['Forgalmi tájékoztatás gyakorló', 'edu', 'ti', 'forgalmi tajekoztatas traffic information ora oraallas gyakorlo radar helyzetek frazeologia fonia overtaking elozes eloze preceding mogottes elotte same opposite crossing unknown ismeretlen slow fast lassu gyors'], ['Gyakorlás – gyakorló feladatok', 'edu', '', 'gyakorlas oktatas feladat gyakorlo'], ['Nyomtatás', 'print', '', 'nyomtatas papir pdf a3 a4'], ['Admin', 'admin', '', 'admin belepes mentes szerkesztes'], ['3D nézet', '', '3d', '3d terkep domborzat repules']].map(function(c){ return { l:c[0], tab:c[1], sec:c[2], n:nrm(c[0]+' '+c[3]), cmd:1 }; });
@@ -3871,7 +3883,7 @@ window.__ficUi = function(){ if (!D || !gHost.airsp) return; try { st.fOff = JSO
   document.getElementById('vs').addEventListener('click', function(){ var n = document.getElementById('vn').value.trim() || ('Nézet '+(savedViews().length+1)), a = savedViews(); a.push({ n:n, v:st.view ? st.view.slice() : null }); lsSet('ficViews', JSON.stringify(a)); document.getElementById('vn').value = ''; drawViews(); });
   document.getElementById('measOn').addEventListener('change', function(){ X.measOn = this.checked; X.meas = []; X.pick = null; document.getElementById('info').innerHTML = this.checked ? '<b>Mérés</b> – kattints az A pontra.' : ''; render(); });
   document.getElementById('pT').onclick = function(){ applyPreset('tan'); }; document.getElementById('pO').onclick = function(){ applyPreset('okt'); }; document.getElementById('pM').onclick = function(){ setLayersOn(LAYERS.map(function(l){ return l[0]; }), false, 'all'); st.trOff = {}; try { localStorage.setItem('ficTrOff', '{}'); } catch(e){} [].forEach.call(document.querySelectorAll('[data-tr]'), function(i){ i.checked = true; }); render(); };
-  document.getElementById('pE').onclick = document.getElementById('pE2').onclick = function(){ setLayersOn([], false, []); }; document.getElementById('pG').onclick = function(){ setLayersOn([], true, 'all'); };
+  document.getElementById('pE').onclick = document.getElementById('pE2').onclick = function(){ setLayersOn([], false, []); }; document.getElementById('pDef').onclick = function(){ setLayersOn([], true, 'all'); if (typeof viewTo === 'function') viewTo(null); }; document.getElementById('pG').onclick = function(){ setLayersOn([], true, 'all'); };
   document.getElementById('pDS').onclick = function(){ saveDefLayers(); alert('A jelenlegi rétegbeállítás elmentve mint saját alap (az Alapértelmezett betöltése gombbal hívható elő). Induláskor mindig a gyári alap jön be. Mentsd a közös adatbázisba is, hogy a kollégák is elérjék.'); }; document.getElementById('pDL').onclick = function(){ if (!applyDefLayers()) alert('Még nincs elmentett alapértelmezett.'); }; document.getElementById('pDX').onclick = function(){ delete st.layout._defLayers; saveEdits(); };
   var ts = document.getElementById('thSel');
   function setTh(v){ [].slice.call(document.body.classList).forEach(function(c){ if (c.indexOf('th-') === 0) document.body.classList.remove(c); }); if (v) document.body.classList.add(v); ts.value = v; lsSet('ficTheme', v); [].slice.call(document.querySelectorAll('#themes .th')).forEach(function(b){ b.classList.toggle('on', (b.getAttribute('data-t') || '') === (v || '')); }); }
