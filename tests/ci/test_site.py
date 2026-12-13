@@ -1069,6 +1069,32 @@ def test_weather_layers_from_metar(browser):
     pg.close()
 
 
+def test_weather_radar_layer(browser):
+    """Radarkép réteg: RainViewer legutóbbi képkocka csempékként, forrásmegjelöléssel; kikapcsolva eltűnik."""
+    import base64
+    png = base64.b64decode('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==')
+    pg = browser.new_page(viewport={'width': 1300, 'height': 800})
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.route('**/weather-maps.json', lambda r: r.fulfill(status=200, content_type='application/json', body='{"host":"https://tilecache.rainviewer.com","radar":{"past":[{"time":1765620000,"path":"/v2/radar/abc"}]}}'))
+    pg.route('**/tilecache.rainviewer.com/**', lambda r: r.fulfill(status=200, content_type='image/png', body=png))
+    pg.goto(BASE)
+    pg.evaluate("localStorage.clear()")
+    pg.reload()
+    pg.wait_for_timeout(2500)
+    pg.evaluate("window.__cf.st.layers.wxRad = true; window.__setView(window.__curView())")
+    pg.wait_for_function("document.querySelectorAll('#radarg image').length > 0", timeout=8000)
+    href = pg.evaluate("document.querySelector('#radarg image').getAttribute('href')")
+    assert href.startswith('https://tilecache.rainviewer.com/v2/radar/abc/256/') and '/2/1_1.png' in href, href
+    assert int(href.split('/256/')[1].split('/')[0]) <= 7
+    assert 'RainViewer' in pg.inner_text('#radAt')
+    pg.evaluate("window.__cf.st.layers.wxRad = false; window.__setView(window.__curView())")
+    pg.wait_for_timeout(300)
+    assert pg.locator('#radarg').count() == 0 and not pg.locator('#radAt').is_visible()
+    assert not errs
+    pg.close()
+
+
 def test_direction_rules_in_trainer(browser):
     """Azonos irány csak legfeljebb 5° eltérésnél; keresztezésnél mindig mindkét irány választható."""
     pg, errs = open_page(browser, '#forgalom')
