@@ -2907,18 +2907,29 @@ function baseSync(svg, e, W, H){
   BASEG.setAttribute('opacity', String(st.baseOp)); svg.insertBefore(BASEG, svg.firstChild);
 }
 /* Időjárási radarkép: RainViewer (ingyenes, személyes/oktatási célra, forrásmegjelöléssel), legutóbbi képkocka, max. z7 */
-var RADG = null, RADK = '', RAD = { m:null, host:'', t:0, busy:false, err:'' };
+var RADG = null, RADK = '', RCACHE = {}, RAD = { m:null, fr:[], i:0, host:'', t:0, busy:false, err:'', play:null, hold:0, args:null };
 function radarMeta(){ if (RAD.busy || Date.now() - RAD.t < 60000) return; RAD.busy = true;
   fetch('https://api.rainviewer.com/public/weather-maps.json', { cache:'no-store' }).then(function(r){ if (!r.ok) throw new Error('HTTP '+r.status); return r.json(); })
-    .then(function(j){ var pa = j && j.radar && j.radar.past || []; RAD.m = pa.length ? pa[pa.length-1] : null; RAD.host = j.host || 'https://tilecache.rainviewer.com'; RAD.err = RAD.m ? '' : 'nincs képkocka'; })
+    .then(function(j){ var pa = j && j.radar && j.radar.past || []; RAD.fr = pa; RAD.i = RAD.play ? Math.min(RAD.i, pa.length-1) : pa.length-1; RAD.m = pa.length ? pa[RAD.i] : null; RAD.host = j.host || 'https://tilecache.rainviewer.com'; RAD.err = RAD.m ? '' : 'nincs képkocka'; })
     .catch(function(e){ RAD.err = String(e && e.message || e); }).then(function(){ RAD.t = Date.now(); RAD.busy = false; if (st.layers.wxRad) render(); }); }
 setInterval(function(){ if (typeof st !== 'undefined' && st.layers && st.layers.wxRad && Date.now() - RAD.t > 300000) { RAD.t = 0; RAD.m = RAD.m; radarMeta(); } }, 60000);
 window.__rad = RAD;
+/* lejátszás: a múltbeli képkockák (kb. 2 óra, 10 percenként) egymás után, a végén rövid megállással */
+function radarFrame(i){ var n = RAD.fr.length; if (!n) return; RAD.i = ((i % n) + n) % n; RAD.m = RAD.fr[RAD.i]; if (RAD.args && st.layers.wxRad) radarSync.apply(null, RAD.args); }
+function radarPlay(on){ clearInterval(RAD.play); RAD.play = null; if (on && RAD.fr.length > 1) { radarWarm(); if (RAD.i >= RAD.fr.length-1) radarFrame(0);
+    RAD.play = setInterval(function(){ if (!st.layers.wxRad) { radarPlay(false); return; } if (RAD.i >= RAD.fr.length-1) { if (++RAD.hold < 3) return; RAD.hold = 0; radarFrame(0); } else radarFrame(RAD.i+1); }, 650); }
+  var bt = document.getElementById('radPP'); if (bt) { bt.textContent = RAD.play ? '⏸' : '▶'; bt.title = RAD.play ? 'Szünet' : 'Lejátszás (az elmúlt ~2 óra)'; } }
+function radarWarm(){ if (!RAD.tiles) return; RAD.fr.forEach(function(fm){ RAD.tiles.forEach(function(t){ var im = new Image(); im.src = RAD.host+fm.path+'/256/'+t+'/2/1_1.png'; }); }); }
+window.__radFrame = radarFrame; window.__radPlay = radarPlay;
 function radarSync(svg, e, W, H){
-  var old = svg.querySelector('#radarg'); if (old && old !== RADG) old.remove(); var at = document.getElementById('radAt');
-  if (!st.layers.wxRad) { if (RADG && RADG.parentNode) RADG.remove(); if (at) at.style.display = 'none'; return; }
-  if (!at) { at = document.createElement('div'); at.id = 'radAt'; at.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);top:6px;z-index:9300;background:rgba(255,255,255,.88);border:1px solid #aab7c4;border-radius:6px;padding:2px 8px;font:600 11px system-ui,sans-serif;color:#1b2631;pointer-events:none'; document.body.appendChild(at); }
-  at.style.display = ''; at.textContent = RAD.m ? 'Radarkép: RainViewer · ' + new Date(RAD.m.time*1000).toISOString().slice(11, 16) + ' UTC · tájékoztató' : (RAD.err ? 'Radarkép nem érhető el (' + RAD.err + ')' : 'Radarkép betöltése…');
+  RAD.args = [svg, e, W, H]; var at = document.getElementById('radAt');
+  if (!st.layers.wxRad) { [].forEach.call(svg.querySelectorAll('.radarg'), function(q){ q.remove(); }); if (at) at.style.display = 'none'; if (RAD.play) radarPlay(false); return; }
+  if (!at) { at = document.createElement('div'); at.id = 'radAt'; at.style.cssText = 'position:fixed;left:50%;transform:translateX(-50%);bottom:calc(60px + env(safe-area-inset-bottom));max-width:calc(100vw - 16px);flex-wrap:wrap;justify-content:center;z-index:9300;background:rgba(255,255,255,.88);border:1px solid #aab7c4;border-radius:6px;padding:2px 8px;font:600 11px system-ui,sans-serif;color:#1b2631;pointer-events:auto;display:flex;align-items:center;gap:4px'; document.body.appendChild(at); }
+  if (!at.querySelector('#radT')) { var bs = 'border:1px solid #aab7c4;background:#fff;border-radius:5px;min-width:30px;height:26px;padding:0 6px;cursor:pointer;font:700 13px system-ui,sans-serif;color:#1b2631';
+    at.innerHTML = '<button id="radPrev" type="button" title="Előző kép" style="'+bs+'">‹</button><button id="radPP" type="button" title="Lejátszás (az elmúlt ~2 óra)" style="'+bs+'">▶</button><button id="radNext" type="button" title="Következő kép" style="'+bs+'">›</button><span id="radT" style="padding:0 4px;font-variant-numeric:tabular-nums"></span>';
+    at.querySelector('#radPP').onclick = function(){ radarPlay(!RAD.play); }; at.querySelector('#radPrev').onclick = function(){ radarPlay(false); radarFrame(RAD.i-1); }; at.querySelector('#radNext').onclick = function(){ radarPlay(false); radarFrame(RAD.i+1); }; }
+  at.style.display = ''; var rt = at.querySelector('#radT'), nf = RAD.fr.length, lastT = nf ? RAD.fr[nf-1].time : 0;
+  rt.textContent = RAD.m ? 'Radar ' + new Date(RAD.m.time*1000).toISOString().slice(11, 16) + ' UTC' + (RAD.m.time < lastT ? ' (−' + Math.round((lastT - RAD.m.time)/60) + ' perc)' : ' (legutóbbi)') + ' · ' + (RAD.i+1) + '/' + nf + ' · RainViewer, tájékoztató' : (RAD.err ? 'Radarkép nem érhető el (' + RAD.err + ')' : 'Radarkép betöltése…');
   if (!RAD.m) { radarMeta(); return; } var b = { id:'rad'+RAD.m.time, u:RAD.host+RAD.m.path+'/256/{z}/{x}/{y}/2/1_1.png', mz:7 };
   var vw = st.view || [e[0], 0, W, H], x0 = Math.max(vw[0], e[0]), x1 = Math.min(vw[0] + vw[2], e[1]), ya = Math.max(vw[1], 0), yb = Math.min(vw[1] + vw[3], H);
   if (x1 <= x0 || yb <= ya) return;
@@ -2926,7 +2937,9 @@ function radarSync(svg, e, W, H){
   var z = Math.round(Math.log(ppd * 360 / 256) / Math.LN2 + 0.35); z = Math.max(3, Math.min(b.mz, z));
   var n, tx0, tx1, ty0, ty1;
   for (;;) { n = Math.pow(2, z); tx0 = Math.floor(mX(lon0, n)); tx1 = Math.floor(mX(lon1, n)); ty0 = Math.max(0, Math.floor(mY(latN, n))); ty1 = Math.min(n - 1, Math.floor(mY(latS, n))); if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) <= 72 || z <= 3) break; z--; }
-  var key = 'R' + b.id + '|' + z + '|' + tx0 + '|' + tx1 + '|' + ty0 + '|' + ty1;
+  var rng = z + '|' + tx0 + '|' + tx1 + '|' + ty0 + '|' + ty1, key = 'R' + b.id + '|' + rng, prev = RADG;
+  if (RAD.rng !== rng) { RCACHE = {}; RAD.rng = rng; RAD.tiles = []; for (var tx2 = tx0; tx2 <= tx1; tx2++) for (var ty2 = ty0; ty2 <= ty1; ty2++) RAD.tiles.push(z+'/'+(((tx2 % n) + n) % n)+'/'+ty2); if (RAD.play) radarWarm(); }
+  if (RCACHE[key]) { RADG = RCACHE[key]; RADK = key; }
   if (key !== RADK || !RADG) {
     var NS = 'http://www.w3.org/2000/svg', XL = 'http://www.w3.org/1999/xlink', g = document.createElementNS(NS, 'g'), strips = z <= 8 ? 4 : 1;
     g.setAttribute('clip-path', 'url(#cp)'); g.setAttribute('pointer-events', 'none');
@@ -2937,9 +2950,12 @@ function radarSync(svg, e, W, H){
         var sv = document.createElementNS(NS, 'svg'); sv.setAttribute('x', f(lA * D.KX)); sv.setAttribute('y', f(e[3] - la)); sv.setAttribute('width', f((lB - lA) * D.KX + 0.003)); sv.setAttribute('height', f(la - lb + 0.003));
         sv.setAttribute('viewBox', '0 ' + (k * 256 / strips) + ' 256 ' + (256 / strips)); sv.setAttribute('preserveAspectRatio', 'none'); sv.setAttribute('overflow', 'hidden'); sv.appendChild(mk(href)); g.appendChild(sv); }
     }
-    g.id = 'radarg'; RADG = g; RADK = key;
+    g.setAttribute('class', 'radarg'); RADG = g; RADK = key; RCACHE[key] = g;
   }
-  RADG.setAttribute('opacity', '0.62'); svg.insertBefore(RADG, BASEG && BASEG.parentNode === svg ? BASEG.nextSibling : svg.firstChild);
+  RADG.setAttribute('opacity', '0.62'); RADG.id = 'radarg';
+  /* képkockaváltáskor az előző kép rövid ideig alatta marad, így nem villan */
+  if (prev && prev !== RADG && prev.parentNode === svg) { prev.removeAttribute('id'); svg.insertBefore(RADG, prev.nextSibling); setTimeout(function(){ if (prev !== RADG && prev.parentNode) prev.remove(); }, 400); }
+  else { [].forEach.call(svg.querySelectorAll('.radarg'), function(q){ if (q !== RADG) q.remove(); }); svg.insertBefore(RADG, BASEG && BASEG.parentNode === svg ? BASEG.nextSibling : svg.firstChild); }
 }
 function baseUi(){
   var ly = document.getElementById('layers'); if (!ly || !ly.parentNode) return; var old = document.getElementById('basePick'); if (old) old.remove();

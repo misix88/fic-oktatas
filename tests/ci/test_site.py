@@ -1076,7 +1076,7 @@ def test_weather_radar_layer(browser):
     pg = browser.new_page(viewport={'width': 1300, 'height': 800})
     errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
-    pg.route('**/weather-maps.json', lambda r: r.fulfill(status=200, content_type='application/json', body='{"host":"https://tilecache.rainviewer.com","radar":{"past":[{"time":1765620000,"path":"/v2/radar/abc"}]}}'))
+    pg.route('**/weather-maps.json', lambda r: r.fulfill(status=200, content_type='application/json', body='{"host":"https://tilecache.rainviewer.com","radar":{"past":[{"time":1765619400,"path":"/v2/radar/old"},{"time":1765620000,"path":"/v2/radar/abc"}]}}'))
     pg.route('**/tilecache.rainviewer.com/**', lambda r: r.fulfill(status=200, content_type='image/png', body=png))
     pg.goto(BASE)
     pg.evaluate("localStorage.clear()")
@@ -1087,7 +1087,16 @@ def test_weather_radar_layer(browser):
     href = pg.evaluate("document.querySelector('#radarg image').getAttribute('href')")
     assert href.startswith('https://tilecache.rainviewer.com/v2/radar/abc/256/') and '/2/1_1.png' in href, href
     assert int(href.split('/256/')[1].split('/')[0]) <= 7
-    assert 'RainViewer' in pg.inner_text('#radAt')
+    assert 'RainViewer' in pg.inner_text('#radAt') and '2/2' in pg.inner_text('#radT')
+    # lejátszás / léptetés: a képkocka és az időpont változik
+    pg.click('#radPrev')
+    pg.wait_for_timeout(300)
+    assert '/v2/radar/old/' in pg.evaluate("document.querySelector('#radarg image').getAttribute('href')") and '−10 perc' in pg.inner_text('#radT')
+    pg.click('#radPP')
+    pg.wait_for_timeout(900)
+    assert pg.inner_text('#radPP') == '⏸' and '2/2' in pg.inner_text('#radT')
+    pg.click('#radPP')
+    assert pg.inner_text('#radPP') == '▶'
     pg.evaluate("window.__cf.st.layers.wxRad = false; window.__setView(window.__curView())")
     pg.wait_for_timeout(300)
     assert pg.locator('#radarg').count() == 0 and not pg.locator('#radAt').is_visible()
