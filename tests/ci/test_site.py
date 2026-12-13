@@ -1157,6 +1157,23 @@ def test_side_hide_tab_and_3d_dock(browser):
     pg.close()
 
 
+def test_portrait_tablet_layout(browser):
+    """Álló tableten a térkép teljes szélességben felül, a menü alatta; teljes képernyőn a vezérlősáv alul marad."""
+    ctx = browser.new_context(viewport={'width': 820, 'height': 1180}, has_touch=True, is_mobile=True)
+    pg = ctx.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(BASE); pg.wait_for_selector('#sunbx', timeout=20000)
+    assert pg.evaluate("document.body.classList.contains('ptab')")
+    st = pg.evaluate("(() => { const s = document.getElementById('stage').getBoundingClientRect(), c = document.getElementById('ctl').getBoundingClientRect(); return [s.width, s.bottom, c.top, c.height]; })()")
+    assert st[0] > 780 and st[2] >= st[1] - 2 and st[3] > 300, st
+    assert pg.evaluate("!document.querySelector('details.qs[open]')")
+    pg.evaluate("document.getElementById('zfs').click()")
+    zb = pg.evaluate("(() => { const r = document.getElementById('zoomui').getBoundingClientRect(); return [r.top, r.height]; })()")
+    assert zb[1] < 80 and zb[0] > 1000, zb
+    assert not errs
+    ctx.close()
+
+
 def test_direction_rules_in_trainer(browser):
     """Azonos irány csak legfeljebb 5° eltérésnél; keresztezésnél mindig mindkét irány választható."""
     pg, errs = open_page(browser, '#forgalom')
