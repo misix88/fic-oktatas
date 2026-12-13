@@ -1098,7 +1098,9 @@ function open3D(RS){
     items3.sort(function(a, b){ return b.d - a.d; });
     items3.forEach(function(it){ var r = it.r, a = r.a, kc = T.cls(a, r.o), done = false;
       if (q.m3 !== false) { try {
-        var px = proj(it.w[0] + 1, it.w[1], r.amsl*FT), ppk = px ? Math.hypot(px[0]-it.x, px[1]-it.y) : 0, spK = kc.sp/1000, pxs = ppk*spK, m = pxs > 0 ? Math.max(1, Math.min(6000, 30/pxs)) : 1;
+        /* képpont/km a gép helyén: a kelet, észak és függőleges egységvektor vetületei közül a legnagyobb – így a rövidülés (a kamera az egyik tengely mentén néz) nem nagyítja fel a gépet */
+        var exg0 = Math.max(0.0001, S.ex), ppk = 0; [proj(it.w[0] + 1, it.w[1], r.amsl*FT), proj(it.w[0], it.w[1] + 1, r.amsl*FT), proj(it.w[0], it.w[1], r.amsl*FT + 1/exg0)].forEach(function(pq){ if (pq) ppk = Math.max(ppk, Math.hypot(pq[0]-it.x, pq[1]-it.y)); });
+        var spK = kc.sp/1000, pxs = ppk*spK, m = pxs > 0 ? Math.max(1, Math.min(3000, 26/pxs)) : 1;
         if (ppk > 0) { var F = T.get(kc), h = (a.trk == null ? 0 : a.trk)*Math.PI/180, sh = Math.sin(h), ch = Math.cos(h), pit = a.vs != null && a.gs > 30 ? Math.atan2(a.vs/101.3, a.gs) : 0, cp = Math.cos(pit), sp2 = Math.sin(pit), exg = Math.max(0.0001, S.ex), faces = [];
           if (r.amsl > 0 || true) F.forEach(function(fc){ var vs = [], ok = true, dz = 0; for (var k = 0; k < fc.v.length; k++) { var v = fc.v[k], y2 = v[1]*cp - v[2]*sp2, z2 = v[1]*sp2 + v[2]*cp, e = (v[0]*ch + y2*sh)*m/1000, n = (-v[0]*sh + y2*ch)*m/1000, zk = z2*m/1000/exg, pp = proj(it.w[0] + e, it.w[1] + n, r.amsl*FT + zk); if (!pp) { ok = false; break; } vs.push(pp); dz += pp[2]; } if (!ok) return;
             var ax = vs[1][0]-vs[0][0], ay = vs[1][1]-vs[0][1], bx = vs[2][0]-vs[0][0], by = vs[2][1]-vs[0][1], wn = [0, 0, 0]; /* világ-normális a színezéshez */
