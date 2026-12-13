@@ -642,6 +642,10 @@ var LAYERS = [
 AS_GROUPS.forEach(function(g){ LAYERS.push(['as_'+g[0], g[1], true]); });
 LAYERS.push(['roRt', 'Román határmenti útvonalak (RNAV 5, ±5 NM) – AIP Romania ENR 3.2', true]);
 LAYERS.push(['hems', '🚁 Légimentő (HEMS) bázisok – 7 bázis, jelölés és hívójel', false]);
+LAYERS.push(['wxCat', 'Repülési kategória (VFR / MVFR / IFR / LIFR, a NOAA besorolása)', false]);
+LAYERS.push(['wxWind', 'Szél (szélzászló a METAR szerint)', false]);
+LAYERS.push(['wxTxt', 'METAR-összefoglaló: látás, felhőalap, jelenség', false]);
+LAYERS.push(['wxCld3', 'Felhőrétegek 3D-ben (METAR szerinti alap a reptér fölött)', false]);
 LAYERS.push(['trf', '✈ Élő forgalom – ADS-B + FLARM (nem hivatalos, késleltetett)', false]);
 var LGROUPS = [
   ['base','Alaptérkép', ['countries','hufir','grid','scale','terrain','water','roads','rail']],
@@ -651,10 +655,27 @@ var LGROUPS = [
   ['nav','Navigációs és megfigyelő rendszerek', ['ama','vor','rad','radR','radio','wpEX','wpAD','wpI','wpN','wpV','wpT']],
   ['spec','Korlátozott / veszélyes / védett területek', ['spP','spR','spD','spB','spT','spZ','spBuf']],
   ['infra','Energia-infrastruktúra', ['pwr','pipe','pipeS']],
+  ['met','Időjárás – METAR (tájékoztató, nem hivatalos)', ['wxCat','wxWind','wxTxt','wxCld3']],
   ['live','Élő forgalom', ['trf']],
   ['lab','Feliratok és jelölések', ['aslab','ptlab','mark','ntm','boxes']]
 ];
 var LGOFF = {}, LCHK = {}, LGOF = {};
+/* Időjárás: METAR az aviationweather.gov-ról (Worker: api/wx), a nyers METAR-ból értelmezve. Állomások: [ICAO, szélesség, hosszúság] */
+var WXS = [["LHBP",47.4302,19.2624],["LHDC",47.4895,21.6163],["LHPP",45.9889,18.242],["LHSM",46.6864,17.1591],["LHPR",47.6284,17.8047],["LHKE",46.9175,19.7492],["LHPA",47.3636,17.5008],["LHSN",47.1229,20.2355],["LHUD",46.2451,20.0922],["LHNY",47.9839,21.6923],["LHBS",47.4511,18.9806],["LHTL",47.3453,18.9808],["LHBC",46.6771,21.1612],["LHFM",47.5828,16.8454],["LHKV",46.3864,17.7335],["LOWW",48.1103,16.5697],["LOWG",46.9911,15.4396],["LOWK",46.6425,14.3377],["LOWL",48.2354,14.1881],["LZIB",48.1702,17.2127],["LZKZ",48.6631,21.2411],["LZTT",49.071,20.2414],["LZPP",48.6252,17.8284],["LZSL",48.6378,19.1341],["LRAR",46.1761,21.2643],["LROD",47.0253,21.9025],["LRSM",47.7033,22.8857],["LRTM",46.4677,24.4125],["LRCL",46.786,23.6857],["LRBM",47.6584,23.4644],["LYBE",44.8184,20.3091],["LYNS",45.3853,19.8333],["LDOS",45.4624,18.8113],["LDZA",45.7429,16.0688],["LJMB",46.4799,15.6861],["LJLJ",46.2237,14.4576],["UKLU",48.6343,22.2634]];
+var WX = { d:null, t:0, busy:false, err:'' };
+function wxOn(){ var L = st.layers; return !!(L.wxCat || L.wxWind || L.wxTxt || L.wxCld3); }
+function wxParse(raw){ var o = { vis:null, cav:false, cl:[], wx:[], ceil:null, cb:false }, tk = String(raw || '').split(/\s+/), seen = false;
+  tk.forEach(function(t, i){ if (t === 'RMK' || t === 'TEMPO' || t === 'BECMG' || t === 'NOSIG') seen = true; if (seen || i < 2) return;
+    if (t === 'CAVOK') { o.cav = true; o.vis = 10000; return; } if (/^\d{4}$/.test(t) && o.vis == null) { o.vis = +t; return; }
+    var m = /^(FEW|SCT|BKN|OVC)(\d{3})(CB|TCU)?$/.exec(t); if (m) { var b = +m[2]*100; o.cl.push({ c:m[1], b:b, t:m[3] || '' }); if (m[3] === 'CB') o.cb = true; if ((m[1] === 'BKN' || m[1] === 'OVC') && o.ceil == null) o.ceil = b; return; }
+    m = /^VV(\d{3})$/.exec(t); if (m) { o.cl.push({ c:'VV', b:+m[1]*100, t:'' }); if (o.ceil == null) o.ceil = +m[1]*100; return; }
+    if (/^(\+|-|VC)?(MI|BC|PR|DR|BL|SH|TS|FZ)?(DZ|RA|SN|SG|IC|PL|GR|GS|UP|BR|FG|FU|VA|DU|SA|HZ|PO|SQ|FC|SS|DS)*$/.test(t) && /[A-Z]{2}/.test(t) && !/^(NSC|SKC|CLR|NCD|AUTO|COR|METAR|SPECI)$/.test(t) && t.length <= 9) { o.wx.push(t); if (/TS/.test(t)) o.cb = true; } });
+  return o; }
+function wxLoadAll(){ if (WX.busy) return; WX.busy = true; var ids = WXS.map(function(z){ return z[0]; }), parts = [ids.slice(0, 20), ids.slice(20)], out = {};
+  Promise.all(parts.map(function(pp){ return fetch('api/wx?ids='+pp.join(','), { cache:'no-store' }).then(function(r){ if (!r.ok) throw new Error('HTTP '+r.status); return r.json(); }).then(function(j){ Object.keys(j.metar || {}).forEach(function(k){ out[k] = j.metar[k]; }); }); }))
+    .then(function(){ WX.d = out; WX.err = ''; }).catch(function(e){ WX.err = String(e && e.message || e); }).then(function(){ WX.t = Date.now(); WX.busy = false; render(); }); }
+setInterval(function(){ if (typeof st !== 'undefined' && st.layers && wxOn() && Date.now() - WX.t > 300000) wxLoadAll(); }, 30000);
+window.__wx = { WX:WX, parse:wxParse, S:WXS };
 /* Magyar Légimentő bázisok: [4 betűs jelölés, név, hívójel, szélesség, hosszúság] – a bázislista (MATIAS) és a légiközlekedési lajstrom koordinátái szerint */
 var HEMS7 = [['LHBB','Budaörs','MEDIC 1',47.45444,18.90722],['BFUR','Balatonfüred','MEDIC 2',46.94944,17.87372],['MACI','Marcali','MEDIC 3',46.58944,17.42167],['SZEK','Szekszárd','MEDIC 4',46.35611,18.72667],['LHSE','Szentes','MEDIC 5',46.61667,20.28361],['LHMC','Miskolc','MEDIC 6',48.13071,20.7916],['LHDC','Debrecen','MEDIC 7',47.48889,21.61528]];
 function layerGroup(key){ for (var i = 0; i < LGROUPS.length; i++) { var ks = LGROUPS[i][2]; if (ks.indexOf(key) >= 0 || (key.indexOf('as_') === 0 && ks.indexOf('as_*') >= 0)) return LGROUPS[i][0]; } return null; }
@@ -1087,6 +1108,15 @@ function open3D(RS){
     var gw = gl.drawingBufferWidth, gh = gl.drawingBufferHeight; bindV(P1, BLA); o.forEach(function(q){ gl.uniform2f(uPx, 2*q[0]/gw, 2*q[1]/gh); gl.drawArrays(gl.LINES, 0, BLA.n); }); gl.uniform2f(uPx, 0, 0); }
   function v3f(v){ return v >= 10000 ? 'FL' + ('00' + Math.round(v/100)).slice(-3) : String(v); }
   var LBB = null;
+  /* felhőrétegek a METAR szerint: áttetsző korong (r = 8 km) a reptér fölött a jelentett alapon; CB piros kerettel */
+  function drawWx3(){ if (!st.layers.wxCld3 || !window.__wx || !__wx.WX.d) return; var Wd = __wx.WX.d, AL = { FEW:0.16, SCT:0.3, BKN:0.5, OVC:0.68, VV:0.6 };
+    g.save(); g.lineJoin = 'round';
+    __wx.S.forEach(function(z){ var m = Wd[z[0]]; if (!m) return; var P = __wx.parse(m.raw), el = (m.elev != null ? m.elev : 150)/1000; if (!P.cl.length) return;
+      P.cl.forEach(function(c){ var zk = el + c.b*FT, pts = [], ok = true; for (var k = 0; k < 28; k++) { var a = k/28*Math.PI*2, w = LL(z[2] + Math.sin(a)*8/(111.2*Math.cos(z[1]*Math.PI/180)), z[1] + Math.cos(a)*8/111.2), pp = proj(w[0], w[1], zk); if (!pp) { ok = false; break; } pts.push(pp); } if (!ok) return;
+        g.beginPath(); pts.forEach(function(pp, k){ if (k) g.lineTo(pp[0], pp[1]); else g.moveTo(pp[0], pp[1]); }); g.closePath();
+        g.fillStyle = 'rgba(236,242,248,'+(AL[c.c] || 0.3)+')'; g.fill(); g.lineWidth = c.t === 'CB' ? 2.2 : 1; g.strokeStyle = c.t === 'CB' ? '#ff1744' : 'rgba(255,255,255,.85)'; g.stroke();
+        var cc = proj(LL(z[2], z[1])[0], LL(z[2], z[1])[1], zk); if (cc) { g.font = '700 11px system-ui'; g.textAlign = 'center'; g.lineWidth = 3; g.strokeStyle = 'rgba(0,0,0,.75)'; var tx = z[0]+' '+c.c+('00'+c.b/100).slice(-3)+c.t; g.strokeText(tx, cc[0], cc[1]); g.fillStyle = c.t === 'CB' ? '#ff8a80' : '#fff'; g.fillText(tx, cc[0], cc[1]); } }); });
+    g.restore(); }
   function drawTrf3(){
     var T = window.__trf; if (!T || !st.layers.trf || !T.TR.data) return; var rs = T.all(), q = T.TR.S, items3 = [], qo = (q.qnh - 1013.25)*27, LD = [0.35, 0.3, 0.88];
     g.save(); g.lineJoin = 'round'; g.lineCap = 'round';
@@ -1118,7 +1148,7 @@ function open3D(RS){
         g.font = '700 11px system-ui'; g.strokeStyle = 'rgba(0,0,0,.8)'; g.fillStyle = '#fff'; if (lb.l1) { g.strokeText(lb.l1, it.x+16, it.y-13); g.fillText(lb.l1, it.x+16, it.y-13); } g.font = '600 10px system-ui'; if (lb.l2) { g.strokeText(lb.l2, it.x+16, it.y-1); g.fillStyle = '#ffe9a8'; g.fillText(lb.l2, it.x+16, it.y-1); } }); }
     g.restore(); }
   function drawLabels(){
-    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); try { drawTrf3(); } catch(er) {}
+    g.setTransform(dpr, 0, 0, dpr, 0, 0); g.clearRect(0, 0, W, H); try { drawWx3(); } catch(er) {} try { drawTrf3(); } catch(er) {}
     if (!ov.querySelector('#v3l').checked) return;
     g.textAlign = 'center'; g.lineJoin = 'round'; g.lineWidth = 3; g.font = '600 11px system-ui';
     var cand = [], seen = {};
@@ -3436,6 +3466,24 @@ function render(){ try { atTick(); } catch(x){}
           if (!ht) { rpl2.push(bx2); rg.push(textLines(cx+rr*1.4, cy+rfs2*0.1, [lab2], rfs2, { c:col, b:1, halo:1.3*PT, anchor:'start' })); } } } });
     o.push('<g id="reglayer">'+rg.join('')+'</g>');
   }
+  /* időjárás (METAR): kategória-kör, szélzászló, rövid összefoglaló */
+  if (wxOn()) { if (!WX.d && !WX.busy && (!WX.t || Date.now() - WX.t > 60000)) wxLoadAll();
+    if (WX.d) { var wg = [], wfs = 3.9*PT, WCOL = { VFR:'#2e7d32', MVFR:'#1565c0', IFR:'#c62828', LIFR:'#ad1457' };
+      WXS.forEach(function(z){ var m = WX.d[z[0]]; if (!m) return; var cx = z[2]*D.KX, cy = sy(z[1]), P = wxParse(m.raw), old = m.t && (Date.now()/1000 - m.t) > 5400, col = old ? '#7f8c8d' : (WCOL[m.cat] || '#455a64');
+        var tip = esc(m.raw + (old ? ' – RÉGI (90 percnél régebbi)' : '') + ' · aviationweather.gov, tájékoztató'); wg.push('<g class="wxs" data-k="'+z[0]+'"><title>'+tip+'</title>');
+        if (L.wxWind && m.wspd != null) { var sp = +m.wspd || 0, wd = m.wdir === 'VRB' || m.wdir == null ? null : +m.wdir;
+          if (sp < 3 || wd == null) wg.push('<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(6.5*PT)+'" fill="none" stroke="#263238" stroke-width="'+f(0.7*PT)+'"/>');
+          else { var a = wd*Math.PI/180, ux = Math.sin(a), uy = -Math.cos(a), Ls = 16*PT, x1 = cx+ux*Ls, y1 = cy+uy*Ls, px = -uy, py = ux, pth = 'M'+f(cx+ux*4.6*PT)+' '+f(cy+uy*4.6*PT)+'L'+f(x1)+' '+f(y1), k = 0, rem = Math.round(sp/5)*5;
+            while (rem >= 50) { var b0x = x1-ux*k*3*PT, b0y = y1-uy*k*3*PT; pth += 'M'+f(b0x)+' '+f(b0y)+'L'+f(b0x+px*6*PT-ux*1.5*PT)+' '+f(b0y+py*6*PT-uy*1.5*PT)+'L'+f(b0x-ux*3*PT)+' '+f(b0y-uy*3*PT); rem -= 50; k += 1.3; }
+            while (rem >= 10) { var b1x = x1-ux*k*3*PT, b1y = y1-uy*k*3*PT; pth += 'M'+f(b1x)+' '+f(b1y)+'l'+f(px*6*PT+ux*1.8*PT)+' '+f(py*6*PT+uy*1.8*PT); rem -= 10; k += 1; }
+            if (rem >= 5) { var b2x = x1-ux*(k+(k ? 0 : 1))*3*PT, b2y = y1-uy*(k+(k ? 0 : 1))*3*PT; pth += 'M'+f(b2x)+' '+f(b2y)+'l'+f(px*3.2*PT+ux*0.9*PT)+' '+f(py*3.2*PT+uy*0.9*PT); }
+            wg.push('<path d="'+pth+'" fill="none" stroke="#fff" stroke-width="'+f(2.4*PT)+'" stroke-linecap="round" stroke-linejoin="round"/><path d="'+pth+'" fill="none" stroke="#263238" stroke-width="'+f(0.9*PT)+'" stroke-linecap="round" stroke-linejoin="round"/>'); } }
+        if (L.wxCat) wg.push('<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(4.2*PT)+'" fill="'+col+'" stroke="#fff" stroke-width="'+f(1.1*PT)+'"/>'+(P.cb ? '<circle cx="'+f(cx)+'" cy="'+f(cy)+'" r="'+f(6.4*PT)+'" fill="none" stroke="#d50000" stroke-width="'+f(1.1*PT)+'" stroke-dasharray="'+f(1.6*PT)+' '+f(1*PT)+'"/>' : ''));
+        if (L.wxTxt) { var vs = P.cav ? 'CAVOK' : P.vis == null ? '' : P.vis >= 9999 ? '≥10 km' : P.vis >= 5000 ? Math.round(P.vis/1000)+' km' : P.vis+' m', cl = P.cl.length ? P.cl.slice(0, 2).map(function(c){ return c.c+('00'+c.b/100).slice(-3)+c.t; }).join(' ') : (P.cav ? '' : 'NSC'),
+            l2 = [vs, cl].filter(Boolean).join(' · '), l3 = P.wx.slice(0, 3).join(' ') + (m.wspd != null ? (P.wx.length ? ' · ' : '') + (m.wdir === 'VRB' ? 'VRB' : ('00'+(m.wdir || 0)).slice(-3)) + '/' + m.wspd + (m.wgst ? 'G'+m.wgst : '') + ' kt' : '');
+          wg.push(textLines(cx+8*PT, cy, [z[0]+(m.cat ? ' '+m.cat : '')+(old ? ' (régi)' : ''), l2, l3].filter(Boolean), wfs, { c:old ? '#5d6d7e' : '#102a43', b:1, halo:1.8*PT, bg:1, anchor:'start' })); }
+        wg.push('</g>'); });
+      o.push('<g id="wxlayer" pointer-events="visiblePainted">'+wg.join('')+'</g>'); } }
   /* légimentő bázisok: nagy sárga helikopter + 3 soros felirat (jelölés, név, hívójel) */
   if (L.hems) { var hg = [], hs = 0.95*PT, hfs = 4.6*PT;
     HEMS7.forEach(function(b){ var cx = b[4]*D.KX, cy = sy(b[3]);

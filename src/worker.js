@@ -229,7 +229,7 @@ async function wxApi(u) {
     } catch (e) { return { err: kind + " fetch", list: [] }; }
   };
   const [m, t] = await Promise.all([get("metar"), get("taf")]);
-  const metar = {}; m.list.forEach((x) => { const k = x.icaoId; if (k && (!metar[k] || x.obsTime > metar[k].obsTime)) { metar[k] = { raw: x.rawOb || "", t: x.obsTime || 0, cat: x.fltCat || "", wdir: x.wdir, wspd: x.wspd, wgst: x.wgst, visib: x.visib, temp: x.temp, dewp: x.dewp, altim: x.altim }; } });
+  const metar = {}; m.list.forEach((x) => { const k = x.icaoId; if (k && (!metar[k] || x.obsTime > metar[k].obsTime)) { metar[k] = { raw: x.rawOb || "", t: x.obsTime || 0, cat: x.fltCat || "", wdir: x.wdir, wspd: x.wspd, wgst: x.wgst, visib: x.visib, temp: x.temp, dewp: x.dewp, altim: x.altim, elev: x.elev }; } });
   const taf = {}; t.list.forEach((x) => { const k = x.icaoId; if (k && (!taf[k] || x.issueTime > taf[k].issue)) { taf[k] = { raw: x.rawTAF || "", issue: x.issueTime || 0 }; } });
   return new Response(JSON.stringify({ now: Date.now(), metar: metar, taf: taf, err: [m.err, t.err].filter(Boolean), src: "aviationweather.gov (NOAA) – tájékoztató jellegű, nem hivatalos repülésmeteorológiai tájékoztatás" }), { headers: { "content-type": "application/json", "cache-control": "public, max-age=60", "access-control-allow-origin": "*", "x-robots-tag": "noindex, nofollow" } });
 }

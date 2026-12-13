@@ -1042,6 +1042,33 @@ def test_layer_filter_can_be_cleared(browser):
     pg.close()
 
 
+def test_weather_layers_from_metar(browser):
+    """Időjárás rétegek: METAR-ból kategória, szél, összefoglaló; a nyers METAR értelmezése."""
+    import json, time
+    pg = browser.new_page(viewport={'width': 1300, 'height': 800})
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    now = int(time.time())
+    M = {"LHBP": {"raw": "LHBP 131030Z 24012G25KT 4000 -RA BR BKN012 OVC025 08/06 Q1012", "t": now-600, "cat": "IFR", "wdir": 240, "wspd": 12, "wgst": 25, "elev": 151},
+         "LOWW": {"raw": "LOWW 131030Z 30022KT 9999 VCSH FEW030CB SCT045 09/03 Q1010 NOSIG", "t": now-600, "cat": "VFR", "wdir": 300, "wspd": 22, "elev": 183}}
+    pg.route('**/api/wx*', lambda r: r.fulfill(status=200, content_type='application/json', body=json.dumps({"metar": M, "taf": {}})))
+    pg.goto(BASE)
+    pg.evaluate("localStorage.clear()")
+    pg.reload()
+    pg.wait_for_timeout(2500)
+    assert pg.locator('#wxlayer').count() == 0
+    pg.evaluate("['wxCat','wxWind','wxTxt'].forEach(k => window.__cf.st.layers[k] = true); window.__setView(window.__curView())")
+    pg.wait_for_function("document.querySelectorAll('#wxlayer g.wxs').length === 2", timeout=8000)
+    txt = pg.evaluate("[...document.querySelectorAll('#wxlayer g.wxs text')].map(t => t.textContent).join('|')")
+    assert 'LHBP IFR' in txt and 'BKN012' in txt and '4000 m' in txt and '240/12G25 kt' in txt, txt
+    assert 'FEW030CB' in txt, txt
+    P = pg.evaluate("window.__wx.parse('LZIB 131030Z VRB02KT 0800 FG VV002 03/03 Q1018')")
+    assert P['vis'] == 800 and P['ceil'] == 200 and P['wx'] == ['FG'], P
+    assert pg.evaluate("window.__wx.parse('LHDC 131030Z 18005KT CAVOK 07/01 Q1015 TEMPO 3000 TSRA').cb") is False
+    assert not errs
+    pg.close()
+
+
 def test_direction_rules_in_trainer(browser):
     """Azonos irány csak legfeljebb 5° eltérésnél; keresztezésnél mindig mindkét irány választható."""
     pg, errs = open_page(browser, '#forgalom')
