@@ -1186,6 +1186,24 @@ def test_metar_in_airport_info(browser):
     pg.close()
 
 
+def test_sopro_arsin_directional_neighbours(browser):
+    """SOPRO/ARSIN: a Szektor menü irányonként adja a szomszédot (északra LESMO, nyugatra Wien TFI/TMA)."""
+    pg, errs = open_page(browser, '')
+    pg.evaluate("window.__showTabN && window.__showTabN('sec')")
+    pg.wait_for_selector('#sxP', timeout=10000)
+    def run(pt, alt):
+        pg.evaluate("([p, a]) => { const P = document.getElementById('sxP'), A = document.getElementById('sxA'); P.value = p; P.dispatchEvent(new Event('change')); A.value = a; A.dispatchEvent(new Event('input')); A.dispatchEvent(new Event('change')); }", [pt, alt])
+        pg.wait_for_timeout(300)
+        return pg.evaluate("document.getElementById('sxO').innerText")
+    t = run('SOPRO', '3000')
+    assert 'Irányonként' in t and 'Északra' in t and 'Nyugatra' in t, t
+    assert 'WIEN INFO (TFI)' in t and 'BUDAPEST INFO WEST' in t, t
+    t = run('ARSIN', '7000')
+    assert 'WIEN APP (LESMO)' in t and '129.050' in t and '134.675' in t, t
+    assert not errs
+    pg.close()
+
+
 def test_direction_rules_in_trainer(browser):
     """Azonos irány csak legfeljebb 5° eltérésnél; keresztezésnél mindig mindkét irány választható."""
     pg, errs = open_page(browser, '#forgalom')
