@@ -217,9 +217,11 @@ def test_dark_theme_and_mobile(browser):
     pg, errs = open_page(browser, theme='th-dark')
     assert pg.evaluate("document.body.classList.contains('th-dark')")
     m, e2 = open_page(browser, w=400, h=820)
-    m.locator('#fab').click(); m.wait_for_timeout(400)
-    m.locator('#ctlX').click(); m.wait_for_timeout(400)
-    assert not m.evaluate("document.body.classList.contains('menu')")
+    # álló telefon: térkép felül teljes szélességben, a menü alatta (nincs lebegő menügomb)
+    assert m.evaluate("document.body.classList.contains('ptab')")
+    r = m.evaluate("(() => { const a = document.getElementById('stagewrap').getBoundingClientRect(), c = document.getElementById('ctl').getBoundingClientRect(); return [a.width, a.bottom, c.top, c.width]; })()")
+    assert r[0] >= 390 and r[2] >= r[1] - 2 and r[3] >= 390, r
+    assert not m.locator('#fab').is_visible()
     assert not errs and not e2, (errs, e2)
 
 
@@ -993,7 +995,7 @@ def test_box_sheet_nav_and_toolbar(browser):
     pg.evaluate("window.__boxEd('TONDO')"); pg.wait_for_timeout(150)
     r = pg.evaluate("(() => { const a = document.getElementById('boxEd').getBoundingClientRect(), z = document.getElementById('zoomui').getBoundingClientRect(); return [a.top, a.bottom, a.left, a.right, z.top, z.left, z.right, z.bottom]; })()")
     assert r[0] >= 0 and r[1] <= 440 and (r[1] <= r[4] or r[2] >= r[6] or r[3] <= r[5]), r
-    assert r[7] <= 440 and r[4] > 300, r  # a vezérlősáv fixen a kép alján
+    assert r[7] <= 440 and (r[4] > 300 or r[6] >= 940), r  # a vezérlősáv fixen a kép alján, alacsony fekvő képernyőn a jobb szélen
     assert pg.inner_text('#beI') == '3/4'
     pg.click('#beN2'); pg.wait_for_timeout(100)
     assert pg.inner_text('#beH').startswith('BABIT')
@@ -1161,7 +1163,8 @@ def test_side_hide_tab_and_3d_dock(browser):
 
 def test_portrait_tablet_layout(browser):
     """Álló tableten a térkép teljes szélességben felül, a menü alatta; teljes képernyőn a vezérlősáv alul marad."""
-    ctx = browser.new_context(viewport={'width': 820, 'height': 1180}, has_touch=True, is_mobile=True)
+    ctx = browser.b.new_context(viewport={'width': 820, 'height': 1180}, has_touch=True, is_mobile=True)
+    ctx.add_init_script(SKIP_WELCOME)
     pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(BASE); pg.wait_for_selector('#sunbx', timeout=20000)
@@ -1225,6 +1228,39 @@ def test_menu_docked_controls_and_3d_fly_default(browser):
     assert pg.evaluate("document.getElementById('v3m').value") == 'fly'
     assert not errs
     pg.close()
+
+
+def test_touch_pinch_pan_doubletap(browser):
+    """Érintéses térképkezelés: csippentés az ujjak alatti ponton, egy ujjal folytatódó mozgatás, dupla koppintás = nagyítás, kétujjas koppintás = kicsinyítés."""
+    pg, errs = open_page(browser, '', w=430, h=900)
+    pg.bring_to_front()
+    pg.wait_for_function("document.querySelectorAll('#map g.bx').length > 10 && window.__curView", timeout=20000); pg.wait_for_timeout(500)
+    pg.evaluate("""void (window.PE = (t, id, x, y) => { const m = document.getElementById('map'), e = document.elementFromPoint(x, y); (t === 'pointerdown' && e && m.contains(e) ? e : m).dispatchEvent(new PointerEvent(t, { pointerId:id, pointerType:'touch', clientX:x, clientY:y, bubbles:true, cancelable:true, isPrimary:id === 1 })); })""")
+    E = lambda *a: pg.evaluate("a => PE(...a)", list(a))
+    w0 = pg.evaluate("window.__curView()[2]")
+    q0 = pg.evaluate("(() => { const p = document.getElementById('map').createSVGPoint(); p.x = 215; p.y = 200; const q = p.matrixTransform(document.getElementById('map').getScreenCTM().inverse()); return {x:q.x, y:q.y}; })()")
+    E('pointerdown', 1, 185, 200); E('pointerdown', 2, 245, 200)
+    for k in range(1, 10):
+        E('pointermove', 1, 185 - k*10, 200); E('pointermove', 2, 245 + k*10, 200); pg.wait_for_timeout(20)
+    pg.wait_for_timeout(150)
+    v = pg.evaluate("window.__curView()")
+    assert abs(v[2] - w0/4) < w0*0.02, (v, w0)
+    q1 = pg.evaluate("(() => { const p = document.getElementById('map').createSVGPoint(); p.x = 215; p.y = 200; const q = p.matrixTransform(document.getElementById('map').getScreenCTM().inverse()); return {x:q.x, y:q.y}; })()")
+    assert abs(q1['x'] - q0['x']) < v[2]*0.02 and abs(q1['y'] - q0['y']) < v[2]*0.02, (q0, q1)  # a csippentés közepe helyben marad
+    E('pointerup', 1, 95, 200); pg.wait_for_timeout(50)
+    for k in range(1, 6):
+        E('pointermove', 2, 335 + k*10, 200 + k*5); pg.wait_for_timeout(20)
+    E('pointerup', 2, 385, 225); pg.wait_for_timeout(300)
+    v2 = pg.evaluate("window.__curView()")
+    assert abs(v2[2] - v[2]) < 1e-6 and v2[0] < v[0], (v, v2)
+    pg.evaluate("(async () => { const w = ms => new Promise(r => setTimeout(r, ms)); for (let i = 0; i < 2; i++) { PE('pointerdown', 3, 220, 250); await w(30); PE('pointerup', 3, 220, 250); await w(60); } })()")
+    pg.wait_for_timeout(500)
+    assert abs(pg.evaluate("window.__curView()[2]") - v2[2]/2) < v2[2]*0.02
+    assert pg.evaluate("(() => { const e = document.getElementById('infoPop'); return !e || e.style.display === 'none'; })()")
+    w3 = pg.evaluate("window.__curView()[2]")
+    pg.evaluate("(async () => { PE('pointerdown', 4, 180, 250); PE('pointerdown', 5, 260, 250); await new Promise(r => setTimeout(r, 50)); PE('pointerup', 4, 180, 250); PE('pointerup', 5, 260, 250); })()"); pg.wait_for_timeout(500)
+    assert pg.evaluate("window.__curView()[2]") > w3*1.5
+    assert not errs, errs
 
 
 def test_direction_rules_in_trainer(browser):
