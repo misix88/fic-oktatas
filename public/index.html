@@ -375,10 +375,23 @@ details.asg > summary { list-style:none; display:flex; align-items:center; gap:7
 @media (pointer:coarse) { #ztab { height:30px; padding:0 20px env(safe-area-inset-bottom); font-size:13px; } }
 #zoomui.zhid ~ #ztab, body.zhid #ztab { display:inline-flex; }
 @media print { #ztab { display:none !important; } }
+#sidetab { position:fixed; left:0; top:50%; transform:translateY(-50%); z-index:10001; display:none; writing-mode:vertical-rl; padding:14px 5px; border:1px solid var(--pb, #aab7c4); border-left:0; border-radius:0 10px 10px 0; background:var(--pn, #fff); color:var(--ink); font:600 12px system-ui, sans-serif; letter-spacing:.04em; cursor:pointer; box-shadow:2px 0 10px rgba(0,0,0,.18); }
+@media (pointer:coarse) { #sidetab { padding:20px 8px; font-size:14px; } }
+@media (min-width: 861px) { body.noside #sidetab { display:block; } }
+@media print { #sidetab { display:none !important; } }
+#v3dock { margin:0 0 4px; }
+#v3.dock #v3ttlw { max-width:calc(100% - 300px) !important; }
+#v3dock h2 { margin-top:4px !important; }
+#v3dock #v3c { display:flex !important; position:static; width:auto; max-height:none; color:#dfe9f3; font:13px system-ui, sans-serif; box-shadow:none; -webkit-backdrop-filter:none; backdrop-filter:none; overflow:visible; }
+#v3dock #v3c .v3hd { display:none; }
+#v3dock #v3c .v3bd { overflow:visible; }
+#v3dock.flash #v3c { box-shadow:0 0 0 3px #f1c40f; transition:box-shadow .3s; }
+@media (pointer:coarse) { #v3dock #v3c button, #v3dock #v3c select { min-height:38px; font-size:14px; } }
 </style>
 </head>
 <body>
 <div id="bd"></div>
+<button id="sidetab" type="button" title="Bal menüsáv megnyitása" aria-label="Bal menüsáv megnyitása">▸ Menü</button>
 <button id="fab" title="Menü és rétegek"><svg viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <div id="app">
  <aside id="ctl">
@@ -1238,6 +1251,22 @@ function open3D(RS){
     ov.__sync = function(){ var rf = ov.querySelector('#v3rf'), bx = ov.querySelector('#v3rfs'); if (rf && bx) bx.style.display = rf.checked ? 'block' : 'none'; [['v3z','v3zv'],['v3o2','v3ov'],['v3rr','v3rv'],['v3fd','v3fv']].forEach(function(pr){ var el = ov.querySelector('#'+pr[0]), lb = ov.querySelector('#'+pr[1]); if (el && lb) lb.textContent = el.value; }); };
     ov.querySelector('#v3rf').addEventListener('change', ov.__sync); ov.__sync();
     chk(); window.addEventListener('resize', chk); ov.__chk = chk; })();
+  (function(){ /* széles képernyőn a 3D vezérlése a bal menüsávban, külön egységként; a menüsáv elrejthető */
+    var ctl = document.getElementById('ctl'), pc = ov.querySelector('#v3c'); if (!ctl || !pc) return;
+    var qs = ov.querySelector.bind(ov), qa = ov.querySelectorAll.bind(ov), dk = document.createElement('section'); dk.id = 'v3dock'; dk.innerHTML = '<h2>🧊 3D nézet vezérlése</h2>';
+    ov.querySelector = function(s){ return qs(s) || dk.querySelector(s); };
+    ov.querySelectorAll = function(s){ return [].slice.call(qa(s)).concat([].slice.call(dk.querySelectorAll(s))); };
+    var br = document.getElementById('brand'); ctl.insertBefore(dk, br ? br.nextSibling : ctl.firstChild);
+    function sideShow(on){ if (document.body.classList.contains('noside') === !on) return; var z = document.getElementById('zside'); if (z) z.click(); }
+    function place(){ var wide = window.innerWidth > 860; if (wide && pc.parentNode !== dk) dk.appendChild(pc); else if (!wide && pc.parentNode !== ov) ov.appendChild(pc);
+      dk.style.display = wide ? '' : 'none'; ov.classList.toggle('dock', wide); var side = wide && !document.body.classList.contains('noside');
+      ov.style.left = side ? Math.round(ctl.getBoundingClientRect().right)+'px' : '0px'; if (wide) ov.classList.toggle('pm', side); ov.__chk(); }
+    var tp = ov.__togglePM; ov.__togglePM = function(){ if (ov.classList.contains('dock')) sideShow(document.body.classList.contains('noside')); else tp(); };
+    var mo = new MutationObserver(function(){ place(); }); mo.observe(document.body, { attributes:true, attributeFilter:['class'] });
+    window.addEventListener('resize', place); place();
+    if (window.innerWidth > 860 && !document.body.classList.contains('noside')) { ctl.scrollTop = 0; dk.scrollIntoView({ block:'start' }); dk.classList.add('flash'); setTimeout(function(){ dk.classList.remove('flash'); }, 1200); }
+    ov.__undock = function(){ mo.disconnect(); window.removeEventListener('resize', place); dk.remove(); };
+  })();
   ov.querySelector('#v3fr').addEventListener('click', function(){ setMode('fly'); S.auto = false; ov.querySelector('#v3r').checked = false; if (ov.classList.contains('touch')) { ov.__setPM(false, false); } });
   var KM = { n:'n', w:'w', a:'a', s:'s', d:'d', q:'q', e:'e', c:'c', ' ':'space', Shift:'shift', ArrowUp:'w', ArrowDown:'s', ArrowLeft:'a', ArrowRight:'d' };
   function onKD(ev){ if (!ev || typeof ev.key !== 'string') return; if (ev.key === 'Escape') { close(); return; } var tn = ev.target && ev.target.tagName; if ((ev.key === 'm' || ev.key === 'M') && tn !== 'INPUT' && tn !== 'SELECT' && tn !== 'TEXTAREA') { ov.__togglePM(); return; } var k = KM[ev.key.length === 1 ? ev.key.toLowerCase() : ev.key]; if (k === 'n') { S.yaw = 0; return; } if (k) { S.keys[k] = true; if (ev.key === ' ' || ev.key.indexOf('Arrow') === 0) ev.preventDefault(); } }
@@ -1256,7 +1285,7 @@ function open3D(RS){
   ov.querySelector('#v3s').addEventListener('click', function(){ setMode('orbit'); S.pit = -12; S.dist = 1100; S.tgt = [0, 0, 0]; S.auto = false; ov.querySelector('#v3r').checked = false; });
   ov.querySelector('#v3b').addEventListener('click', function(){ var p = LL(19.2556, 47.4369); setMode('fly'); S.pos = [p[0]+14, p[1]-34, 1.6*S.ex]; S.yaw = -20; S.pit = -6; });
   var onR = function(){ size(); }; window.addEventListener('resize', onR);
-  function close(){ cancelAnimationFrame(raf); window.removeEventListener('resize', onR); document.removeEventListener('keydown', onKD); document.removeEventListener('keyup', onKU); try { gl.getExtension('WEBGL_lose_context').loseContext(); } catch (er) {} V3 = null; ov.remove(); }
+  function close(){ if (ov.__undock) ov.__undock(); cancelAnimationFrame(raf); window.removeEventListener('resize', onR); document.removeEventListener('keydown', onKD); document.removeEventListener('keyup', onKU); try { gl.getExtension('WEBGL_lose_context').loseContext(); } catch (er) {} V3 = null; ov.remove(); }
   ov.querySelector('#v3x').addEventListener('click', function(){ close(); });
   V3 = { close:close, snap:function(){ var c = {}; [].forEach.call(ov.querySelectorAll('#v3c select, #v3c input'), function(el){ c[el.id] = el.type === 'checkbox' ? el.checked : el.value; }); return { S:{ yaw:S.yaw, pit:S.pit, dist:S.dist, tgt:S.tgt.slice(), pos:S.pos.slice(), mode:S.mode, ex:S.ex, op:S.op, spd:S.spd, auto:S.auto }, ctl:c }; } };
   if (RS && RS.ctl && RS.S) { Object.keys(RS.ctl).forEach(function(id){ var el = ov.querySelector('#'+id); if (!el) return; if (el.type === 'checkbox') el.checked = RS.ctl[id]; else el.value = RS.ctl[id]; });
@@ -3861,7 +3890,8 @@ function setupEdit(){
   svgEl.addEventListener('wheel', function(ev){ ev.preventDefault(); var q = svgPt(ev); zoomAt(q.x, q.y, ev.deltaY < 0 ? 0.8 : 1.25); }, { passive:false });
   (function(){ var b = document.getElementById('zside'); if (!b) return; function ap(on){ document.body.classList.toggle('noside', on); b.classList.toggle('on', on); setTimeout(function(){ if (window.__fit) window.__fit(); }, 30); }
     var o0 = false; try { o0 = localStorage.getItem('ficNoSide') === '1'; } catch(e){} if (o0) ap(true);
-    b.onclick = function(){ var on = !document.body.classList.contains('noside'); ap(on); try { localStorage.setItem('ficNoSide', on ? '1' : '0'); } catch(e){} }; })();
+    b.onclick = function(){ var on = !document.body.classList.contains('noside'); ap(on); try { localStorage.setItem('ficNoSide', on ? '1' : '0'); } catch(e){} };
+    var tb = document.getElementById('sidetab'); if (tb) tb.onclick = function(){ if (document.body.classList.contains('noside')) b.click(); }; })();
   (function(){ var b = document.getElementById('zfs'); if (!b) return; function ap(on){ document.body.classList.toggle('mfs', on); b.classList.toggle('on', on); b.innerHTML = on ? '<svg viewBox="0 0 24 24"><path d="M9 4v5H4M20 9h-5V4M15 20v-5h5M4 15h5v5"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M4 9V4h5M15 4h5v5M20 15v5h-5M9 20H4v-5"/></svg>'; b.title = on ? 'Kilépés a teljes képernyőből' : 'Teljes képernyős térkép'; setTimeout(function(){ if (window.__fit) window.__fit(); }, 30); }
     b.onclick = function(){ ap(!document.body.classList.contains('mfs')); }; window.addEventListener('beforeprint', function(){ ap(false); }); document.addEventListener('keydown', function(e){ if (e.key === 'Escape' && document.body.classList.contains('mfs') && !document.getElementById('v3')) ap(false); }); })();
   document.getElementById('zin').onclick = function(){ var v = curView(); zoomAt(v[0]+v[2]/2, v[1]+v[3]/2, 0.7); };

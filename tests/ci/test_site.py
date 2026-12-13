@@ -1132,6 +1132,31 @@ def test_global_search_and_base_sliders(browser):
     pg.close()
 
 
+def test_side_hide_tab_and_3d_dock(browser):
+    """A bal menüsáv elrejthető, füllel visszahozható; 3D-ben a vezérlés a bal sávban van."""
+    pg, errs = open_page(browser, '')
+    pg.evaluate("document.getElementById('zside').click()")
+    assert pg.evaluate("getComputedStyle(document.getElementById('sidetab')).display") == 'block'
+    pg.click('#sidetab')
+    assert pg.evaluate("document.body.classList.contains('noside')") is False
+    assert pg.evaluate("getComputedStyle(document.getElementById('sidetab')).display") == 'none'
+    pg.evaluate("document.getElementById('z3d').click()")
+    pg.wait_for_timeout(1500)
+    assert pg.evaluate("!!document.querySelector('#ctl #v3dock #v3c')")
+    pg.click('#v3tg')
+    pg.wait_for_timeout(300)
+    assert pg.evaluate("document.body.classList.contains('noside')") is True
+    assert pg.evaluate("document.getElementById('v3').style.left") == '0px'
+    pg.click('#sidetab')
+    pg.wait_for_timeout(300)
+    assert pg.evaluate("parseInt(document.getElementById('v3').style.left)") > 200
+    pg.keyboard.press('Escape')
+    pg.wait_for_timeout(300)
+    assert pg.evaluate("!document.getElementById('v3dock') && !document.getElementById('v3')")
+    assert not errs
+    pg.close()
+
+
 def test_direction_rules_in_trainer(browser):
     """Azonos irány csak legfeljebb 5° eltérésnél; keresztezésnél mindig mindkét irány választható."""
     pg, errs = open_page(browser, '#forgalom')
