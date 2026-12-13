@@ -1029,6 +1029,19 @@ def test_hems_bases_layer(browser):
     pg.close()
 
 
+def test_layer_filter_can_be_cleared(browser):
+    """A beragadt rétegszűrő törölhető, és betöltéskor nem marad meg."""
+    pg, errs = open_page(browser, '')
+    pg.evaluate("(() => { const q = document.getElementById('lyq'); q.value = 'Budapest FIR – GND–9500 ft: ki-/bel'; q.dispatchEvent(new Event('input')); })()")
+    assert pg.evaluate("document.getElementById('lyqn').style.display") == 'block'
+    pg.evaluate("document.getElementById('lyqc').click()")
+    assert pg.evaluate("document.getElementById('lyq').value") == ''
+    assert pg.evaluate("document.getElementById('lyqn').style.display") == 'none'
+    assert pg.evaluate("document.getElementById('lyq').autocomplete") == 'off'
+    assert not errs
+    pg.close()
+
+
 def test_direction_rules_in_trainer(browser):
     """Azonos irány csak legfeljebb 5° eltérésnél; keresztezésnél mindig mindkét irány választható."""
     pg, errs = open_page(browser, '#forgalom')

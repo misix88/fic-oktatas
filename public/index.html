@@ -347,6 +347,7 @@ details.asg > summary { list-style:none; display:flex; align-items:center; gap:7
 #lyq { width:100%; margin:2px 0 8px; padding:8px 10px 8px 32px; border:1px solid var(--pb); border-radius:7px; font-size:13.5px; background:var(--pn2) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%237a8a9b' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M4 6h16M7 12h10M10 18h4'/%3E%3C/svg%3E") no-repeat 9px center / 16px 16px; color:var(--tx); }
 #lyq:focus { outline:2px solid var(--ac); outline-offset:1px; background-color:var(--pn); }
 #lyqn { display:none; font-size:12.5px; color:var(--tm); margin:0 0 8px; }
+#lyqn button { margin-left:6px; padding:3px 9px; font-size:12.5px; border-radius:6px; border:1px solid var(--pb); background:var(--pn2); cursor:pointer; } @media (pointer:coarse){ #lyqn button { min-height:40px; } }
 #cfbar { padding:8px 0 0; border:0; gap:6px; font-size:12px; }
 #cfbar button { height:30px; padding:0 12px; border-radius:6px; border:1px solid var(--pb); background:var(--pn); color:var(--tx); font-weight:600; }
 #cfbar button:hover { background:var(--strip-hi); }
@@ -3547,7 +3548,11 @@ function buildCtl(){
   });
   c.addEventListener('change', function(ev){ var k = ev.target.getAttribute('data-k'); if(k){ st.countries[k] = ev.target.checked; render(); } });
   var ly = document.getElementById('layers'); ly.innerHTML = '';
-  if (!document.getElementById('lyq')) { var lq = document.createElement('input'); lq.id = 'lyq'; lq.type = 'search'; lq.placeholder = 'Réteg keresése (pl. TRA, vasút, NOTAM)…'; lq.setAttribute('aria-label', 'Réteg keresése'); var ln = document.createElement('div'); ln.id = 'lyqn'; ln.textContent = 'Nincs ilyen nevű réteg.'; ly.parentNode.insertBefore(lq, ly); ly.parentNode.insertBefore(ln, ly); lq.addEventListener('input', function(){ lyFilter(lq.value); }); lq.addEventListener('keydown', function(e){ if (e.key === 'Escape') { lq.value = ''; lyFilter(''); } }); } setTimeout(function(){ var q0 = document.getElementById('lyq'); if (q0 && q0.value) lyFilter(q0.value); }, 0);
+  if (!document.getElementById('lyq')) { var lq = document.createElement('input'); lq.id = 'lyq'; lq.type = 'search'; lq.placeholder = 'Réteg keresése (pl. TRA, vasút, NOTAM)…'; lq.setAttribute('aria-label', 'Réteg keresése'); lq.autocomplete = 'off'; lq.setAttribute('autocorrect', 'off'); lq.setAttribute('autocapitalize', 'off'); lq.spellcheck = false;
+    /* behúzott szöveg (pl. tableten a lap címe) ne kerülhessen a szűrőbe – ettől tűntek el a rétegek */
+    lq.addEventListener('drop', function(e){ e.preventDefault(); }); lq.addEventListener('dragover', function(e){ e.preventDefault(); });
+    var ln = document.createElement('div'); ln.id = 'lyqn'; ln.innerHTML = 'Nincs ilyen nevű réteg. <button type="button" id="lyqc">✕ Szűrő törlése</button>'; ly.parentNode.insertBefore(lq, ly); ly.parentNode.insertBefore(ln, ly); lq.addEventListener('input', function(){ lyFilter(lq.value); }); ln.querySelector('#lyqc').onclick = function(){ lq.value = ''; lyFilter(''); };
+    addEventListener('pageshow', function(){ if (lq.value && document.activeElement !== lq) { lq.value = ''; lyFilter(''); } }); lq.addEventListener('keydown', function(e){ if (e.key === 'Escape') { lq.value = ''; lyFilter(''); } }); } setTimeout(function(){ var q0 = document.getElementById('lyq'); if (!q0) return; if (!window.__lyqInit) { window.__lyqInit = 1; if (q0.value) { q0.value = ''; lyFilter(''); } return; } if (q0.value) lyFilter(q0.value); }, 0);
   baseUi();
   installLayers();
   var gHost = {};
