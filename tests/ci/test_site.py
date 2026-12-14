@@ -1263,6 +1263,24 @@ def test_touch_pinch_pan_doubletap(browser):
     assert not errs, errs
 
 
+def test_right_and_left_mouse_drag_pan(browser):
+    """Egérrel bal és jobb gombos húzás mozgatja a térképet, hiba nélkül."""
+    pg, errs = open_page(browser)
+    pg.evaluate("window.__setView([10, 1, 4, 2.7])"); pg.wait_for_timeout(200)
+    for btn in ('right', 'left'):
+        cx, cy = pg.evaluate("""(() => { const r = document.getElementById('map').getBoundingClientRect(); for (let y = r.top + r.height*.3; y < r.bottom - 60; y += 23) for (let x = r.left + r.width*.3; x < r.right - 120; x += 29) {
+            const e = document.elementFromPoint(x, y); if (!e || !e.closest('#map') || e.closest('g.bx') || /plab|dlab|hdr|cell|rtpt/.test(e.getAttribute('class') || '')) continue; return [x, y]; } return [0, 0]; })()""")
+        v0 = pg.evaluate("window.__curView()")
+        pg.mouse.move(cx, cy); pg.mouse.down(button=btn)
+        for k in range(1, 8):
+            pg.mouse.move(cx + k*12, cy + k*6); pg.wait_for_timeout(20)
+        pg.mouse.up(button=btn); pg.wait_for_timeout(300)
+        v1 = pg.evaluate("window.__curView()")
+        assert v1[0] < v0[0] and abs(v1[2] - v0[2]) < 1e-9, (btn, v0, v1)
+    assert pg.locator('#bootErr').count() == 0
+    assert not errs, errs
+
+
 def test_direction_rules_in_trainer(browser):
     """Azonos irány csak legfeljebb 5° eltérésnél; keresztezésnél mindig mindkét irány választható."""
     pg, errs = open_page(browser, '#forgalom')

@@ -8,7 +8,9 @@
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="FIC térkép"><meta name="apple-mobile-web-app-status-bar-style" content="default"><meta name="theme-color" content="#1f4e79">
 <script>
 function tabletTouch(){ var c = window.matchMedia && matchMedia('(pointer: coarse)').matches, w = Math.max(window.innerWidth, window.innerHeight), n = Math.min(window.innerWidth, window.innerHeight); return !!c && n >= 600 && w <= 1400; }
-(function(){var box=null;function show(m){try{if(!box){box=document.createElement('pre');box.id='bootErr';box.style.cssText='position:fixed;left:0;right:0;bottom:0;max-height:40vh;overflow:auto;margin:0;padding:8px 12px;background:#7b1010;color:#fff;font:12px/1.35 monospace;z-index:2147483647;white-space:pre-wrap';(document.body||document.documentElement).appendChild(box);}box.textContent+=m+'\n';}catch(e){}}
+(function(){var box=null,seen={},dev=false;try{dev=/^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname)||/[?&#]debug\b/.test(location.search+location.hash)||!!sessionStorage.getItem('ficAdm');}catch(e){}
+/* a hibapanel csak fejlesztői nézetben (localhost, ?debug, feloldott admin) látszik; a felhasználó csak a konzolban látná */
+function show(m){try{if(console&&console.warn)console.warn(m);if(!dev||seen[m])return;seen[m]=1;if(!box){box=document.createElement('pre');box.id='bootErr';box.style.cssText='position:fixed;left:0;right:0;bottom:0;max-height:40vh;overflow:auto;margin:0;padding:8px 12px;background:#7b1010;color:#fff;font:12px/1.35 monospace;z-index:2147483647;white-space:pre-wrap';(document.body||document.documentElement).appendChild(box);}box.textContent+=m+'\n';}catch(e){}}
 window.addEventListener('error',function(e){show('HIBA: '+(e.message||'?')+' @'+(e.filename||'').split('/').pop()+':'+(e.lineno||'')+':'+(e.colno||''));});
 window.addEventListener('unhandledrejection',function(e){show('Promise hiba: '+((e.reason&&e.reason.message)||e.reason));});
 window.__bootErr=show;})();
@@ -4089,7 +4091,7 @@ function setupEdit(){
   svgEl.addEventListener('pointerdown', svgDown);
   function svgDown(ev){
     if (ev.pointerType !== 'lp') gStop();
-    if (ev.button === 2) { pan = { sx:ev.clientX, sy:ev.clientY, v:curView(), moved:false, btn:2 }; svgEl.style.cursor = 'grabbing'; try { svgEl.setPointerCapture(ev.pointerId); } catch(e){} ev.preventDefault(); return; }
+    if (ev.button === 2) { var m2 = svgEl.getScreenCTM(); pan = { sx:ev.clientX, sy:ev.clientY, v:curView(), moved:false, btn:2, pid:ev.pointerId, sc:m2 ? 1/m2.a : 1, vs:[] }; svgEl.style.cursor = 'grabbing'; try { svgEl.setPointerCapture(ev.pointerId); } catch(e){} ev.preventDefault(); return; }
     var t = ev.target, cl = t.classList;
     if (RT.on && cl && cl.contains('rtpt')) { rtd = { k:+t.getAttribute('data-k'), moved:false, sx:ev.clientX, sy:ev.clientY }; try { svgEl.setPointerCapture(ev.pointerId); } catch(e){} ev.preventDefault(); return; }
     var isH = cl && cl.contains('hdr'), isL = cl && cl.contains('plab');
@@ -4137,7 +4139,7 @@ function setupEdit(){
       if (Math.abs(ev.clientX - pan.sx) + Math.abs(ev.clientY - pan.sy) > (pan.box || pan.lp ? 10 : 4)) { if (!pan.moved && (pan.box || pan.lp)) { clearTimeout(lpT); lpRing(0, 0, false); } pan.moved = true; }
       if ((pan.box || pan.lp) && !pan.moved) return;
       var sc = pan.sc || 1; // viewBox units per screen px (a mozgatás elején mérve)
-      var tn = performance.now(); pan.vs.push([tn, ev.clientX, ev.clientY]); while (pan.vs.length > 2 && tn - pan.vs[0][0] > 120) pan.vs.shift();
+      var tn = performance.now(); if (!pan.vs) pan.vs = []; pan.vs.push([tn, ev.clientX, ev.clientY]); while (pan.vs.length > 2 && tn - pan.vs[0][0] > 120) pan.vs.shift();
       viewSoon([pan.v[0] - (ev.clientX - pan.sx)*sc, pan.v[1] - (ev.clientY - pan.sy)*sc, pan.v[2], pan.v[3]]);
       return;
     }
