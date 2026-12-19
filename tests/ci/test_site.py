@@ -1333,6 +1333,22 @@ def test_traffic_conv_div_and_recipients(browser):
     assert not errs, errs
 
 
+def test_traffic_visibility_note(browser):
+    """Láthatósági zárójeles megjegyzés: szárnytakarás, hátulról jövő forgalom, alacsony nap a forgalom irányában."""
+    pg, errs = open_page(browser, '#forgalom')
+    pg.wait_for_selector('#tiGo')
+    r = pg.evaluate("""(() => { const own = ['C172', 'CESSNA 172', 95, 120], tr = ['P28A', 'PIPER PA-28', 95, 125];
+        const c = { ocs: 'HA-AAA', tcs: 'HA-BBB', oac: own, tac: tr, oalt: 2000, talt: 2500, cl: 2, brg: 90 };
+        c.m = { ocs: 'HA-BBB', tcs: 'HA-AAA', oac: tr, tac: own, oalt: 2500, talt: 2000, cl: 6, brg: 270 };
+        const a = window.__tiVis(c, { el: 10, az: 90 }), b = window.__tiVis(Object.assign({}, c, { talt: 2000, m: null }), { el: -5, az: 90 });
+        return [a, b]; })()""")
+    assert 'felsőszárnyas (C172)' in r[0] and 'hátulról' in r[0] and 'nap felé' in r[0] and r[0].startswith('<span') and '(Láthatóság' in r[0], r[0]
+    assert r[1] == '', r[1]
+    nose = pg.evaluate("window.__tiVis({ ocs: 'HA-AAA', tcs: 'HA-BBB', oac: ['DA40', 'DIAMOND DA40', 110, 135], tac: ['C172', 'CESSNA 172', 95, 120], oalt: 3000, talt: 2500, cl: 12, brg: 0 }, { el: -5, az: 90 })")
+    assert 'orra' in nose, nose
+    assert not errs, errs
+
+
 def test_direction_rules_in_trainer(browser):
     """Azonos irány csak legfeljebb 5° eltérésnél; keresztezésnél mindig mindkét irány választható."""
     pg, errs = open_page(browser, '#forgalom')

@@ -2432,6 +2432,22 @@ function tiGw(c){ var o = '<b>'+c.ocs+'</b>', t = '<b>'+c.tcs+'</b>';
   if (c.cl >= 1 && c.cl <= 5) return { f:0, w:'A forgalom '+o+' jobb oldalán van ('+c.cl+' óra). A SERA.3210 szerint összetartó pályán az a gép tér ki, amelyik a másikat a jobb oldalán látja: ez '+o+'. Ezért ő kapja először.' };
   if (c.cl >= 7 && c.cl <= 11) return { f:1, w:'A forgalom '+o+' bal oldalán van ('+c.cl+' óra), vagyis '+t+' látja '+o+'-t a jobb oldalán. A SERA.3210 szerint összetartó pályán ő köteles kitérni, ezért '+t+' kapja először.' };
   return { f:null, w:'Ennél a helyzetnél nincs egyértelmű kitérési kötelezettség, a sorrend szabadon választható.' }; }
+/* láthatóság – csak zárójeles, tájékoztató megjegyzés: szárnytakarás, hátulról jövő forgalom, alacsony nap a forgalom irányában (közelítő napállás, a feladat időpontja = most) */
+var TIHW = ['C172', 'C152', 'C182', 'C42'];
+function tiSun(lat, lon){ var n = Date.now()/86400000 + 2440587.5 - 2451545, L = (280.46 + 0.9856474*n)%360, g = (357.528 + 0.9856003*n)*TIR, lam = (L + 1.915*Math.sin(g) + 0.02*Math.sin(2*g))*TIR, eps = (23.439 - 0.0000004*n)*TIR;
+  var ra = Math.atan2(Math.cos(eps)*Math.sin(lam), Math.cos(lam)), dec = Math.asin(Math.sin(eps)*Math.sin(lam)), gm = (280.46061837 + 360.98564736629*n)%360, ha = (gm + lon)*TIR - ra, la = lat*TIR;
+  var el = Math.asin(Math.sin(la)*Math.sin(dec) + Math.cos(la)*Math.cos(dec)*Math.cos(ha)), az = Math.atan2(-Math.sin(ha), Math.tan(dec)*Math.cos(la) - Math.sin(la)*Math.cos(ha)); return { el:el/TIR, az:tiN(az/TIR) }; }
+function tiVis(c, sun){ var L = c.loc || { lat:47.43, lon:19.26 }; sun = sun || tiSun(L.lat, L.lon); var out = [], bad = {};
+  [c, c.m].forEach(function(z){ if (!z) return; var cs = z.ocs, ty = z.oac[0], dz = z.talt - z.oalt, n0 = out.length;
+    if (z.cl >= 4 && z.cl <= 8) out.push(cs+' a forgalmat hátulról kapja, a pilótafülkéből nem látja');
+    else { if (dz >= 300 && TIHW.indexOf(ty) >= 0) out.push(cs+' felsőszárnyas ('+ty+'): a felette lévő forgalmat a szárny takarhatja');
+      if (dz <= -300 && TIHW.indexOf(ty) < 0 && ty !== 'R44') out.push(cs+' alsószárnyas ('+ty+'): az alatta lévő forgalmat a szárny takarhatja');
+      if (dz <= -300 && (z.cl >= 11 || z.cl <= 1)) out.push(cs+' előtt és alatta van a forgalom: a gép orra kitakarhatja (főleg emelkedésben)');
+      var da = Math.abs(((z.brg - sun.az + 540)%360) - 180); if (sun.el > 0 && sun.el < 30 && da < 25) out.push(cs+' a nap felé néz (a nap '+Math.round(sun.el)+'°-kal a horizont felett): a forgalmat vakító fényben keresheti'); }
+    if (out.length > n0) bad[cs] = 1; });
+  if (!out.length) return '';
+  var both = c.m ? [c.ocs, c.m.ocs] : [c.ocs], ok = both.filter(function(cs){ return !bad[cs]; });
+  return '<span class="tivis" style="display:block;font-size:11.5px;color:#6b7b8c;margin-top:2px">(Láthatóság, csak tájékoztatásul: '+out.join('; ')+'.'+(c.m && ok.length === 1 ? ' Valószínűleg '+ok[0]+' látja jobban a másikat.' : '')+' A sorrenden ez nem változtat.)</span>'; }
 /* nehéz szint: 2–3 konfliktusos forgalom ugyanahhoz a saját géphez; a címkék ne fedjék egymást */
 function tiScene(maxAlt){ var best = null;
   for (var q = 0; q < 40; q++) { var n = Math.random() < 0.3 ? 3 : 2, c1 = tiGen(3, null, false, maxAlt); if (!c1) continue; var set = [c1], ok = true;
@@ -2677,7 +2693,7 @@ function tiDecHtml(G, mk){ var ms = TI.msgs, set = TI.set, multi = set.length > 
   o += '<div class="tir"><div>'+mk(TI.os)+' Sorrend: <b>'+sl+'</b>'+(TI.os === 1 ? '' : ' (te: '+(G.length ? G.map(nm).join(' ⇒ ') : 'nem adtad meg')+')')+'</div><div class="tiw">'
     + (multi ? 'Előbb a sürgősebb konfliktus jön, amelyikkel hamarabb alakul ki a legkisebb távolság ('+TI.sol.map(function(i){ return set[i].tcs+' kb. '+set[i].cpa.t.toFixed(1).replace('.', ',')+' perc'; }).join(', ')+'). Azon belül előbb annak szólsz, akinek cselekednie kell. ' : 'Előbb annak szólsz, akinek cselekednie kell. ')
     + 'A „/” jel azt mutatja, hogy ott mindegy a sorrend.'
-    + TI.sol.map(function(i){ var z = set[i]; return '<span style="display:block;margin-top:3px">• '+(z.na ? '<b>'+z.tcs+'</b>: '+esc(z.na)+', ezért csak '+z.ocs+' kaphat róla tájékoztatást.' : tiGw(z).w)+'</span>'; }).join('')+'</div></div>';
+    + TI.sol.map(function(i){ var z = set[i]; return '<span style="display:block;margin-top:3px">• '+(z.na ? '<b>'+z.tcs+'</b>: '+esc(z.na)+', ezért csak '+z.ocs+' kaphat róla tájékoztatást.' : tiGw(z).w)+tiVis(z)+'</span>'; }).join('')+'</div></div>';
   var miss = ms.map(function(m, k){ return k; }).filter(function(k){ return G.indexOf(k) < 0; });
   o += '<div class="tir"><div>'+mk(TI.cm === 1 ? 1 : TI.cm > 0 ? 0.5 : 0)+' Címzettek: '+(miss.length ? '<b>kimaradt '+miss.map(nm).join(', ')+'</b>' : '<b>mindenki megkapta a tájékoztatást</b>')+'</div><div class="tiw">'
     + (miss.length ? 'Ha mindkét gép a frekvencián van, mindkettőnek érdemes szólni: ha csak az egyik tud a másikról, a másik váratlanul fordulhat elé. Inkább egy tájékoztatás legyen több, mint egy kevesebb: a kimaradt tájékoztatásból lesz a baj.' : 'Minden érintett gép tud a másikról, így bármelyikük is tér ki, a másik számít rá.') + '</div></div>';
@@ -2718,7 +2734,7 @@ function tiEnd(){ var b = TI.box, p = Math.round(TI.pts/TI.n*100), nm = QN.name,
   b.querySelector('#tiX').onclick = tiClose; b.querySelector('#tiCl').onclick = tiClose; b.querySelector('#tiAg').onclick = tiSetup;
   if (nm) scPost('ti', nm, Math.round(TI.pts*10)/10, TI.n).then(function(ok){ var s = document.getElementById('tiSv'); if (s) s.textContent = ok ? '✔ Felkerültél a ranglistára.' : 'A ranglista most nem érhető el (csak a közös szerveren működik).'; var l = document.getElementById('tiLb'); if (l) l.innerHTML = scBoard('ti', 10); });
   try { var bs = JSON.parse(lsGet('ficQuizBest') || '{}'); if (!(bs.ti >= p)) { bs.ti = p; lsSet('ficQuizBest', JSON.stringify(bs)); } } catch(e){} }
-window.__tiGen = tiGen; window.__tiScene = tiScene; window.__tiOpen = function(){ tiOpen(); }; window.__tiCur = function(){ return TI && TI.cur; }; window.__tiSet = function(){ return TI && TI.set; }; window.__tiPts = function(){ return TI && TI.pts; }; window.__tiLay = tiLay; window.__tiLoc = tiLoc; window.__tiPick = function(T, mx){ var s0 = TI; TI = T; try { return tiPick(mx); } finally { TI = s0; } }; window.__tiJl = tiJlOpts; window.__tiSolve = function(){ if (!TI || !TI.msgs) return null; var seq = []; tiSolSeq().forEach(function(g){ g.forEach(function(k){ seq.push(k); }); }); return { seq:seq, nc:!!TI.set[0].nc, ms:TI.msgs.map(function(m){ var z = m.z; return { rc:m.rc, cl:z.cl, alt:z.talt, dir:z.dir, ex:z.ex || '', typ:tiTyp(z), d:Math.max(1, Math.min(10, Math.round(z.d))), vt:z.vt, t:z.cpa.t, nm:z.tac[1], tcs:z.tcs }; }) }; };
+window.__tiGen = tiGen; window.__tiScene = tiScene; window.__tiOpen = function(){ tiOpen(); }; window.__tiCur = function(){ return TI && TI.cur; }; window.__tiSet = function(){ return TI && TI.set; }; window.__tiPts = function(){ return TI && TI.pts; }; window.__tiLay = tiLay; window.__tiLoc = tiLoc; window.__tiPick = function(T, mx){ var s0 = TI; TI = T; try { return tiPick(mx); } finally { TI = s0; } }; window.__tiJl = tiJlOpts; window.__tiVis = tiVis; window.__tiSolve = function(){ if (!TI || !TI.msgs) return null; var seq = []; tiSolSeq().forEach(function(g){ g.forEach(function(k){ seq.push(k); }); }); return { seq:seq, nc:!!TI.set[0].nc, ms:TI.msgs.map(function(m){ var z = m.z; return { rc:m.rc, cl:z.cl, alt:z.talt, dir:z.dir, ex:z.ex || '', typ:tiTyp(z), d:Math.max(1, Math.min(10, Math.round(z.d))), vt:z.vt, t:z.cpa.t, nm:z.tac[1], tcs:z.tcs }; }) }; };
 /* Közös elem – FIC villámkártya (saját játék: két kártyán mindig pontosan egy közös elem van). Projektív sík: n=5 (6 elem/kártya) vagy n=7 (8 elem/kártya). */
 var FC = null;
 function fcDeck(n){ var cards = [], a, b, x, c, k, i;
