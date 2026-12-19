@@ -1103,6 +1103,10 @@ def test_weather_radar_layer(browser):
     href = pg.evaluate("document.querySelector('#radarg image').getAttribute('href')")
     assert href.startswith('https://tilecache.rainviewer.com/v2/radar/abc/256/') and '/2/1_1.png' in href, href
     assert int(href.split('/256/')[1].split('/')[0]) <= 7
+    # a klasszikus alaptérképen is látszik: a szárazföld-kitöltés és a domborzat fölött, a radSlot után
+    pg.evaluate("window.__cf.st.base = ''; window.__setView(window.__curView())")
+    pg.wait_for_timeout(300)
+    assert pg.evaluate("(() => { const r = document.getElementById('radarg'), s = document.getElementById('radSlot'); return !!(r && s && s.nextSibling === r && r.parentNode.querySelector('path') && (s.compareDocumentPosition(r.parentNode.querySelector('path')) & Node.DOCUMENT_POSITION_PRECEDING)); })()")
     assert 'RainViewer' in pg.inner_text('#radAt') and '2/2' in pg.inner_text('#radT')
     # lejátszás / léptetés: a képkocka és az időpont változik
     pg.click('#radPrev')

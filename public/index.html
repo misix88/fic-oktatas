@@ -3179,8 +3179,10 @@ function radarSync(svg, e, W, H){
   }
   RADG.setAttribute('opacity', '0.62'); RADG.id = 'radarg';
   /* képkockaváltáskor az előző kép rövid ideig alatta marad, így nem villan */
-  if (prev && prev !== RADG && prev.parentNode === svg) { prev.removeAttribute('id'); svg.insertBefore(RADG, prev.nextSibling); setTimeout(function(){ if (prev !== RADG && prev.parentNode) prev.remove(); }, 400); }
-  else { [].forEach.call(svg.querySelectorAll('.radarg'), function(q){ if (q !== RADG) q.remove(); }); svg.insertBefore(RADG, BASEG && BASEG.parentNode === svg ? BASEG.nextSibling : svg.firstChild); }
+  /* a radar a klasszikus háttér (szárazföld, domborzat) fölé kerül, a vízrajz és a légterek alá */
+  var slot = svg.querySelector('#radSlot'), par = slot ? slot.parentNode : svg, aft = slot ? slot.nextSibling : (BASEG && BASEG.parentNode === svg ? BASEG.nextSibling : svg.firstChild);
+  if (prev && prev !== RADG && prev.parentNode === par) { prev.removeAttribute('id'); par.insertBefore(RADG, prev.nextSibling); setTimeout(function(){ if (prev !== RADG && prev.parentNode) prev.remove(); }, 400); }
+  else { [].forEach.call(svg.querySelectorAll('.radarg'), function(q){ if (q !== RADG) q.remove(); }); par.insertBefore(RADG, aft); }
 }
 function baseUi(){
   var ly = document.getElementById('layers'); if (!ly || !ly.parentNode) return;
@@ -3516,6 +3518,7 @@ function render(){ try { atTick(); } catch(x){}
     for (var lat=44; lat<=50; lat++){ var gy = sy(lat); o.push('<line x1="'+f(e[0])+'" x2="'+f(e[1])+'" y1="'+f(gy)+'" y2="'+f(gy)+'" stroke="#aeb6bf" stroke-width="'+f(0.3*PT)+'"/><text x="'+f(e[0]+0.03)+'" y="'+f(gy-0.03)+'" font-size="'+f(5.5*PT)+'" fill="#566573">'+lat+'°N</text>'); }
   }
   if (L.terrain) o.push('<image href="terrain.png" x="'+f(e[0])+'" y="0" width="'+f(W)+'" height="'+f(H)+'" preserveAspectRatio="none" opacity="'+st.terOp+'"/>');
+  o.push('<g id="radSlot"/>');
   if (L.water && G2) {
     G2.lakes.forEach(function(k){ o.push('<path d="'+pathOf([k.p])+'" fill="#aed6f1" stroke="#5dade2" stroke-width="'+f(0.5*PT)+'"/>'); });
     G2.rivers.forEach(function(r){ var big = /^(Danube|Donau|Tisza|Tisa|Drau|Drava|Sava|Save)$/i.test(r.n); o.push('<path d="M'+r.p.map(function(q){return f(sx(q[0]))+','+f(sy(q[1]));}).join('L')+'" fill="none" stroke="#5dade2" stroke-width="'+f((big?1.7:0.8)*PT)+'" stroke-linecap="round" stroke-linejoin="round"/>'); });
