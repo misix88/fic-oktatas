@@ -45,6 +45,39 @@ def open_page(browser, path='', w=1400, h=900, theme=None):
     return pg, errs
 
 
+def ti_fill(pg, m, use_min=False):
+    """Egy tájékoztatás elemeinek kitöltése a megadott megoldással."""
+    pg.click('g.cb[data-cl="%d"]' % m['cl'])
+    pg.click('.tich[data-g=alt] button[data-v="%d"]' % m['alt'])
+    pg.click('.tich[data-g=jl] button[data-t=dir][data-v="%s"]' % m['dir'])
+    if m['ex']:
+        pg.click('.tich[data-g=jl] button[data-t=ex][data-v="%s"]' % m['ex'])
+    pg.click('.tich[data-g=typ] button[data-v="%s"]' % m['typ'])
+    if use_min and m['ex'] != 'div':
+        pg.click('.tich[data-g=dm] button[data-v="%d"]' % max(1, round(m['t'])))
+    else:
+        pg.click('.tich[data-g=d] button[data-v="%d"]' % m['d'])
+    if m['vt'] != 'lvl':
+        pg.click('.tich[data-g=vt] button[data-v="%s"]' % m['vt'])
+
+
+def ti_answer(pg, reverse=False, use_min=False):
+    """A teljes feladat megoldása: minden címzett (a forgalom is, ha elérhető), a megadott sorrendben."""
+    sv = pg.evaluate("window.__tiSolve()")
+    if sv['nc']:
+        pg.click('.tinc')
+        return sv
+    seq = list(reversed(sv['seq'])) if reverse else sv['seq']
+    if len(sv['ms']) > 1:
+        for k in seq:
+            pg.click('.tich[data-g=ord] button[data-v="%d"]' % k)
+    for k in seq:
+        if pg.locator('[data-g=tab] button[data-v="%d"]' % k).count():
+            pg.click('[data-g=tab] button[data-v="%d"]' % k)
+        ti_fill(pg, sv['ms'][k], use_min)
+    return sv
+
+
 def test_home_loads_and_nav(browser):
     pg, errs = open_page(browser)
     assert 'AIRAC' in pg.inner_text('#ftr')
@@ -371,18 +404,7 @@ def test_traffic_info_drill(browser):
             pg.click('.tinc')
             assert 'nem mérvadó' in pg.inner_text('#tiPh')
         else:
-            pg.click('g.cb[data-cl="%d"]' % c['cl'])
-            pg.click('.tich[data-g=alt] button[data-v="%d"]' % c['talt'])
-            pg.click('.tich[data-g=jl] button[data-t=dir][data-v="%s"]' % c['dir'])
-            if c.get('ex'):
-                pg.click('.tich[data-g=jl] button[data-t=ex][data-v="%s"]' % c['ex'])
-            pg.click('.tich[data-g=typ] button[data-v="%s"]' % ('UNK' if c.get('unk') else c['tac'][0]))
-            if i % 2:
-                pg.click('.tich[data-g=dm] button[data-v="%d"]' % max(1, round(c['cpa']['t'])))
-            else:
-                pg.click('.tich[data-g=d] button[data-v="%d"]' % round(c['d']))
-            if c['vt'] != 'lvl':
-                pg.click('.tich[data-g=vt] button[data-v="%s"]' % c['vt'])
+            ti_answer(pg, use_min=bool(i % 2))
             ph = pg.inner_text('#tiPh')
             # sorrend: óraállás, magasság, jelleg, típus, távolság, (emelkedik/süllyed)
             assert ph.index("O'CLOCK") < ph.index('FEET') < ph.index('UNKNOWN' if c.get('unk') else c['tac'][1]) < ph.rindex('MI'), ph
@@ -419,36 +441,26 @@ def test_traffic_info_hard_multi(browser):
     pg.click('#tiGo')
     for task in range(2):
         pg.wait_for_timeout(150)
-        s = pg.evaluate("window.__tiSet().map(z => ({ cl:z.cl, d:z.d, dir:z.dir, talt:z.talt, vt:z.vt, typ:z.tac[0], nm:z.tac[1], t:z.cpa.t, tcs:z.tcs, ex:z.ex || '' }))")
+        s = pg.evaluate("window.__tiSet().map(z => ({ t:z.cpa.t }))")
         assert len(s) >= 2 and pg.locator('.tinc').count() == 0
-        sol = sorted(range(len(s)), key=lambda i: s[i]['t'])
-        order = sol if task == 0 else list(reversed(sol))
-        for i in order:
-            pg.click('.tich[data-g=ord] button[data-v="%d"]' % i)
-        for i, z in enumerate(s):
-            pg.click('[data-g=tab] button[data-v="%d"]' % i)
-            pg.click('g.cb[data-cl="%d"]' % z['cl'])
-            pg.click('.tich[data-g=alt] button[data-v="%d"]' % z['talt'])
-            pg.click('.tich[data-g=jl] button[data-t=dir][data-v="%s"]' % z['dir'])
-            if z['ex']:
-                pg.click('.tich[data-g=jl] button[data-t=ex][data-v="%s"]' % z['ex'])
-            pg.click('.tich[data-g=typ] button[data-v="%s"]' % z['typ'])
-            pg.click('.tich[data-g=d] button[data-v="%d"]' % round(z['d']))
-            if z['vt'] != 'lvl':
-                pg.click('.tich[data-g=vt] button[data-v="%s"]' % z['vt'])
+        # minden ismert forgalomnak is szólhatunk: több címzett, mint forgalom
+        assert pg.locator('.tich[data-g=ord] button').count() >= len(s)
+        sv = ti_answer(pg, reverse=(task == 1))
+        first = sv['seq'][-1] if task == 1 else sv['seq'][0]
         ph = pg.inner_text('#tiPh')
-        assert ph.count('ADDITIONAL TRAFFIC') == len(s) - 1 and s[order[0]]['nm'] in ph.split('\n')[0], ph
+        assert sv['ms'][first]['nm'] in ph.split('\n')[0], ph
         pg.keyboard.press('Enter')
         pg.wait_for_timeout(150)
         rs = pg.inner_text('#tiRs')
         if task == 0:
-            assert pg.locator('.tirs .n').count() == 0 and 'Sorrend' in rs
+            assert pg.locator('.tirs .n').count() == 0 and 'Sorrend' in rs and 'Címzettek' in rs
             assert pg.locator('#tiSvg g.tirk').count() == len(s)
         else:
             assert '(te: ' in rs and pg.locator('.tich[data-g=ord] button.bad').count() >= 2
         pg.keyboard.press('Enter')
+    # második feladat: minden adat jó, mindenki megkapta, de fordított sorrend → 0,6 + 0,4 × (0,6 × 0 + 0,4 × 1)
     pts = pg.evaluate("window.__tiPts()")
-    assert abs(pts - 1.75) < 1e-6, pts
+    assert abs(pts - 1.76) < 1e-6, pts
     assert not errs, errs
 
 
@@ -1281,6 +1293,46 @@ def test_right_and_left_mouse_drag_pan(browser):
     assert not errs, errs
 
 
+def test_traffic_conv_div_and_recipients(browser):
+    """CONVERGING/DIVERGING feladatesetek, a forgalomnak is adható tájékoztatás, a döntés (címzettek, sorrend) kiértékelése."""
+    pg = browser.new_page(viewport={'width': 1400, 'height': 950})
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    mock_api(pg)
+    pg.goto(BASE + '#forgalom')
+    pg.evaluate("localStorage.clear(); localStorage.setItem('ficTiBg', '0')")
+    pg.reload()
+    pg.wait_for_timeout(3000)
+    st = pg.evaluate("""(() => { const T = { lvl: 2 }; let conv = 0, div = 0, bad = 0, mir = 0, n = 0;
+        for (let i = 0; i < 300; i++) { const z = window.__tiPick(T, 9500)[0]; if (z.nc) continue; n++; if (z.m) mir++;
+          if (z.ex === 'conv') { conv++; if (!(['l2r', 'r2l'].includes(z.dir) && Math.abs(z.dl) >= 12 && Math.abs(z.dl) <= 45 && z.cpa.t > 0)) bad++; }
+          if (z.ex === 'div') { div++; if (!(z.cpa.t < 0 && z.d <= 4.5) || !z.m || z.m.ex !== 'div') bad++; }
+          if (z.m && (z.m.ocs !== z.tcs || z.m.talt !== z.oalt || z.m.tac !== z.oac || Math.abs(z.m.d - z.d) > 1e-9)) bad++; }
+        return { conv, div, bad, mir, n }; })()""")
+    assert st['bad'] == 0 and st['conv'] > 10 and st['div'] > 10 and st['mir'] > st['n'] * 0.8, st
+    pg.select_option('#tiN', '5')
+    pg.select_option('#tiL', '2')
+    pg.click('#tiGo')
+    seen_dec = False
+    for i in range(5):
+        pg.wait_for_timeout(150)
+        sv = pg.evaluate("window.__tiSolve()")
+        if not sv['nc'] and len(sv['ms']) > 1 and not seen_dec:
+            # csak a saját gépnek szólunk: a forgalom tájékoztatása kimarad → a döntés hibás, magyarázattal
+            ti_fill(pg, sv['ms'][0])
+            p0 = pg.evaluate("window.__tiPts()")
+            pg.click('#tiChk')
+            rs = pg.inner_text('#tiRs')
+            assert 'Címzettek' in rs and 'kimaradt' in rs and 'SERA.3210' in rs or 'szabadon' in rs, rs
+            assert pg.evaluate("window.__tiPts()") - p0 < 1
+            seen_dec = True
+        else:
+            ti_answer(pg)
+            pg.click('#tiChk')
+        pg.click('#tiChk')
+    assert not errs, errs
+
+
 def test_direction_rules_in_trainer(browser):
     """Azonos irány csak legfeljebb 5° eltérésnél; keresztezésnél mindig mindkét irány választható."""
     pg, errs = open_page(browser, '#forgalom')
@@ -1318,7 +1370,7 @@ def test_traffic_situations_in_trainer(browser):
           if (good && g.sit === s) ok++; }
         out[s] = ok; }
       for (let i = 0; i < 300; i++) { const g = window.__tiGen(2); const r = g.tgs / g.ogs;
-        const want = g.dir === 'same' && g.cl >= 4 && g.cl <= 8 ? 'ovt' : r <= 0.5 ? 'slow' : r >= 2 ? 'fast' : '';
+        const want = g.dir === 'same' && g.cl >= 4 && g.cl <= 8 ? 'ovt' : r <= 0.5 ? 'slow' : r >= 2 ? 'fast' : ['l2r', 'r2l'].includes(g.dir) && Math.abs(g.dl) <= 45 ? 'conv' : '';
         if (!g.nc && (g.ex || '') !== want) bad.push('ex'); }
       return { out, bad: bad.slice(0, 5) }; })()""")
     assert st['bad'] == [], st
@@ -1338,16 +1390,7 @@ def test_traffic_situations_in_trainer(browser):
     assert pg.locator('.tich[data-g=typ] button[data-v=UNK]').count() == 1
     # helyes válasz megadása a kiegészítővel együtt → 100%
     for i in range(5):
-        c = pg.evaluate("(() => { const z = window.__tiCur(); return { nc: !!z.nc, cl: z.cl, alt: z.talt, dir: z.dir, ex: z.ex || '', typ: z.unk ? 'UNK' : z.tac[0], d: Math.max(1, Math.min(10, Math.round(z.d))), vt: z.vt }; })()")
-        if c['nc']:
-            pg.click('.tich[data-g=nc] button')
-        else:
-            pg.click(f"g.cb[data-cl='{c['cl']}']")
-            for g in ('alt', 'dir', 'ex', 'typ', 'd', 'vt'):
-                v = c[g]
-                if g == 'ex' and not v or g == 'vt' and v == 'lvl':
-                    continue
-                pg.click(f"{'.tich[data-g=jl] button[data-t=' + g + ']' if g in ('dir', 'ex') else '.tich[data-g=' + g + '] button'}[data-v='{v}']")
+        ti_answer(pg)
         pg.click('#tiChk')
         pg.click('#tiChk')
     pg.wait_for_selector('text=Eredmény: 100%')
