@@ -3320,11 +3320,13 @@ function trMerge(od, ots, nd, nts){
     nd[k] = nlist; });
 }
 /* Ha a Worker felől minden ADS-B forrás elutasít (pl. 403 a felhőszolgáltató IP-címére), a böngésző közvetlenül kérdezi le (CORS). */
-var TRDIR = [['adsb.lol', 'https://api.adsb.lol/v2/lat/47.2/lon/19.5/dist/190'], ['adsb.fi', 'https://opendata.adsb.fi/api/v2/lat/47.2/lon/19.5/dist/190'], ['airplanes.live', 'https://api.airplanes.live/v2/point/47.2/19.5/190']], TRDI = 0;
+/* Az adsb.lol és az adsb.fi böngészőből nem engedi (CORS), ezért csak az airplanes.live; legfeljebb 45 s-onként, hogy ne tiltson le. */
+var TRDIR = [['airplanes.live', 'https://api.airplanes.live/v2/point/47.2/19.5/190']], TRDI = 0, TRDT = 0, TRDL = null;
 function trNum(v){ return typeof v === 'number' && isFinite(v) ? v : null; }
 function trNorm(j){ var out = []; (j && Array.isArray(j.ac) ? j.ac : []).forEach(function(a){ var lat = trNum(a.lat), lon = trNum(a.lon); if (lat == null || lon == null) return; var gnd = a.alt_baro === 'ground', alt = gnd ? 0 : trNum(a.alt_baro); if (alt == null && !gnd) return; if (alt != null && alt > 30000) return; var fl = a.dbFlags | 0, priv = !!(fl & 12);
   out.push({ id:String(a.hex || '').toLowerCase(), cs:priv ? '' : String(a.flight || '').trim().slice(0, 8), reg:priv ? '' : String(a.r || '').slice(0, 10), ty:String(a.t || '').slice(0, 5), lat:Math.round(lat*1e5)/1e5, lon:Math.round(lon*1e5)/1e5, alt:alt, gnd:gnd, ag:trNum(a.alt_geom), gs:trNum(a.gs), trk:trNum(a.track), vs:trNum(a.baro_rate), sq:String(a.squawk || ''), age:trNum(a.seen_pos) == null ? 0 : a.seen_pos, mil:!!(fl & 1), cat:String(a.category || '') }); }); return out; }
-function trDirect(){ var errs = [], k = 0; function one(){ if (k >= TRDIR.length) return Promise.reject(new Error(errs.join(', '))); var sx = TRDIR[(TRDI + k) % TRDIR.length]; k++;
+function trDirect(){ var now = Date.now(); if (now - TRDT < 45000) return TRDL && TRDL.list ? Promise.resolve(TRDL) : Promise.reject(new Error(TRDL && TRDL.e ? TRDL.e : 'várakozás')); TRDT = now; return trDirect0().then(function(d){ TRDL = d; return d; }, function(e){ TRDL = { e:e && e.message ? e.message : 'hiba' }; throw e; }); }
+function trDirect0(){ var errs = [], k = 0; function one(){ if (k >= TRDIR.length) return Promise.reject(new Error(errs.join(', '))); var sx = TRDIR[(TRDI + k) % TRDIR.length]; k++;
     var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function(){ if (ctl) ctl.abort(); }, 7000);
     return fetch(sx[1], { cache:'no-store', signal:ctl ? ctl.signal : undefined }).then(function(r){ clearTimeout(to); if (!r.ok) throw new Error(sx[0]+' '+r.status); return r.json(); }).then(function(j){ var l = trNorm(j); if (!l.length) throw new Error(sx[0]+' üres'); TRDI = (TRDI + k - 1) % TRDIR.length; return { src:sx[0]+' (közvetlen)', list:l }; })
       .catch(function(e){ clearTimeout(to); errs.push(e && e.message ? e.message : sx[0]+' hiba'); return one(); }); }

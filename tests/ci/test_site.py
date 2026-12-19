@@ -1408,12 +1408,14 @@ def test_traffic_direct_fallback(browser):
     mock_api(pg)
     pg.route('**/api/traffic*', lambda r: r.fulfill(status=200, body=w, content_type='application/json'))
     pg.route('https://api.adsb.lol/**', lambda r: (hits.append('lol'), r.fulfill(status=403, body='no')))
-    pg.route('https://opendata.adsb.fi/**', lambda r: (hits.append('fi'), r.fulfill(status=200, body=d, content_type='application/json', headers={'access-control-allow-origin': '*'})))
+    pg.route('https://api.airplanes.live/**', lambda r: (hits.append('al'), r.fulfill(status=200, body=d, content_type='application/json', headers={'access-control-allow-origin': '*'})))
     pg.goto(BASE)
     pg.wait_for_timeout(2500)
     pg.evaluate("document.querySelector('#layers input[data-l=trf]').click()")
     pg.wait_for_function("(document.getElementById('trS') || {}).textContent && document.getElementById('trS').textContent.indexOf('közvetlen') >= 0", timeout=10000)
-    assert hits[:2] == ['lol', 'fi']
+    assert hits[:1] == ['al']  # a CORS-t nem engedő források kimaradnak
+    pg.wait_for_timeout(9000)
+    assert hits.count('al') == 1  # legfeljebb 45 s-onként kérdez közvetlenül
     assert '1 légijármű' in pg.inner_text('#trS') and pg.locator('#trf > *').count() > 0
     pg.close()
 

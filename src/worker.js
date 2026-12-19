@@ -160,19 +160,25 @@ function normAdsb(j) {
 async function getAdsb() {
   const cache = typeof caches !== "undefined" ? caches.default : null, ck = new Request("https://fic.cache/traffic/adsb");
   if (cache) { const h = await cache.match(ck); if (h) { return await h.json(); } }
+  /* Kíméletes lekérdezés: a források a 403/429 válaszokat is számolják, és ideiglenesen tiltják az IP-t.
+     Ezért egy elutasító forrást 3 percig nem kérdezünk, és teljes hiba után 60 s-ig a legutóbbi jó adat megy ki. */
+  const failK = new Request("https://fic.cache/traffic/adsb-fail");
+  if (cache && await cache.match(failK)) { const lg = await cache.match(new Request("https://fic.cache/traffic/adsb-last")); const fj = await (await cache.match(failK)).json().catch(() => ({})); if (lg) { const o = await lg.json(); o.stale = true; o.err = fj.err || "források szünetelnek"; return o; } return { src: "", list: [], t: Date.now(), err: fj.err || "források szünetelnek" }; }
   let last = "", errs = [];
   for (const [name, url] of ADSB_SRC) {
+    const coolK = new Request("https://fic.cache/traffic/cool/" + name);
+    if (cache && await cache.match(coolK)) { errs.push(name + " szünetel"); continue; }
     try {
       const r = await fetch(url, { headers: { "user-agent": "FIC-terkep/1.0 (+training use)", accept: "application/json" } });
-      if (!r.ok) { last = name + " " + r.status; errs.push(last); continue; }
+      if (!r.ok) { last = name + " " + r.status; errs.push(last); if (cache && (r.status === 403 || r.status === 429)) { await cache.put(coolK, new Response("1", { headers: { "cache-control": "max-age=180" } })); } continue; }
       const j = await r.json(); if (!j || !Array.isArray(j.ac)) { last = name + " format"; errs.push(last); continue; }
       const res = { src: name, list: normAdsb(j), t: Date.now() };
       if (!res.list.length) { last = name + " üres"; errs.push(last); continue; }
-      if (cache) { await cache.put(ck, new Response(JSON.stringify(res), { headers: { "cache-control": "max-age=6" } })); await cache.put(new Request("https://fic.cache/traffic/adsb-last"), new Response(JSON.stringify(res), { headers: { "cache-control": "max-age=150" } })); }
+      if (cache) { await cache.put(ck, new Response(JSON.stringify(res), { headers: { "cache-control": "max-age=12" } })); await cache.put(new Request("https://fic.cache/traffic/adsb-last"), new Response(JSON.stringify(res), { headers: { "cache-control": "max-age=900" } })); }
       return res;
     } catch (e) { last = name + " " + (e && e.message ? e.message : "hiba"); errs.push(last); }
   }
-  if (cache) { const lg = await cache.match(new Request("https://fic.cache/traffic/adsb-last")); if (lg) { const o = await lg.json(); o.stale = true; o.err = errs.join(", ") || "nincs forrás"; return o; } }
+  if (cache) { await cache.put(failK, new Response(JSON.stringify({ err: errs.join(", ") }), { headers: { "cache-control": "max-age=60" } })); const lg = await cache.match(new Request("https://fic.cache/traffic/adsb-last")); if (lg) { const o = await lg.json(); o.stale = true; o.err = errs.join(", ") || "nincs forrás"; return o; } }
   return { src: "", list: [], t: Date.now(), err: errs.join(", ") || "nincs forrás" };
 }
 function aprsDeg(d, m, hemi, x) { let v = +d + (+m + (x || 0)) / 60; if (hemi === "S" || hemi === "W") { v = -v; } return v; }
