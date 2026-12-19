@@ -1420,6 +1420,31 @@ def test_traffic_direct_fallback(browser):
     pg.close()
 
 
+def test_max_zoom_no_drift(browser):
+    """Nagyobb maximális nagyítás (~4000%), és a korlátnál további nagyítás nem tolja el a térképet."""
+    ctx = browser.b.new_context(viewport={'width': 1300, 'height': 900}); ctx.add_init_script(SKIP_WELCOME); pg = ctx.new_page()
+    mock_api(pg)
+    pg.goto(BASE)
+    pg.wait_for_timeout(2500)
+    box = pg.locator('#map').bounding_box()
+    x, y = box['x'] + box['width']*0.3, box['y'] + box['height']*0.35
+    pg.mouse.move(x, y)
+    for i in range(40):
+        pg.mouse.wheel(0, -600)
+        pg.wait_for_timeout(30)
+    pg.wait_for_timeout(400)
+    v1 = pg.evaluate("window.__curView()")
+    zi = int(pg.inner_text('#zinfo').strip('%'))
+    assert zi >= 3500, zi
+    for i in range(8):
+        pg.mouse.wheel(0, -600)
+        pg.wait_for_timeout(30)
+    pg.wait_for_timeout(400)
+    v2 = pg.evaluate("window.__curView()")
+    assert all(abs(a - b) < 1e-6 for a, b in zip(v1, v2)), (v1, v2)
+    pg.close()
+
+
 def test_direction_rules_in_trainer(browser):
     """Azonos irány csak legfeljebb 5° eltérésnél; keresztezésnél mindig mindkét irány választható."""
     pg, errs = open_page(browser, '#forgalom')
