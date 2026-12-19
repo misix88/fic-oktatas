@@ -3319,9 +3319,22 @@ function trMerge(od, ots, nd, nts){
     olist.forEach(function(a){ if (have[a.id]) return; var eff = ots - (a.age || 0)*1000, ageMs = nts - eff; if (ageMs > keepMs) return; var c = {}; for (var q in a) c[q] = a[q]; c.age = ageMs/1000; nlist.push(c); });
     nd[k] = nlist; });
 }
+/* Ha a Worker felől minden ADS-B forrás elutasít (pl. 403 a felhőszolgáltató IP-címére), a böngésző közvetlenül kérdezi le (CORS). */
+var TRDIR = [['adsb.lol', 'https://api.adsb.lol/v2/lat/47.2/lon/19.5/dist/190'], ['adsb.fi', 'https://opendata.adsb.fi/api/v2/lat/47.2/lon/19.5/dist/190'], ['airplanes.live', 'https://api.airplanes.live/v2/point/47.2/19.5/190']], TRDI = 0;
+function trNum(v){ return typeof v === 'number' && isFinite(v) ? v : null; }
+function trNorm(j){ var out = []; (j && Array.isArray(j.ac) ? j.ac : []).forEach(function(a){ var lat = trNum(a.lat), lon = trNum(a.lon); if (lat == null || lon == null) return; var gnd = a.alt_baro === 'ground', alt = gnd ? 0 : trNum(a.alt_baro); if (alt == null && !gnd) return; if (alt != null && alt > 30000) return; var fl = a.dbFlags | 0, priv = !!(fl & 12);
+  out.push({ id:String(a.hex || '').toLowerCase(), cs:priv ? '' : String(a.flight || '').trim().slice(0, 8), reg:priv ? '' : String(a.r || '').slice(0, 10), ty:String(a.t || '').slice(0, 5), lat:Math.round(lat*1e5)/1e5, lon:Math.round(lon*1e5)/1e5, alt:alt, gnd:gnd, ag:trNum(a.alt_geom), gs:trNum(a.gs), trk:trNum(a.track), vs:trNum(a.baro_rate), sq:String(a.squawk || ''), age:trNum(a.seen_pos) == null ? 0 : a.seen_pos, mil:!!(fl & 1), cat:String(a.category || '') }); }); return out; }
+function trDirect(){ var errs = [], k = 0; function one(){ if (k >= TRDIR.length) return Promise.reject(new Error(errs.join(', '))); var sx = TRDIR[(TRDI + k) % TRDIR.length]; k++;
+    var ctl = window.AbortController ? new AbortController() : null, to = setTimeout(function(){ if (ctl) ctl.abort(); }, 7000);
+    return fetch(sx[1], { cache:'no-store', signal:ctl ? ctl.signal : undefined }).then(function(r){ clearTimeout(to); if (!r.ok) throw new Error(sx[0]+' '+r.status); return r.json(); }).then(function(j){ var l = trNorm(j); if (!l.length) throw new Error(sx[0]+' üres'); TRDI = (TRDI + k - 1) % TRDIR.length; return { src:sx[0]+' (közvetlen)', list:l }; })
+      .catch(function(e){ clearTimeout(to); errs.push(e && e.message ? e.message : sx[0]+' hiba'); return one(); }); }
+  return one(); }
+window.__trDirect = trDirect; window.__trNorm = trNorm;
 function trPoll(){
   if (TR.busy || document.hidden || !st.layers.trf) return; var s = []; if (TR.S.adsb) s.push('adsb'); if (TR.S.ogn) s.push('ogn'); if (!s.length) return; TR.busy = true;
-  fetch('api/traffic?s='+s.join(','), { cache:'no-store' }).then(function(r){ if (r.ok) return r.json(); return r.text().then(function(tx){ throw new Error('HTTP '+r.status+' · '+r.url+' · '+String(tx).slice(0, 80).replace(/</g, '')); }); }).then(function(j){ TR.busy = false; var nts = Date.now(); trMerge(TR.data, TR.ts, j, nts); TR.data = j; TR.ts = nts; TR.err = ''; trTrails(); trStat(); trfRedraw(); })
+  fetch('api/traffic?s='+s.join(','), { cache:'no-store' }).then(function(r){ if (r.ok) return r.json(); return r.text().then(function(tx){ throw new Error('HTTP '+r.status+' · '+r.url+' · '+String(tx).slice(0, 80).replace(/</g, '')); }); })
+    .then(function(j){ if (!TR.S.adsb || (j.adsb && j.adsb.length && !(j.err && j.err.adsb))) return j; return trDirect().then(function(d){ j.adsb = d.list; j.src = j.src || {}; j.src.adsb = d.src; j.err = j.err || {}; j.err.adsb = null; return j; }, function(e){ j.err = j.err || {}; j.err.adsb = (j.err.adsb ? 'szerver: '+j.err.adsb+'; ' : '')+'közvetlen: '+(e && e.message ? e.message : 'hiba'); return j; }); })
+    .then(function(j){ TR.busy = false; var nts = Date.now(); trMerge(TR.data, TR.ts, j, nts); TR.data = j; TR.ts = nts; TR.err = ''; trTrails(); trStat(); trfRedraw(); })
     .catch(function(e){ TR.busy = false; TR.err = 'A forgalmi adat nem érhető el ('+(e && e.message ? e.message : 'hiba')+'). Az új Worker (/api/traffic végpont) kell hozzá.'; trStat(); });
 }
 function trSync(){ var on = !!st.layers.trf; if (on && !TR.timer) { TR.tick = 0; trPoll(); TR.timer = setInterval(function(){ if (!st.layers.trf) { trSync(); return; } TR.tick++; if (TR.tick % 8 === 0) trPoll(); trfRedraw(); trStat(); }, 1000); } else if (!on && TR.timer) { clearInterval(TR.timer); TR.timer = 0; } }

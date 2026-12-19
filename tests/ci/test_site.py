@@ -1398,6 +1398,26 @@ def test_airspace_classes_section(browser):
     pg.close()
 
 
+def test_traffic_direct_fallback(browser):
+    """Ha a Worker felől minden ADS-B forrás elutasít, a böngésző közvetlenül kérdez (a következő forrásra lép)."""
+    import json
+    w = json.dumps({"now": 1, "adsb": [], "ogn": [], "src": {"adsb": "", "ogn": "OGN"}, "err": {"adsb": "adsb.lol 403, adsb.fi 403, airplanes.live 403", "ogn": None}})
+    d = json.dumps({"ac": [{"hex": "ABC123", "flight": "WZZ1 ", "r": "HA-LYA", "t": "A21N", "lat": 47.4, "lon": 19.2, "alt_baro": 9000, "gs": 250, "track": 90}, {"hex": "def456", "lat": 47.0, "lon": 19.0, "alt_baro": 35000}]})
+    ctx = browser.b.new_context(viewport={'width': 1300, 'height': 900}); ctx.add_init_script(SKIP_WELCOME); pg = ctx.new_page()
+    hits = []
+    mock_api(pg)
+    pg.route('**/api/traffic*', lambda r: r.fulfill(status=200, body=w, content_type='application/json'))
+    pg.route('https://api.adsb.lol/**', lambda r: (hits.append('lol'), r.fulfill(status=403, body='no')))
+    pg.route('https://opendata.adsb.fi/**', lambda r: (hits.append('fi'), r.fulfill(status=200, body=d, content_type='application/json', headers={'access-control-allow-origin': '*'})))
+    pg.goto(BASE)
+    pg.wait_for_timeout(2500)
+    pg.evaluate("document.querySelector('#layers input[data-l=trf]').click()")
+    pg.wait_for_function("(document.getElementById('trS') || {}).textContent && document.getElementById('trS').textContent.indexOf('közvetlen') >= 0", timeout=10000)
+    assert hits[:2] == ['lol', 'fi']
+    assert '1 légijármű' in pg.inner_text('#trS') and pg.locator('#trf > *').count() > 0
+    pg.close()
+
+
 def test_direction_rules_in_trainer(browser):
     """Azonos irány csak legfeljebb 5° eltérésnél; keresztezésnél mindig mindkét irány választható."""
     pg, errs = open_page(browser, '#forgalom')
