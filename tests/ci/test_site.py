@@ -1349,6 +1349,50 @@ def test_traffic_visibility_note(browser):
     assert not errs, errs
 
 
+def test_airspace_classes_section(browser):
+    ctx = browser.b.new_context(viewport={'width': 1400, 'height': 950}); ctx.add_init_script(SKIP_WELCOME); pg = ctx.new_page()
+    errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    mock_api(pg)
+    pg.goto(BASE + '#legter')
+    pg.wait_for_selector('#ltBox #ltTbl', timeout=15000)
+    # SERA táblázat: 7 osztály, 14 sor, A-ban VFR nem megengedett
+    assert pg.locator('#ltTbl tbody tr').count() == 14
+    assert pg.locator('#ltTbl td.ltk').count() == 7
+    assert 'VFR nem megengedett' in pg.locator('#ltTbl').inner_text()
+    pg.click('#ltBox .lttab button[data-t=v]')
+    assert pg.locator('#ltVmc tbody tr').count() == 4
+    assert '8 km' in pg.locator('#ltVmc').inner_text()
+    pg.click('#ltBox .lttab button[data-t=h]')
+    tx = pg.locator('#ltBox').inner_text()
+    assert 'Košice TMA 2' in tx and '9500 ft' in tx and 'FL285' in tx
+    # kérdések: a bank minden kérdésének 4 egyedi válasza van
+    qb = pg.evaluate("window.__ltQB.map(q=>[q.o.length, new Set(q.o).size])")
+    assert len(qb) >= 25 and all(a == 4 and b == 4 for a, b in qb)
+    pg.click('#ltBox .lttab button[data-t=q]')
+    for i in range(10):
+        pg.locator('#ltBox .ltO').first.click()
+        assert pg.locator('#ltBox .ltqf').count() == 1
+        pg.click('#ltNext')
+    assert 'Eredmény' in pg.locator('#ltBody').inner_text()
+    pg.keyboard.press('Escape')
+    assert pg.locator('#ltBox').count() == 0
+    # a Gyakorlás gombjából is nyílik
+    pg.evaluate("window.ltOpen('t')")
+    pg.wait_for_selector('#ltBox #ltTbl')
+    pg.evaluate("window.ficLtClose()")
+    assert not errs, errs
+    pg.close()
+    ctx = browser.b.new_context(viewport={'width': 390, 'height': 800}, has_touch=True, is_mobile=True); ctx.add_init_script(SKIP_WELCOME); pg = ctx.new_page()
+    mock_api(pg)
+    pg.goto(BASE + '#legter')
+    pg.wait_for_selector('#ltBox #ltTbl', timeout=15000)
+    # telefonon a táblázat vízszintesen görgethető, az oldal nem lóg ki
+    w = pg.evaluate("[document.querySelector('#ltBox .ltw').scrollWidth > document.querySelector('#ltBox .ltw').clientWidth, document.querySelector('#ltBox').scrollWidth <= window.innerWidth + 1]")
+    assert w == [True, True], w
+    pg.close()
+
+
 def test_direction_rules_in_trainer(browser):
     """Azonos irány csak legfeljebb 5° eltérésnél; keresztezésnél mindig mindkét irány választható."""
     pg, errs = open_page(browser, '#forgalom')
