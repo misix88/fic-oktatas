@@ -1378,8 +1378,9 @@ def test_airspace_classes_section(browser):
     pg.keyboard.press('Escape')
     assert pg.locator('#ltBox').count() == 0
     # a Gyakorlás gombjából is nyílik
-    pg.evaluate("window.ltOpen('t')")
-    pg.wait_for_selector('#ltBox #ltTbl')
+    pg.goto(BASE + '#kviz'); pg.reload(); pg.wait_for_selector('#qzLt', timeout=15000)
+    pg.click('#qzLt')
+    pg.wait_for_selector('#ltBox .lttab')
     pg.evaluate("window.ficLtClose()")
     assert not errs, errs
     pg.close()
