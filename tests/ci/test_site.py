@@ -97,7 +97,8 @@ def test_home_loads_and_nav(browser):
     strips = pg.evaluate("document.querySelectorAll('#tabs.home button.strip').length")
     assert strips == 12  # a Források fül csak admin kóddal látszik; +Tananyag
     groups = pg.evaluate("[...document.querySelectorAll('#tabs.home .grp')].map(g => g.textContent)")
-    assert groups == ['Térkép', 'Eszközök', 'Adatok', 'Tanulás', 'Egyéb']
+    assert groups == ['Térkép', 'Adatok', 'Tervezés', 'Tanulás', 'Beállítások']
+    assert pg.locator('#tabs .areas button.area').count() == 5
     assert not errs, errs
 
 
@@ -165,6 +166,7 @@ def test_layer_filter_and_tiz_layer(browser):
     pg.evaluate("window.__showTabN('map')")
     pg.wait_for_timeout(300)
     assert pg.locator('input[data-l=aptT]').count() == 1
+    pg.click('#lyDet > summary')
     pg.fill('#lyq', 'TRA')
     pg.wait_for_timeout(300)
     vis = pg.evaluate("[...document.querySelectorAll('#layers details.lg')].filter(d => d.style.display !== 'none').length")
@@ -920,7 +922,8 @@ def test_simple_view_and_touch(browser):
     """Egyszerűsített nézet (kapcsoló, megjegyzi, visszaállít) és iPad-érintés: koppintás = adatlap, gyors húzás = térkép, hosszú nyomás = doboz mozgatása."""
     pg, errs = open_page(browser)
     n0 = pg.evaluate("Object.keys(window.__cf.st.layers).filter(k => window.__cf.st.layers[k]).length")
-    pg.click('#zsimp')
+    pg.click('#zview')
+    pg.click('#zvM button[data-v=simple]')
     pg.wait_for_timeout(400)
     assert pg.evaluate("document.body.classList.contains('simple') && window.__simple()")
     assert pg.locator('#z3d').is_hidden() and pg.locator('#zq').is_hidden()
@@ -930,7 +933,9 @@ def test_simple_view_and_touch(browser):
     pg.reload()
     pg.wait_for_timeout(2500)
     assert pg.evaluate("window.__simple()")
-    pg.click('#zsimp')
+    assert pg.inner_text('#zviewL') == 'Egyszerű'
+    pg.click('#zview')
+    pg.click('#zvM button[data-v=fic]')
     pg.wait_for_timeout(400)
     assert not pg.evaluate("window.__simple()")
     assert pg.evaluate("Object.keys(window.__cf.st.layers).filter(k => window.__cf.st.layers[k]).length") == n0
@@ -1140,10 +1145,11 @@ def test_weather_radar_layer(browser):
 def test_global_search_and_base_sliders(browser):
     """Globális kereső (típus, lajstrom, réteg, frekvencia, doboz) és a csúszkák az Alaptérkép erőssége alatt."""
     pg, errs = open_page(browser, '')
-    ids = pg.evaluate("[...document.querySelectorAll('#basePick input[type=range], #basePick button')].map(e => e.id).filter(Boolean)")
-    for i in ('baseOp', 'terOp', 'townFs', 'rstBox', 'rstL'):
-        assert i in ids, ids
-    assert ids.index('baseOp') < ids.index('terOp') < ids.index('townFs') < ids.index('rstBox')
+    # a csúszkák a Megjelenés ablakban, a dobozok alaphelyzete az Alaptérkép alatt
+    ids = pg.evaluate("[...document.querySelectorAll('#lookS input[type=range]')].map(e => e.id)")
+    assert ids == ['baseOp', 'terOp', 'townFs', 'boxK', 'boxFs'], ids
+    ids = pg.evaluate("[...document.querySelectorAll('#basePick button')].map(e => e.id).filter(Boolean)")
+    assert 'rstBox' in ids and 'rstL' in ids, ids
     def q(v):
         pg.evaluate("v => { const q = document.getElementById('q'); q.value = v; q.dispatchEvent(new Event('input')); }", v)
         pg.wait_for_timeout(900)
@@ -1243,7 +1249,7 @@ def test_menu_docked_controls_and_3d_fly_default(browser):
     pg, errs = open_page(browser, '')
     pg.wait_for_timeout(300)
     assert pg.evaluate("document.getElementById('zoomui').closest('#zdock') !== null")
-    ids = pg.evaluate("[...document.querySelectorAll('#basePick input[type=range]')].map(e => e.id)")
+    ids = pg.evaluate("[...document.querySelectorAll('#lookS input[type=range]')].map(e => e.id)")
     assert ids.index('townFs') < ids.index('boxK') < ids.index('boxFs'), ids
     pg.evaluate("window.__setView && window.__setView([10, 1, 1, 1])")
     pg.evaluate("document.getElementById('pDef').click()")
@@ -1636,6 +1642,74 @@ def test_ti_click_aircraft_flow(browser):
     assert pg.locator('#tiSent .tisi').count() == 2 and 'Sorrend és címzettek' in pg.inner_text('#tiSent')
     assert pg.locator('#tiSvg g.tiac').count() == 0
     assert not errs, errs
+
+
+def test_simplified_ui_areas_layers_view(browser):
+    """Egyszerűsített felület: 5 fő terület, nagy rétegkapcsolók, Nézet-választó, Megjelenés ablak; tableten alsó sáv."""
+    pg, errs = open_page(browser)
+    # fő területek és alpontok
+    pg.evaluate("window.__showTabN('freq')")
+    assert pg.locator('#tabs .areas button.area.on').inner_text().strip() == 'Adatok'
+    subs = pg.evaluate("[...document.querySelectorAll('#tabs .subs button.sub')].map(b => b.textContent)")
+    assert subs == ['Szektor', 'Repterek', 'Frekvenciák', 'Lajstrom', 'Típusok'], subs
+    pg.click('#tabs .areas button.area[data-a="3"]')
+    assert pg.evaluate("(document.querySelector('#tabs.in .tx') || {}).textContent") in ('Tananyag', 'Kvíz', 'Gyakorlás')
+    pg.click('#tabs .areas button.area[data-a="1"]')  # a terület megjegyzi az utolsó alpontot
+    assert pg.evaluate("(document.querySelector('#tabs.in .tx') || {}).textContent") == 'Frekvenciák'
+    # a Források csak adminnak; a mentés-sor csak feloldva látszik
+    assert pg.locator('#tabs .subs button.sub').count() == 5
+    assert pg.locator('#cfbar').is_hidden()
+    # nagy rétegkapcsolók: ki, majd vissza ugyanarra
+    pg.evaluate("window.__showTabN('map')")
+    assert pg.locator('#bigL button').count() == 6
+    on0 = pg.evaluate("Object.keys(window.__cf.st.layers).filter(k => k.startsWith('as_') && window.__cf.st.layers[k]).sort().join()")
+    assert on0 and pg.locator('#bigL button[data-big=as].on').count() == 1
+    pg.click('#bigL button[data-big=as]')
+    assert pg.evaluate("Object.keys(window.__cf.st.layers).filter(k => k.startsWith('as_') && window.__cf.st.layers[k]).length") == 0
+    assert pg.locator('#bigL button[data-big=as].on').count() == 0
+    pg.click('#bigL button[data-big=as]')
+    assert pg.evaluate("Object.keys(window.__cf.st.layers).filter(k => k.startsWith('as_') && window.__cf.st.layers[k]).sort().join()") == on0
+    pg.click('#bigL button[data-big=nav]')
+    assert pg.evaluate("window.__cf.st.layers.vor && window.__cf.st.layers.wpEX")
+    # a részletes lista alapból csukva
+    assert not pg.evaluate("document.getElementById('lyDet').open")
+    # Nézet-választó
+    pg.click('#zview')
+    assert pg.locator('#zvM button').count() == 4
+    pg.click('#zvM button[data-v=full]')
+    assert pg.inner_text('#zviewL') == 'Teljes' and pg.evaluate("window.__cf.st.layers.rail && window.__cf.st.layers.vor")
+    pg.click('#zview')
+    pg.click('#zvM button[data-v=print]')
+    assert pg.evaluate("(document.querySelector('#tabs.in .tx') || {}).textContent") == 'Nyomtatás'
+    pg.click('#zview')
+    pg.click('#zvM button[data-v=fic]')
+    assert pg.inner_text('#zviewL') == 'FIC' and not pg.evaluate("window.__cf.st.layers.rail")
+    # nincs dupla gomb a vezérlősávban
+    assert pg.locator('#zrt').is_hidden() and pg.locator('#zq').is_hidden()
+    # Megjelenés: téma és csúszkák egy helyen
+    pg.click('#thBtn')
+    for i in ['baseOp', 'terOp', 'townFs', 'boxK', 'boxFs']:
+        assert pg.locator('#lookS #' + i).count() == 1, i
+    assert pg.locator('[id=baseOp]').count() == 1
+    pg.click('#lookX')
+    assert not pg.evaluate("document.body.classList.contains('thpop')")
+    assert not errs, errs
+    pg.close()
+    # álló tablet: a fő területek alsó sávban, a hüvelykujj alatt
+    ctx = browser.b.new_context(viewport={'width': 820, 'height': 1180}, has_touch=True, is_mobile=True, device_scale_factor=1)
+    ctx.add_init_script(SKIP_WELCOME)
+    pg = ctx.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    mock_api(pg)
+    pg.goto(BASE); pg.wait_for_timeout(3000)
+    r = pg.evaluate("(() => { const a = document.querySelector('#tabs .areas').getBoundingClientRect(); return { b: Math.round(a.bottom), h: innerHeight, pos: getComputedStyle(document.querySelector('#tabs .areas')).position }; })()")
+    assert r['pos'] == 'fixed' and abs(r['b'] - r['h']) <= 1, r
+    pg.click('#tabs .areas button.area[data-a="1"]')
+    assert pg.locator('#tabs .subs').is_visible()
+    pg.click('#zview')
+    assert pg.evaluate("document.getElementById('zvM').classList.contains('sheet')")
+    assert not errs, errs
+    ctx.close()
 
 
 def test_direction_rules_in_trainer(browser):
