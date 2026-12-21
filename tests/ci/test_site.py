@@ -1269,7 +1269,7 @@ def test_touch_pinch_pan_doubletap(browser):
     """Érintéses térképkezelés: csippentés az ujjak alatti ponton, egy ujjal folytatódó mozgatás, dupla koppintás = nagyítás, kétujjas koppintás = kicsinyítés."""
     pg, errs = open_page(browser, '', w=430, h=900)
     pg.bring_to_front()
-    pg.wait_for_function("document.querySelectorAll('#map g.bx').length > 10 && window.__curView", timeout=20000); pg.wait_for_timeout(500)
+    pg.wait_for_function("document.querySelectorAll('#map g.bx, #map .pml').length > 10 && window.__curView", timeout=20000); pg.wait_for_timeout(500)
     pg.evaluate("""void (window.PE = (t, id, x, y) => { const m = document.getElementById('map'), e = document.elementFromPoint(x, y); (t === 'pointerdown' && e && m.contains(e) ? e : m).dispatchEvent(new PointerEvent(t, { pointerId:id, pointerType:'touch', clientX:x, clientY:y, bubbles:true, cancelable:true, isPrimary:id === 1 })); })""")
     E = lambda *a: pg.evaluate("a => PE(...a)", list(a))
     w0 = pg.evaluate("window.__curView()[2]")
@@ -1767,6 +1767,62 @@ def test_trainer_aircraft_not_covered(browser):
         return { n, bad }; })()""")
     assert r['n'] >= 90 and not r['bad'], r
     assert not errs, errs
+
+
+def test_phone_sheet(browser):
+    """Álló telefon: a magyar FIR kitölti a szélességet, a pont adatlapja koppintásra nyílik, nagy térkép mód, Papírlap nézet, nyomtatás."""
+    ctx = browser.b.new_context(viewport={'width': 390, 'height': 844}, has_touch=True, is_mobile=True, device_scale_factor=1)
+    ctx.add_init_script(SKIP_WELCOME)
+    pg = ctx.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    mock_api(pg)
+    pg.goto(BASE); pg.wait_for_timeout(3000)
+    pm = lambda: pg.evaluate("window.__pm()")
+    assert pm()['on'] == 1 and pm()['w'] == 390
+    r = pg.evaluate("(() => { const b = document.getElementById('mapbox').getBoundingClientRect(); return [b.left, b.width, b.height]; })()")
+    assert r[0] == 0 and r[1] == 390 and r[2] > 300, r
+    assert pg.evaluate("document.documentElement.scrollWidth <= innerWidth")
+    # első indításkor Egyszerű nézet, a papírméretű dobozok helyett olvasható, egymást nem takaró pontnevek
+    assert pg.inner_text('#zviewL') == 'Egyszerű' and pg.locator('#map g.bx').count() == 0
+    L = pg.evaluate("[...document.querySelectorAll('#map .pml text')].map(t => { const b = t.getBoundingClientRect(); return [b.left, b.top, b.right, b.bottom, parseFloat(t.getAttribute('font-size')) * document.getElementById('map').getScreenCTM().a]; })")
+    assert len(L) >= 25 and min(x[4] for x in L) >= 10, len(L)
+    ov = [1 for i, a in enumerate(L) for b in L[i+1:] if min(a[2], b[2]) - max(a[0], b[0]) > 3 and min(a[3], b[3]) - max(a[1], b[1]) > 4]
+    assert not ov, len(ov)
+    # a jogi nyilatkozat linkje telefonon is elérhető, képernyőn belül
+    b = pg.locator('#disclL').bounding_box()
+    assert b and b['x'] + b['width'] <= 390
+    # koppintás a pontra: adatlap a térkép alatt, a léptetés a térképen tartja a pontot
+    q = pg.evaluate("(() => { const p = document.querySelector('#map .pml[data-n=KARIL] text').getBoundingClientRect(); return [p.right + 5, p.top + p.height/2]; })()")
+    pg.touchscreen.tap(q[0], q[1]); pg.wait_for_timeout(600)
+    assert 'KARIL' in pg.inner_text('#beH')
+    bt = pg.locator('#boxEd').bounding_box()
+    assert bt['y'] >= r[2] - 2, bt
+    pg.evaluate("window.__geoView(47.5, 17.0, 5)"); pg.wait_for_timeout(300)
+    pg.click('#beN2'); pg.wait_for_timeout(700)
+    s = pg.evaluate("(() => { const c = document.querySelector('#map .ptsel circle:last-child').getBoundingClientRect(), m = document.getElementById('mapbox').getBoundingClientRect(); return c.left >= m.left && c.right <= m.right && c.top >= m.top && c.bottom <= m.bottom; })()")
+    assert s
+    pg.click('#beX')
+    # nagy térkép: a menü összecsukva, az alsó sáv marad; egy terület megnyitása visszahozza a menüt
+    pg.locator('#pmTog').tap(); pg.wait_for_timeout(500)
+    assert pm()['h'] > 650 and not pg.is_visible('#q') and pg.is_visible('#tabs .areas button.area[data-a="1"]')
+    pg.locator('#tabs .areas button.area[data-a="1"]').tap(); pg.wait_for_timeout(500)
+    assert pm()['h'] < 400 and pg.is_visible('#tabs .subs')
+    # Papírlap: a teljes A4-es lap a dobozokkal, majd vissza
+    pg.evaluate("window.__zview('paper')"); pg.wait_for_timeout(500)
+    assert pm()['on'] == 0 and pg.locator('#map g.bx').count() > 40
+    pg.evaluate("window.__zview('paper')"); pg.wait_for_timeout(500)
+    assert pm()['on'] == 1
+    # nyomtatáskor a teljes papírlap készül
+    pg.evaluate("window.dispatchEvent(new Event('beforeprint'))")
+    pr = pg.evaluate("[document.body.classList.contains('pm'), parseFloat(document.getElementById('sheet').style.width), document.querySelectorAll('#map g.bx').length]")
+    assert pr[0] is False and pr[1] > 1000 and pr[2] > 40, pr
+    pg.evaluate("window.dispatchEvent(new Event('afterprint'))"); pg.wait_for_timeout(300)
+    assert pm()['on'] == 1
+    # fekvő helyzetben és vissza
+    pg.set_viewport_size({'width': 844, 'height': 390}); pg.wait_for_function("window.__pm().on === 0", timeout=8000)
+    pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_function("window.__pm().on === 1", timeout=8000)
+    assert not errs, errs
+    ctx.close()
 
 
 def test_direction_rules_in_trainer(browser):
