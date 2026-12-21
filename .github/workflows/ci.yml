@@ -2,13 +2,17 @@ name: Tesztek
 
 on:
   push:
-    branches: [main]
+    branches: [main, 'teszt/**']
   pull_request:
 
 jobs:
   test:
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: ['0/3', '1/3', '2/3']
     steps:
       - uses: actions/checkout@v4
 
@@ -33,4 +37,6 @@ jobs:
           sleep 2
 
       - name: Tesztek
-        run: pytest -q tests/ci
+        env:
+          SHARD: ${{ matrix.shard }}
+        run: pytest -q -rf --durations=5 tests/ci

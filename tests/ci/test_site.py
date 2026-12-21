@@ -1712,6 +1712,24 @@ def test_simplified_ui_areas_layers_view(browser):
     ctx.close()
 
 
+def test_route_panel_width_returns(browser):
+    """Az Útvonal fül széles sávja másik fülre lépve visszaszűkül, a térkép újra kitölti a helyet."""
+    pg, errs = open_page(browser, w=1440, h=900)
+    w = "document.getElementById('ctl').offsetWidth"
+    sw = "document.getElementById('sheet').getBoundingClientRect().width"
+    pg.evaluate("window.__showTabN('sec')")
+    pg.wait_for_timeout(400)
+    w0, s0 = pg.evaluate(w), pg.evaluate(sw)
+    pg.evaluate("window.__showTabN('route')")
+    pg.wait_for_timeout(600)
+    assert pg.evaluate(w) > w0 + 200
+    pg.evaluate("window.__showTabN('sec')")
+    pg.wait_for_timeout(600)
+    assert pg.evaluate(w) == w0
+    assert abs(pg.evaluate(sw) - s0) < 2
+    assert not errs, errs
+
+
 def test_direction_rules_in_trainer(browser):
     """Azonos irány csak legfeljebb 5° eltérésnél; keresztezésnél mindig mindkét irány választható."""
     pg, errs = open_page(browser, '#forgalom')
