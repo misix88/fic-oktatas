@@ -140,11 +140,17 @@ export default {
 
 /*TRF*/
 const TR_LAT = 47.2, TR_LON = 19.5, TR_NM = 190, TR_KM = 340;
+/* A FlyItalyADSB csak kulccsal kérdezhető: a FLYITALY_KEY titkot a Cloudflare-felületen kell megadni (Settings → Variables and Secrets).
+   Ha nincs megadva, a kulcs nélküli nyilvános források maradnak, ezek viszont gyakran elutasítják a Cloudflare közös IP-címeit. */
+const FIA_URL = "https://api.flyitalyadsb.com/api/aircraft/v2/point/" + TR_LAT + "/" + TR_LON + "/" + TR_NM;
 const ADSB_SRC = [
   ["adsb.lol", "https://api.adsb.lol/v2/lat/" + TR_LAT + "/lon/" + TR_LON + "/dist/" + TR_NM],
-  ["adsb.fi", "https://opendata.adsb.fi/api/v2/lat/" + TR_LAT + "/lon/" + TR_LON + "/dist/" + TR_NM],
-  ["airplanes.live", "https://api.airplanes.live/v2/point/" + TR_LAT + "/" + TR_LON + "/" + TR_NM]
+  ["adsb.fi", "https://opendata.adsb.fi/api/v2/lat/" + TR_LAT + "/lon/" + TR_LON + "/dist/" + TR_NM]
 ];
+function adsbSources(env) {
+  const k = env && typeof env.FLYITALY_KEY === "string" ? env.FLYITALY_KEY.trim() : "";
+  return (k ? [["FlyItalyADSB", FIA_URL, { "x-api-key": k }]] : []).concat(ADSB_SRC);
+}
 function trNum(v) { return typeof v === "number" && isFinite(v) ? v : null; }
 function normAdsb(j) {
   const out = []; const now = Date.now();
@@ -157,28 +163,35 @@ function normAdsb(j) {
   });
   return out;
 }
-async function getAdsb() {
+function coolSec(r) {
+  if (r.status === 401 || r.status === 403) { return 600; }
+  if (r.status !== 429) { return 0; }
+  const ra = parseInt((r.headers && r.headers.get("retry-after")) || "", 10); return ra > 0 ? Math.min(3600, Math.max(20, ra)) : 20;
+}
+/* Régebbi adat visszaadásakor a helyzetek kora az eltelt idővel nő, hogy a térkép ne mutassa frissnek. */
+function staleAdsb(o, err) { const d = Math.max(0, (Date.now() - (o.t || Date.now())) / 1000); (o.list || []).forEach((a) => { a.age = (a.age || 0) + d; }); o.stale = true; o.err = err; return o; }
+async function getAdsb(env) {
   const cache = typeof caches !== "undefined" ? caches.default : null, ck = new Request("https://fic.cache/traffic/adsb");
   if (cache) { const h = await cache.match(ck); if (h) { return await h.json(); } }
-  /* Kíméletes lekérdezés: a források a 403/429 válaszokat is számolják, és ideiglenesen tiltják az IP-t.
-     Ezért egy elutasító forrást 3 percig nem kérdezünk, és teljes hiba után 60 s-ig a legutóbbi jó adat megy ki. */
+  /* Tartalék források (adsb.lol, adsb.fi): a 429 átmeneti (terheléstől függ), ezért a Retry-After szerint, annak híján 20 s múlva újra
+     próbáljuk; a 401/403 elutasítás, ott 10 percig nem kérdezünk. Teljes hiba után 15 s-ig a legutóbbi (legfeljebb 150 s-os) adat megy ki. */
   const failK = new Request("https://fic.cache/traffic/adsb-fail");
-  if (cache && await cache.match(failK)) { const lg = await cache.match(new Request("https://fic.cache/traffic/adsb-last")); const fj = await (await cache.match(failK)).json().catch(() => ({})); if (lg) { const o = await lg.json(); o.stale = true; o.err = fj.err || "források szünetelnek"; return o; } return { src: "", list: [], t: Date.now(), err: fj.err || "források szünetelnek" }; }
+  if (cache && await cache.match(failK)) { const lg = await cache.match(new Request("https://fic.cache/traffic/adsb-last")); const fj = await (await cache.match(failK)).json().catch(() => ({})); if (lg) { return staleAdsb(await lg.json(), fj.err || "források szünetelnek"); } return { src: "", list: [], t: Date.now(), err: fj.err || "források szünetelnek" }; }
   let last = "", errs = [];
-  for (const [name, url] of ADSB_SRC) {
+  for (const [name, url, extra] of adsbSources(env)) {
     const coolK = new Request("https://fic.cache/traffic/cool/" + name);
     if (cache && await cache.match(coolK)) { errs.push(name + " szünetel"); continue; }
     try {
-      const r = await fetch(url, { headers: { "user-agent": "FIC-terkep/1.0 (+training use)", accept: "application/json" } });
-      if (!r.ok) { last = name + " " + r.status; errs.push(last); if (cache && (r.status === 403 || r.status === 429)) { await cache.put(coolK, new Response("1", { headers: { "cache-control": "max-age=180" } })); } continue; }
+      const r = await fetch(url, { headers: { "user-agent": "FIC-terkep/1.0 (+training use)", accept: "application/json", ...(extra || {}) } });
+      if (!r.ok) { last = name + " " + r.status; errs.push(last); const cs = coolSec(r); if (cache && cs) { await cache.put(coolK, new Response("1", { headers: { "cache-control": "max-age=" + cs } })); } continue; }
       const j = await r.json(); if (!j || !Array.isArray(j.ac)) { last = name + " format"; errs.push(last); continue; }
       const res = { src: name, list: normAdsb(j), t: Date.now() };
       if (!res.list.length) { last = name + " üres"; errs.push(last); continue; }
-      if (cache) { await cache.put(ck, new Response(JSON.stringify(res), { headers: { "cache-control": "max-age=12" } })); await cache.put(new Request("https://fic.cache/traffic/adsb-last"), new Response(JSON.stringify(res), { headers: { "cache-control": "max-age=900" } })); }
+      if (cache) { await cache.put(ck, new Response(JSON.stringify(res), { headers: { "cache-control": "max-age=12" } })); await cache.put(new Request("https://fic.cache/traffic/adsb-last"), new Response(JSON.stringify(res), { headers: { "cache-control": "max-age=150" } })); }
       return res;
     } catch (e) { last = name + " " + (e && e.message ? e.message : "hiba"); errs.push(last); }
   }
-  if (cache) { await cache.put(failK, new Response(JSON.stringify({ err: errs.join(", ") }), { headers: { "cache-control": "max-age=60" } })); const lg = await cache.match(new Request("https://fic.cache/traffic/adsb-last")); if (lg) { const o = await lg.json(); o.stale = true; o.err = errs.join(", ") || "nincs forrás"; return o; } }
+  if (cache) { await cache.put(failK, new Response(JSON.stringify({ err: errs.join(", ") }), { headers: { "cache-control": "max-age=15" } })); const lg = await cache.match(new Request("https://fic.cache/traffic/adsb-last")); if (lg) { return staleAdsb(await lg.json(), errs.join(", ") || "nincs forrás"); } }
   return { src: "", list: [], t: Date.now(), err: errs.join(", ") || "nincs forrás" };
 }
 function aprsDeg(d, m, hemi, x) { let v = +d + (+m + (x || 0)) / 60; if (hemi === "S" || hemi === "W") { v = -v; } return v; }
@@ -215,10 +228,10 @@ async function getOgn(env) {
 }
 async function trafficApi(env, u) {
   const want = (u.searchParams.get("s") || "adsb,ogn").split(",");
-  const [a, o] = await Promise.all([want.indexOf("adsb") >= 0 ? getAdsb() : null, want.indexOf("ogn") >= 0 ? getOgn(env) : null]);
+  const [a, o] = await Promise.all([want.indexOf("adsb") >= 0 ? getAdsb(env) : null, want.indexOf("ogn") >= 0 ? getOgn(env) : null]);
   const hex = {}; if (a) { a.list.forEach((x) => { hex[x.id] = 1; }); }
-  const body = { now: Date.now(), adsb: a ? a.list : [], ogn: o ? o.list : [], src: { adsb: a ? a.src : null, ogn: o ? o.src : null }, err: { adsb: a && a.err || null, ogn: o && o.err || null }, info: "Nem hivatalos, késleltetett, hiányos adat – műveleti célra nem használható. ADS-B: adsb.lol / adsb.fi / airplanes.live. FLARM: Open Glider Network (ODbL)." };
-  return new Response(JSON.stringify(body), { headers: { "content-type": "application/json", "cache-control": "no-store", "access-control-allow-origin": "*", "x-robots-tag": "noindex, nofollow" } });
+  const body = { now: Date.now(), adsb: a ? a.list : [], ogn: o ? o.list : [], src: { adsb: a ? a.src : null, ogn: o ? o.src : null }, err: { adsb: a && a.err || null, ogn: o && o.err || null }, info: "Nem hivatalos, késleltetett, hiányos adat – műveleti célra nem használható. ADS-B: FlyItalyADSB (flyitalyadsb.com, CC BY-SA 4.0) / adsb.lol (ODbL) / adsb.fi. FLARM: Open Glider Network (ODbL)." };
+  return new Response(JSON.stringify(body), { headers: { "content-type": "application/json", "cache-control": "no-store", "x-robots-tag": "noindex, nofollow" } });
 }
 /*ENDTRF*/
 

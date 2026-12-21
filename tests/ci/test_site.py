@@ -1417,25 +1417,29 @@ def test_airspace_classes_section(browser):
     pg.close()
 
 
-def test_traffic_direct_fallback(browser):
-    """Ha a Worker felől minden ADS-B forrás elutasít, a böngésző közvetlenül kérdez (a következő forrásra lép)."""
-    import json
-    w = json.dumps({"now": 1, "adsb": [], "ogn": [], "src": {"adsb": "", "ogn": "OGN"}, "err": {"adsb": "adsb.lol 403, adsb.fi 403, airplanes.live 403", "ogn": None}})
-    d = json.dumps({"ac": [{"hex": "ABC123", "flight": "WZZ1 ", "r": "HA-LYA", "t": "A21N", "lat": 47.4, "lon": 19.2, "alt_baro": 9000, "gs": 250, "track": 90}, {"hex": "def456", "lat": 47.0, "lon": 19.0, "alt_baro": 35000}]})
-    ctx = browser.b.new_context(viewport={'width': 1300, 'height': 900}); ctx.add_init_script(SKIP_WELCOME); pg = ctx.new_page()
-    hits = []
+def test_traffic_status_and_attribution(browser):
+    """Forráshibánál közérthető jelzés (a részletek csak adminnak); FlyItalyADSB-adatnál kötelező forrásmegjelölés; közvetlen lekérdezés nincs."""
+    import json, time
+    now = int(time.time()*1000)
+    bad = {"now": now, "adsb": [], "ogn": [], "src": {"adsb": "", "ogn": "OGN"}, "err": {"adsb": "adsb.lol 429, adsb.fi 403", "ogn": None}}
+    ok = {"now": now, "adsb": [{"id": "abc123", "cs": "WZZ1", "reg": "HA-LYA", "ty": "A21N", "lat": 47.4, "lon": 19.2, "alt": 9000, "gnd": False, "ag": None, "gs": 250, "trk": 90, "vs": 0, "sq": "", "age": 0, "mil": False, "cat": ""}], "ogn": [], "src": {"adsb": "FlyItalyADSB", "ogn": "OGN"}, "err": {"adsb": None, "ogn": None}}
+    st = {'b': bad}
+    pg = browser.new_page(viewport={'width': 1300, 'height': 900})
+    ext = []
+    pg.on('request', lambda r: ext.append(r.url) if ('airplanes.live' in r.url or 'adsb' in r.url.split('?')[0]) else None)
     mock_api(pg)
-    pg.route('**/api/traffic*', lambda r: r.fulfill(status=200, body=w, content_type='application/json'))
-    pg.route('https://api.adsb.lol/**', lambda r: (hits.append('lol'), r.fulfill(status=403, body='no')))
-    pg.route('https://api.airplanes.live/**', lambda r: (hits.append('al'), r.fulfill(status=200, body=d, content_type='application/json', headers={'access-control-allow-origin': '*'})))
+    pg.route('**/api/traffic*', lambda r: r.fulfill(status=200, body=json.dumps(st['b']), content_type='application/json'))
     pg.goto(BASE)
     pg.wait_for_timeout(2500)
     pg.evaluate("document.querySelector('#layers input[data-l=trf]').click()")
-    pg.wait_for_function("(document.getElementById('trS') || {}).textContent && document.getElementById('trS').textContent.indexOf('közvetlen') >= 0", timeout=10000)
-    assert hits[:1] == ['al']  # a CORS-t nem engedő források kimaradnak
-    pg.wait_for_timeout(9000)
-    assert hits.count('al') == 1  # legfeljebb 45 s-onként kérdez közvetlenül
-    assert '1 légijármű' in pg.inner_text('#trS') and pg.locator('#trf > *').count() > 0
+    pg.wait_for_function("(document.getElementById('trS') || {}).textContent && document.getElementById('trS').textContent.indexOf('nem ad friss adatot') >= 0", timeout=10000)
+    assert '429' not in pg.inner_text('#trS')
+    st['b'] = ok
+    pg.wait_for_function("document.getElementById('trS').textContent.indexOf('CC BY-SA 4.0') >= 0", timeout=15000)
+    tx = pg.inner_text('#trS')
+    assert '1 légijármű' in tx and 'nem ad friss' not in tx, tx
+    assert pg.locator('#trS a[href="https://flyitalyadsb.com"]').count() == 1
+    assert not ext, ext
     pg.close()
 
 
