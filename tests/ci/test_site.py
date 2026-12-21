@@ -713,7 +713,7 @@ def test_welcome_notice_and_role(browser):
     pg.reload()
     pg.wait_for_timeout(2500)
     assert pg.is_visible('#tanModal')
-    assert 'oktatási célra' in pg.inner_text('#tanModal .warn')
+    assert 'Nem éles és nem hivatalos' in pg.inner_text('#tanModal .warn')
     # a szerepgombok csak a nyilatkozat elfogadása után aktívak
     assert pg.evaluate("[...document.querySelectorAll('#tanModal .rl')].every(b => b.disabled)")
     pg.click('#tanAcc')
@@ -1483,6 +1483,27 @@ def test_types_encyclopedia_expansion(browser):
         assert pg.locator('.card[data-k="%s"]' % k).count() == 1, k
     assert pg.locator('.card').count() >= 220
     assert pg.locator('.card[data-k="EC60"]').count() == 0
+    assert not errs
+    pg.close()
+
+
+def test_legal_disclaimer(browser):
+    """Jogi nyilatkozat: elfogadásra vár (v2-ben az üdvözlő ablak kéri) (gomb csak a jelölés után), utána nem jön fel; a linkről újra olvasható."""
+    pg, errs = open_page(browser)
+    assert 'jogi nyilatkozat' in pg.evaluate("document.body.innerHTML").lower()
+    pg.evaluate("window.ficDisclOpen(false)")
+    assert pg.locator('#dsM').is_visible()
+    t = pg.inner_text('#dsM')
+    assert 'Nem éles és nem hivatalos oktatási célú oldal' in t and 'A felelősség kizárása' in t and 'HungaroControl' in t
+    assert 'LoA' not in t
+    assert pg.is_disabled('#dsOk')
+    pg.keyboard.press('Escape'); assert pg.locator('#dsM').count() == 1
+    pg.check('#dsC'); pg.click('#dsOk')
+    assert pg.locator('#dsM').count() == 0
+    assert pg.evaluate("localStorage.getItem('ficDiscl') === window.FIC_DISCL_V")
+    pg.evaluate("window.ficDisclOpen(true)")
+    assert pg.locator('#dsM #dsX').is_visible() and pg.locator('#dsOk').count() == 0
+    pg.keyboard.press('Escape'); assert pg.locator('#dsM').count() == 0
     assert not errs
     pg.close()
 

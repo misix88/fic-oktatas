@@ -169,16 +169,16 @@ function welcome(force){
  var m = document.createElement('div'); m.id = 'tanModal'; m.setAttribute('role', 'dialog'); m.setAttribute('aria-modal', 'true'); m.setAttribute('aria-labelledby', 'tanMt');
  m.innerHTML = '<div class="bx"><h2 id="tanMt">Üdv a FIC oktatási térképen</h2>'
   + '<div style="font-size:13.5px;color:var(--tm,#566573)">Budapest FIR, GND–9500 ft: légterek, ki- és belépőpontok, szomszédos egységek, gyakorlók.</div>'
-  + '<div class="warn"><b>Csak oktatási célra.</b> Ez nem légiforgalmi szolgáltatás és nem hivatalos légiforgalmi adat. Műveleti célra mindig a hatályos AIP, NOTAM és a vonatkozó előírások az irányadók.'
+  + '<div class="warn"><b>Nem éles és nem hivatalos oktatási célú oldal.</b> Nem hivatalos szemléltető segédlet: sem műveleti (éles) használatra, sem hivatalos képzési célra nem készült. Műveleti célra mindig a hatályos AIP és NOTAM, valamint az érvényes előírások az irányadók. <a href="#nyilatkozat" data-discl="1">A teljes jogi nyilatkozat</a>'
   + (ds.airac ? '<br>Adatállapot: AIRAC '+esc(ds.airac)+(ds.next ? ', következő kiadás: '+esc(ds.next) : '')+'.' : '') + '</div>'
-  + '<label style="display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:4px 0 10px;cursor:pointer"><input type="checkbox" id="tanAcc"'+(accepted ? ' checked' : '')+' style="margin-top:3px"> Tudomásul veszem, hogy oktatási segédletet használok, műveleti célra nem.</label>'
+  + '<label style="display:flex;gap:8px;align-items:flex-start;font-size:13.5px;margin:4px 0 10px;cursor:pointer"><input type="checkbox" id="tanAcc"'+(accepted ? ' checked' : '')+' style="margin-top:3px"> Elolvastam és tudomásul veszem a jogi nyilatkozatot: az oldalt nem műveleti és nem hivatalos képzési célra, saját felelősségemre használom.</label>'
   + '<div style="font-weight:700;margin:4px 0 2px">Mivel kezdenéd?</div>'
   + roleKeys().map(function(k){ var r = ROLES[k]; return '<button class="rl" data-r="'+k+'"'+(accepted ? '' : ' disabled')+'><span class="i">'+r.ic+'</span><span><b>'+esc(r.t)+'</b><small>'+esc(r.d)+'</small></span></button>'; }).join('')
   + '<div style="font-size:12px;color:var(--tm,#566573);margin-top:8px">A szerepet később a Tananyag fülön módosíthatod. A választás csak ebben a böngészőben tárolódik.</div></div>';
  document.body.appendChild(m);
  var cb = m.querySelector('#tanAcc'); cb.onchange = function(){ m.querySelectorAll('.rl').forEach(function(b){ b.disabled = !cb.checked; }); };
  m.querySelectorAll('.rl').forEach(function(b){ b.onclick = function(){ if (!cb.checked) return; var k = b.getAttribute('data-r'), r = ROLES[k]; if (!r || (r.adm && !admOn())) return;
-  ls('ficNotice', NOTICE_V); ls('ficRole', k); m.remove();
+  ls('ficNotice', NOTICE_V); ls('ficRole', k); try { if (window.FIC_DISCL_V) localStorage.setItem('ficDiscl', window.FIC_DISCL_V); } catch(e){} m.remove();
   if (r.preset && F().applyPreset) { try { F().applyPreset(r.preset); } catch(e){} }
   if (r.start && window.__showTabN) window.__showTabN(r.start); else if (window.__showTab) window.__showTab(-1);
   draw(); }; });
