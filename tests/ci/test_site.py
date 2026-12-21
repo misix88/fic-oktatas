@@ -68,14 +68,27 @@ def ti_answer(pg, reverse=False, use_min=False):
         pg.click('.tinc')
         return sv
     seq = list(reversed(sv['seq'])) if reverse else sv['seq']
-    if len(sv['ms']) > 1:
-        for k in seq:
-            pg.click('.tich[data-g=ord] button[data-v="%d"]' % k)
     for k in seq:
-        if pg.locator('[data-g=tab] button[data-v="%d"]' % k).count():
-            pg.click('[data-g=tab] button[data-v="%d"]' % k)
-        ti_fill(pg, sv['ms'][k], use_min)
+        ti_send(pg, sv, k, use_min)
     return sv
+
+
+def ti_pick(pg, sv, k):
+    """A címzett gép kiválasztása a radarképen (a saját gépnél, ha kell, a forgalomé is)."""
+    m = sv['ms'][k]
+    if m['rc']:
+        pg.click('#tiSvg g.tiac[data-ac="%d"] circle' % m['i'])
+    else:
+        pg.click('#tiSvg g.tiac[data-ac="o"] circle')
+        if pg.locator('.tiab button[data-v="%d"]' % k).count():
+            pg.click('.tiab button[data-v="%d"]' % k)
+
+
+def ti_send(pg, sv, k, use_min=False):
+    """Egy tájékoztatás: gépre kattintás, kitöltés, OK."""
+    ti_pick(pg, sv, k)
+    ti_fill(pg, sv['ms'][k], use_min)
+    pg.click('#tiOk')
 
 
 def test_home_loads_and_nav(browser):
@@ -444,7 +457,7 @@ def test_traffic_info_hard_multi(browser):
         s = pg.evaluate("window.__tiSet().map(z => ({ t:z.cpa.t }))")
         assert len(s) >= 2 and pg.locator('.tinc').count() == 0
         # minden ismert forgalomnak is szólhatunk: több címzett, mint forgalom
-        assert pg.locator('.tich[data-g=ord] button').count() >= len(s)
+        assert pg.locator('#tiSvg g.tiac').count() == len(s) + 1
         sv = ti_answer(pg, reverse=(task == 1))
         first = sv['seq'][-1] if task == 1 else sv['seq'][0]
         ph = pg.inner_text('#tiPh')
@@ -456,7 +469,7 @@ def test_traffic_info_hard_multi(browser):
             assert pg.locator('.tirs .n').count() == 0 and 'Sorrend' in rs and 'Címzettek' in rs
             assert pg.locator('#tiSvg g.tirk').count() == len(s)
         else:
-            assert '(te: ' in rs and pg.locator('.tich[data-g=ord] button.bad').count() >= 2
+            assert '(te: ' in rs and pg.locator('#tiSent .tisi.obad').count() >= 2
         pg.keyboard.press('Enter')
     # második feladat: minden adat jó, mindenki megkapta, de fordított sorrend → 0,6 + 0,4 × (0,6 × 0 + 0,4 × 1)
     pts = pg.evaluate("window.__tiPts()")
@@ -1323,7 +1336,7 @@ def test_traffic_conv_div_and_recipients(browser):
         sv = pg.evaluate("window.__tiSolve()")
         if not sv['nc'] and len(sv['ms']) > 1 and not seen_dec:
             # csak a saját gépnek szólunk: a forgalom tájékoztatása kimarad → a döntés hibás, magyarázattal
-            ti_fill(pg, sv['ms'][0])
+            ti_send(pg, sv, 0)
             p0 = pg.evaluate("window.__tiPts()")
             pg.click('#tiChk')
             rs = pg.inner_text('#tiRs')
@@ -1565,6 +1578,66 @@ def test_ofm_vfr_overlay(browser):
     pg.close()
 
 
+def test_ti_click_aircraft_flow(browser):
+    """Forgalmi gyakorló: a címzett a radarképen kattintva, OK után azonnali ellenőrzés, a végén sorrend."""
+    pg, errs = open_page(browser)
+    mock_api(pg)
+    pg.goto(BASE + '#forgalom')
+    pg.evaluate("localStorage.clear(); localStorage.setItem('ficTiBg', '0')")
+    pg.reload()
+    pg.wait_for_selector('#tiGo')
+    pg.select_option('#tiN', '20')
+    pg.select_option('#tiL', '2')
+    pg.click('#tiGo')
+    for _ in range(19):
+        pg.wait_for_timeout(120)
+        sv = pg.evaluate("window.__tiSolve()")
+        if not sv['nc'] and len(sv['ms']) > 1:
+            break
+        ti_answer(pg)
+        pg.click('#tiChk')
+        pg.click('#tiChk')
+    assert not sv['nc'] and len(sv['ms']) > 1
+    # kezdetben nincs adatbevitel, csak a kattintható gépek
+    assert pg.locator('#tiIn .tich').count() == 0 and pg.locator('#tiSvg g.tiac').count() == 2
+    assert pg.locator('#tiOk').is_hidden()
+    # hiányos adat: OK figyelmeztet
+    ti_pick(pg, sv, 0)
+    assert pg.locator('#tiSvg circle.tisr').count() == 1 and pg.locator('#tiIn .tich').count() > 0
+    pg.click('#tiOk')
+    assert 'hiányzik' in pg.inner_text('#tiStep')
+    # Mégse → vissza a választáshoz
+    pg.click('#tiStep [data-ti=cx]')
+    assert pg.locator('#tiIn .tich').count() == 0
+    # rossz magassággal leadva → azonnali ellenőrzés
+    m = dict(sv['ms'][0])
+    ti_pick(pg, sv, 0)
+    ti_fill(pg, m)
+    wrong = [b for b in pg.evaluate("[...document.querySelectorAll('.tich[data-g=alt] button')].map(b => +b.dataset.v)") if b != m['alt']][0]
+    pg.click('.tich[data-g=alt] button[data-v="%d"]' % wrong)
+    pg.click('#tiOk')
+    st = pg.inner_text('#tiStep')
+    assert '1. tájékoztatás' in st and 'Helyesen' in st, st
+    assert pg.locator('.tich[data-g=alt] button.bad').count() == 1 and pg.locator('.tich[data-g=alt] button.sol').count() == 1
+    assert pg.locator('#tiSvg g.tibd').count() == 1 and pg.locator('#tiSent .tisi').count() == 1
+    assert pg.locator('#tiCont').is_visible()
+    # a már tájékoztatott gépre újra kattintva figyelmeztet
+    pg.click('#tiCont')
+    pg.click('#tiSvg g.tiac[data-ac="o"] circle')
+    assert 'már' in pg.inner_text('#tiStep')
+    # a forgalomnak is: kattintás a forgalomra
+    k1 = [k for k, q in enumerate(sv['ms']) if q['rc'] == 1][0]
+    ti_send(pg, sv, k1)
+    assert pg.locator('#tiSent .tisi').count() == 2 and pg.locator('#tiCont').is_hidden()
+    pg.keyboard.press('Enter')
+    pg.wait_for_timeout(150)
+    rs = pg.inner_text('#tiRs')
+    assert 'Sorrend' in rs and 'Címzettek' in rs
+    assert pg.locator('#tiSent .tisi').count() == 2 and 'Sorrend és címzettek' in pg.inner_text('#tiSent')
+    assert pg.locator('#tiSvg g.tiac').count() == 0
+    assert not errs, errs
+
+
 def test_direction_rules_in_trainer(browser):
     """Azonos irány csak legfeljebb 5° eltérésnél; keresztezésnél mindig mindkét irány választható."""
     pg, errs = open_page(browser, '#forgalom')
@@ -1613,6 +1686,10 @@ def test_traffic_situations_in_trainer(browser):
     assert 'OVERTAKING' in pg.inner_text('#tiBox')
     pg.select_option('#tiN', '5')
     pg.click('#tiGo')
+    pg.wait_for_selector('#tiSvg g.tiac')
+    pg.click('#tiSvg g.tiac[data-ac="o"] circle')
+    if pg.locator('.tiab button').count():
+        pg.locator('.tiab button').first.click()
     pg.wait_for_selector('.tich[data-g=jl] button[data-t=ex]')
     assert pg.locator('.tich[data-g=jl] button').count() == 6
     # egymást követő feladatokban ritkán ugyanaz a jelleg
