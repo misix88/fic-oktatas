@@ -502,7 +502,7 @@ body.ptab #ctlX { display:none !important; } /* álló nézetben a menü a térk
    <label class="bxl"><input type="checkbox" id="smartBox"> <b>🧠 Intelligens elrendezés</b> <small>nagyításkor csak a látható dobozok, a nézet szélére rendezve, átfedés nélkül</small></label>
    <label class="bxl" style="margin-left:18px"><input type="checkbox" id="pinBox"> <b>📌 Minden doboz rögzítése</b> <small>nagyításkor az összes doboz a nézet széle körül marad (a képernyőn fix helyen), akkor is, ha a pontjuk már kicsúszott a képből; a vonal a ponthoz mutat</small></label>
    <label class="bxl"><input type="checkbox" id="stackUp" checked> <b>↕ Magasabb sáv felül</b> <small>a dobozban a sorok úgy követik egymást, mint a légtér függőlegesen</small></label>
-   <label class="bxl"><input type="checkbox" id="dragOn" checked> <b>Húzható</b> a doboz és a pontnév <small>(dupla kattintás: eredeti hely)</small></label>
+   <label class="bxl"><input type="checkbox" id="dragOn" checked> <b>Húzható</b> a doboz <small>(a feliratok mozgatása külön kapcsoló a Feliratok betűmérete alatt) </small><small>(dupla kattintás: eredeti hely)</small></label>
    <div class="row"><button id="rstBox" type="button" title="Méret, betűméret, dobozonkénti méret és kézzel áthelyezett pozíciók alaphelyzetbe">↺ Méret + hely alaphelyzet</button><button id="rstL" type="button">Eredeti helyek</button></div>
    <div class="note"><b>Doboz fejlécére kattintva</b> nagyító ablak nyílik: nagy olvasható tartalom, <b>dobozonkénti méret-csúszka</b> és ráközelítés a ponthoz. Húzás = mozgatás.</div>
   </div>
@@ -512,6 +512,7 @@ body.ptab #ctlX { display:none !important; } /* álló nézetben a menü a térk
   <div id="layers"></div>
   <label style="margin-top:4px">Domborzat erőssége <input type="range" id="terOp" min="0.2" max="1" step="0.05" value="0.9" style="flex:1"></label>
   <label style="margin-top:4px">Feliratok betűmérete (a ki-/belépőpontok kivételével) <input type="range" id="townFs" min="0.2" max="3" step="0.1" value="1" style="flex:1"></label>
+  <label class="bxl" style="margin-top:4px" title="Alapból a feliratok a helyükön maradnak; bekapcsolva húzással áthelyezhetők (dupla kattintás: eredeti hely)"><input type="checkbox" id="labDrag"> <b>✥ Feliratok mozgatása</b> <small>csak bekapcsolva húzhatók a légtér- és pontnevek</small></label>
 
   <h2>Közös mentés</h2>
   <div id="cf">
@@ -650,7 +651,7 @@ var ZF = 1, FPR = 1e4, PRN = 0; /* ZF: nagyítás a teljes FIR-hez képest; FPR:
 /* mérsékelt igazodás: a feliratok és vonalak képernyőn csak lassan nőnek (kb. zf^0,4), legfeljebb a teljes nézetbeli méret 4-szeresére */
 function zScaleOf(zf){ if (zf <= 2) return 1; return Math.min(2*Math.pow(zf/2, 0.4), 4)/zf; }
 function zBucket(zf){ return Math.round(Math.log(Math.max(1, zf))/Math.LN2*2); }
-function zApply(){ var e = D.extent, W = e[1]-e[0], vw = (!PRN && st.view) ? st.view[2] : W; ZF = W/vw; var b = zBucket(ZF), zq = Math.pow(2, b/2); PT = PT0*(PRN ? 1 : zScaleOf(zq)); FPR = ZF < 8 ? 1e4 : ZF < 80 ? 1e5 : 1e6; return b; }
+function zApply(){ var e = D.extent, W = e[1]-e[0], vw = (!PRN && st.view) ? st.view[2] : W; ZF = W/vw; var b = zBucket(ZF), zq = Math.pow(2, b/2); PT = PT0*(PRN ? 1 : zScaleOf(zq)); FPR = ZF < 8 ? 1e4 : ZF < 80 ? 1e5 : ZF < 800 ? 1e6 : 1e7; return b; }
 var ZB = 0;
 var AS_GROUPS = [
   ['HU','Magyar légterek (TMA, CTR, TIZ, MTMA)'],['SK','Szlovák légterek'],['AT','Osztrák légterek'],['RO','Román légterek'],
@@ -695,6 +696,7 @@ function ldErr(n){ return function(e){ if (LDE.indexOf(n) < 0) LDE.push(n); ldNo
 function ldJ(url){ return fetch(url).then(function(r){ if (!r.ok) throw new Error('HTTP '+r.status); return r.json(); }); }
 function lazy(k, url, set){ if (LZ[k]) return; LZ[k] = 1; ldJ(url).then(function(g){ set(g); render(); }).catch(function(e){ LZ[k] = 0; ldErr(url)(e); }); }
 var REG = null, ADF = null, PWL = null, OSME = null, PIPE = null, RWD = null, HS = null, NV = null, WP = null, G2 = null, FULL = null, AP = null, RW = null, TW = null, VL = null, W2 = null, HR = null, rtimer = null;
+var LABD = false; /* feliratok mozgatása: csak a „Feliratok mozgatása” kapcsolóval, nem mentődik */
 var st = { base:'', baseOp:0.9, terOp:0.9, paper:'A4', cols:[true,true,true], countries:{}, layers:{}, asOff:{}, edits:{}, layout:{}, drag:true, townFs:1, boxK:1, boxFs:1 };
 try { var fb0 = localStorage.getItem('ficBase'); st.base = fb0 === null ? 'sat' : fb0; if (st.base === 'light' || st.base === 'lightnl') st.base = 'gray'; if (st.base === 'dark' || st.base === 'darknl') st.base = 'dgray'; st.baseOp = +(localStorage.getItem('ficBaseOp') || 0.9) || 0.9; } catch(e){}
 var LAYERS = [
@@ -2937,7 +2939,7 @@ function makeDrag(el, key, ok){
 function dlabel(key, x, y, lines, size, opts){
   var p = st.layout[key] || [x, y], w = Math.max.apply(0, lines.map(function(l){ return l.length; }))*0.5*size + 0.02, h = lines.length*size*1.1 + 0.01;
   return '<g class="dl">' + textLines(sx(p[0]), sy(p[1]), lines, size, opts)
-    + '<rect class="dlab" data-k="'+esc(key)+'" data-x="'+f(x)+'" data-y="'+f(y)+'" x="'+f(sx(p[0])-w/2)+'" y="'+f(sy(p[1])-h/2)+'" width="'+f(w)+'" height="'+f(h)+'" fill="transparent" style="cursor:'+(st.drag?'move':'default')+';pointer-events:'+(st.drag?'all':'none')+'"/></g>';
+    + '<rect class="dlab" data-k="'+esc(key)+'" data-x="'+f(x)+'" data-y="'+f(y)+'" x="'+f(sx(p[0])-w/2)+'" y="'+f(sy(p[1])-h/2)+'" width="'+f(w)+'" height="'+f(h)+'" fill="transparent" style="cursor:'+(LABD?'move':'default')+';pointer-events:'+(st.drag?'all':'none')+'"/></g>';
 }
 function textLines(x, y, lines, size, opts){
   opts = opts || {};
@@ -3212,7 +3214,7 @@ function radarSync(svg, e, W, H){
 function baseUi(){
   var ly = document.getElementById('layers'); if (!ly || !ly.parentNode) return;
   /* Domborzat / feliratok csúszka és a dobozok alaphelyzete egy helyen, az Alaptérkép erőssége alatt */
-  var mvL = ['terOp','townFs','boxK','boxFs'].map(function(id){ var i = document.getElementById(id); return i && i.closest('label'); }).filter(Boolean), rb0 = document.getElementById('rstBox'), mvR = rb0 && rb0.closest('.row');
+  var mvL = ['terOp','townFs','labDrag','boxK','boxFs'].map(function(id){ var i = document.getElementById(id); return i && i.closest('label'); }).filter(Boolean), rb0 = document.getElementById('rstBox'), mvR = rb0 && rb0.closest('.row');
   var old = document.getElementById('basePick'); if (old) old.remove();
   if (!document.getElementById('bpkStyle')) { var sy2 = document.createElement('style'); sy2.id = 'bpkStyle'; sy2.textContent = '#basePick{margin:6px 0 10px}.bpk{display:grid;grid-template-columns:repeat(4,1fr);gap:4px}.bpk button{padding:0;border:2px solid #cfd8e3;border-radius:9px;overflow:hidden;background:#fff;color:#1b2631;font-size:10px;line-height:1.1;cursor:pointer;text-align:center}.bpk .sw{height:22px;background:#dfe6ee center/cover no-repeat}.bpk span.t{display:block;padding:2px 1px 3px}.bpk button.on{border-color:#1f618d;box-shadow:0 0 0 2px #1f618d55}'; document.head.appendChild(sy2); }
   var d = document.createElement('div'); d.id = 'basePick';
@@ -3712,7 +3714,7 @@ function render(){ try { atTick(); } catch(x){} ZB = zApply();
     if (mp.length === 2) { o.push('<line x1="'+f(mp[0][0])+'" y1="'+f(mp[0][1])+'" x2="'+f(mp[1][0])+'" y2="'+f(mp[1][1])+'" stroke="#d81b60" stroke-width="'+f(1.3*PT)+'" stroke-dasharray="'+f(3*PT)+' '+f(1.5*PT)+'"/>');
       o.push('<g pointer-events="none">'+textLines((mp[0][0]+mp[1][0])/2, (mp[0][1]+mp[1][1])/2 - 4*PT, [X.measInfo], 5*PT, {c:'#ad1457', b:1, halo:1.6*PT})+'</g>'); }
     mp.forEach(function(q, i){ o.push('<circle cx="'+f(q[0])+'" cy="'+f(q[1])+'" r="'+f(1.8*PT)+'" fill="#d81b60" stroke="#fff" stroke-width="'+f(0.5*PT)+'"/><g pointer-events="none">'+textLines(q[0]+3*PT, q[1]-3*PT, [i ? 'B' : 'A'], 5*PT, {c:'#ad1457', b:1, halo:1.2*PT, anchor:'start'})+'</g>'); }); }
-  if (L.scale) { var vb2 = st.view || [e[0], 0, W, H], nm = [0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200], bl = 0.02, k, zs = vb2[2]/W; /* zs: nagyításkor a felirat és a keret képernyőn azonos méretű marad */
+  if (L.scale) { var vb2 = st.view || [e[0], 0, W, H], nm = [0.005, 0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1, 2, 5, 10, 20, 50, 100, 200], bl = 0.005, k, zs = vb2[2]/W; /* zs: nagyításkor a felirat és a keret képernyőn azonos méretű marad */
     for (k = 0; k < nm.length; k++) if (nm[k]/60 <= vb2[2]*0.16) bl = nm[k];
     var bx = vb2[0] + vb2[2]*0.012, by = vb2[1] + vb2[3]*0.985, bw2 = bl/60, na = vb2[0] + vb2[2]*0.012 + 0.25*zs, ay = by - 0.32*zs;
     o.push('<g pointer-events="none"><rect x="'+f(bx-0.04)+'" y="'+f(by-0.2*PT0*30*zs)+'" width="'+f(bw2+0.8*zs)+'" height="'+f((0.2*PT0*30+0.05)*zs)+'" fill="#fff" fill-opacity=".8"/>'
@@ -3834,7 +3836,7 @@ function render(){ try { atTick(); } catch(x){} ZB = zApply();
     } else if (p.leader) ln = p.leader;
     o.push('<line id="pl'+ix+'" x1="'+f(ln?ln[0][0]:p.x)+'" y1="'+f(sy(ln?ln[0][1]:p.y))+'" x2="'+f(ln?ln[1][0]:p.x)+'" y2="'+f(sy(ln?ln[1][1]:p.y))+'" stroke="'+c+'" stroke-width="'+f(0.5*PT)+'"'+(ln?'':' visibility="hidden"')+'/>');
     var tw = p.name.length*0.62*5.3*PT + 0.05, th = 0.07;
-    o.push('<g class="lb" data-i="'+ix+'"><rect class="plab" data-i="'+ix+'" x="'+f(lp[0]-tw/2)+'" y="'+f(sy(lp[1])-th/2)+'" width="'+f(tw)+'" height="'+f(th)+'" fill="transparent" style="cursor:'+(st.drag?'move':'default')+'"/>'
+    o.push('<g class="lb" data-i="'+ix+'"><rect class="plab" data-i="'+ix+'" x="'+f(lp[0]-tw/2)+'" y="'+f(sy(lp[1])-th/2)+'" width="'+f(tw)+'" height="'+f(th)+'" fill="transparent" style="cursor:'+(LABD?'move':'default')+'"/>'
       + textLines(lp[0], sy(lp[1]), [p.name], 5.3*PT, {c:c, b:1, halo:1.6*PT}).replace('<text ', '<text pointer-events="none" ') + '</g>');
   });
   o.push('</g>');
@@ -4047,6 +4049,7 @@ window.__ficUi = function(){ if (!D || !gHost.airsp) return; try { st.fOff = JSO
   ts.addEventListener('change', function(){ setTh(ts.value); }); window.__setTh = setTh; if (window.__dsn) window.__dsn(); setTh(lsGet('ficTheme') || '');
   document.addEventListener('keydown', function(ev){ if (ev.key === 'Escape' && ev.target.tagName !== 'INPUT') { if (RT.on && RT.pts.length) { RT.pts = []; RT.data = null; RT.cur = null; rtDraw(); } X.hl = null; X.pick = null; X.meas = []; render(); } });
   document.getElementById('townFs').addEventListener('input', function(){ st.townFs = +this.value; render(); });
+  document.getElementById('labDrag').addEventListener('change', function(){ LABD = this.checked; render(); });
   (function(){ var cb = document.getElementById('stackUp'); if (!cb) return; cb.checked = !!st.stackUp; cb.onchange = function(){ st.stackUp = this.checked; try { localStorage.setItem('ficStackUp', this.checked ? '1' : '0'); } catch(er) {} render(); }; })();
   (function(){ var sb = document.getElementById('smartBox'); if (!sb) return; st.smart = lsGet('ficSmart') === '1'; sb.checked = st.smart; var pb = document.getElementById('pinBox'); st.pin = lsGet('ficPin') === '1'; if (pb) { pb.checked = st.pin; pb.disabled = !st.smart; pb.onchange = function(){ st.pin = this.checked; lsSet('ficPin', this.checked ? '1' : '0'); render(); }; }
     sb.onchange = function(){ st.smart = this.checked; lsSet('ficSmart', this.checked ? '1' : '0'); if (pb) pb.disabled = !this.checked; render(); }; })();
@@ -4103,14 +4106,14 @@ function setupEdit(){
   var svgEl = document.getElementById('map'), dr = null, lastDown = null, pan = null, rtd = null;
   function svgPt(ev){ var pt = svgEl.createSVGPoint(); pt.x = ev.clientX; pt.y = ev.clientY; var m = svgEl.getScreenCTM(); return m ? pt.matrixTransform(m.inverse()) : {x:0,y:0}; }
   function curView(){ if (st.view) return st.view.slice(); var e = D.extent; return [e[0], 0, e[1]-e[0], e[3]-e[2]]; }
-  /* legnagyobb nagyítás: a teljes FIR szélességének 1/ZMK része (házszint, kb. 400 m széles nézet; az alaptérkép csempéi z18–19-ig élesek) */
-  var ZMK = 1500; function zw(nw){ var e = D.extent, W = e[1]-e[0]; return Math.min(W, Math.max(W/ZMK, nw)); }
+  /* legnagyobb nagyítás: a teljes FIR szélességének 1/ZMK része (egy-egy ház, kb. 230 m széles nézet: ennyi a műholdkép z19 natív felbontása; nagyobbnál az SVG float32 pontossága már torzít) */
+  var ZMK = 4000; function zw(nw){ var e = D.extent, W = e[1]-e[0]; return Math.min(W, Math.max(W/ZMK, nw)); }
   function setView(v){
     var e = D.extent, W = e[1]-e[0], H = e[3]-e[2];
     v[2] = Math.min(W, Math.max(W/ZMK, v[2])); v[3] = v[2]*H/W;
     v[0] = Math.min(e[0]+W-v[2], Math.max(e[0], v[0])); v[1] = Math.min(H-v[3], Math.max(0, v[1]));
     st.view = (v[2] >= W-1e-6) ? null : v;
-    var cv = curView(); svgEl.setAttribute('viewBox', cv.map(function(n){ return String(+n.toFixed(7)); }).join(' '));
+    var cv = curView(); svgEl.setAttribute('viewBox', cv.map(function(n){ return String(+n.toFixed(9)); }).join(' '));
     var z = document.getElementById('zinfo'); if (z) z.textContent = Math.round(W/cv[2]*100) + '%';
     var zb = zBucket(W/cv[2]);
     if (zb !== ZB || st.base || st.layers.towns || st.layers.townlab || st.layers.scale || X.hl) { clearTimeout(rtimer); rtimer = setTimeout(render, zb !== ZB ? 160 : 120); }
@@ -4231,7 +4234,7 @@ function setupEdit(){
     if (RT.on && cl && cl.contains('rtpt')) { rtd = { k:+t.getAttribute('data-k'), moved:false, sx:ev.clientX, sy:ev.clientY }; try { svgEl.setPointerCapture(ev.pointerId); } catch(e){} ev.preventDefault(); return; }
     var isH = cl && cl.contains('hdr'), isL = cl && cl.contains('plab');
     if (!st.drag && isH) { boxEd(D.pts[+t.getAttribute('data-i')]); ev.preventDefault(); return; }
-    if (st.drag && (isH || isL) && ev.pointerType !== 'touch') {
+    if (((st.drag && isH) || (LABD && isL)) && ev.pointerType !== 'touch') {
       var kind = isL ? 'lab' : 'box', ii = +t.getAttribute('data-i'), p = D.pts[ii], key = keyOf(kind, p), now = Date.now();
       if (lastDown && lastDown.k === key && now - lastDown.t < 450) { clearTimeout(boxT); lastDown = null; if (st.layout[key]) { delete st.layout[key]; saveEdits(); render(); } ev.preventDefault(); return; }
       lastDown = { k: key, t: now };
@@ -4241,7 +4244,7 @@ function setupEdit(){
       try { svgEl.setPointerCapture(ev.pointerId); } catch(e){}
       ev.preventDefault(); return;
     }
-    if (st.drag && cl && cl.contains('dlab') && ev.pointerType !== 'touch') {
+    if (LABD && cl && cl.contains('dlab') && ev.pointerType !== 'touch') {
       var bestD = 1e12; svgEl.querySelectorAll('rect.dlab').forEach(function(r){ var b = r.getBoundingClientRect(); if (ev.clientX < b.left || ev.clientX > b.right || ev.clientY < b.top || ev.clientY > b.bottom) return;
         var d2 = Math.pow(ev.clientX-(b.left+b.right)/2, 2) + Math.pow((ev.clientY-(b.top+b.bottom)/2)*2.5, 2); if (d2 < bestD) { bestD = d2; t = r; } });
       var key = t.getAttribute('data-k'), now2 = Date.now();
@@ -4260,7 +4263,7 @@ function setupEdit(){
     try { svgEl.setPointerCapture(ev.pointerId); } catch(e){}
     if (bxg) { var bi = +bxg.getAttribute('data-i'); pan.box = { i:bi, p:D.pts[bi], g:bxg, edc:edc }; }
     /* érintés: a doboz, a pontcímke és a légtércímke csak hosszú nyomásra emelkedik fel – a gyors húzás a térképet mozgatja */
-    var lpt = null; if (ev.pointerType === 'touch' && st.drag && cl) { if (cl.contains('dlab') || cl.contains('plab') || cl.contains('hdr')) lpt = t; else if (bxg) lpt = bxg.querySelector('rect.hdr'); }
+    var lpt = null; if (ev.pointerType === 'touch' && cl) { if (LABD && (cl.contains('dlab') || cl.contains('plab'))) lpt = t; else if (st.drag && cl.contains('hdr')) lpt = t; else if (st.drag && bxg) lpt = bxg.querySelector('rect.hdr'); }
     if (lpt) { pan.lp = { t:lpt, x:ev.clientX, y:ev.clientY, id:ev.pointerId }; clearTimeout(lpT); lpRing(ev.clientX, ev.clientY, true);
       lpT = setTimeout(function(){ if (!pan || !pan.lp || pan.moved || pcount() > 1) { lpRing(0, 0, false); return; } var L = pan.lp; setView(pan.v); pan = null; lpRing(0, 0, false);
         svgDown({ target:L.t, clientX:L.x, clientY:L.y, pointerId:L.id, button:0, pointerType:'lp', preventDefault:function(){} }); if (dr && dr.g && dr.g.classList) dr.g.classList.add('lift'); try { if (navigator.vibrate) navigator.vibrate(15); } catch(e){} }, 420); }

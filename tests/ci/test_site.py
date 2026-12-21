@@ -1432,13 +1432,13 @@ def test_max_zoom_no_drift(browser):
     assert pg.locator('#map g.bx').count() > 0
     fs0 = pg.evaluate("parseFloat(document.querySelector('#map text').getAttribute('font-size'))")
     pg.mouse.move(x, y)
-    for i in range(110):
+    for i in range(140):
         pg.mouse.wheel(0, -600)
         pg.wait_for_timeout(30)
     pg.wait_for_timeout(600)
     v1 = pg.evaluate("window.__curView()")
     zi = int(pg.inner_text('#zinfo').strip('%'))
-    assert zi >= 140000, zi
+    assert zi >= 380000, zi
     assert pg.locator('#map g.bx').count() == 0
     fs1 = pg.evaluate("parseFloat(document.querySelector('#map text').getAttribute('font-size'))")
     assert fs1 < fs0/100, (fs0, fs1)
@@ -1520,6 +1520,24 @@ def test_deep_zoom_tiles_and_pick(browser):
     bb = pg.locator('#map').bounding_box(); pg.mouse.click(bb['x'] + bb['width']*0.5, bb['y'] + bb['height']*0.5); pg.wait_for_timeout(500)
     w = pg.evaluate("document.querySelector('#map g.pick circle').getBoundingClientRect().width")
     assert 10 < w < 30, w
+    assert not errs
+    pg.close()
+
+
+def test_label_drag_switch(browser):
+    """A feliratok alapból nem mozdíthatók; a „Feliratok mozgatása” kapcsolóval húzhatók."""
+    pg, errs = open_page(browser)
+    def drag():
+        r = pg.evaluate("(() => { const e = [...document.querySelectorAll('#map rect.plab')].find(r => { const b = r.getBoundingClientRect(); const t = document.elementFromPoint(b.x + b.width/2, b.y + b.height/2); return b.width > 4 && t === r; }); if (!e) return null; const b = e.getBoundingClientRect(); return [b.x + b.width/2, b.y + b.height/2]; })()")
+        assert r, 'nincs látható pontfelirat'
+        pg.mouse.move(r[0], r[1]); pg.mouse.down(); pg.mouse.move(r[0] + 40, r[1] + 30, steps=6); pg.mouse.up(); pg.wait_for_timeout(300)
+    l0 = pg.evaluate("JSON.stringify(window.__cf.st.layout)")
+    drag()
+    assert pg.evaluate("JSON.stringify(window.__cf.st.layout)") == l0
+    assert pg.locator('#labDrag').count() == 1 and not pg.is_checked('#labDrag')
+    pg.evaluate("(() => { const c = document.getElementById('labDrag'); c.checked = true; c.dispatchEvent(new Event('change')); })()")
+    drag()
+    assert pg.evaluate("JSON.stringify(window.__cf.st.layout)") != l0
     assert not errs
     pg.close()
 
