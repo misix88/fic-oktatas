@@ -708,6 +708,7 @@ var LAYERS = [
 AS_GROUPS.forEach(function(g){ LAYERS.push(['as_'+g[0], g[1], true]); });
 LAYERS.push(['roRt', 'Román határmenti útvonalak (RNAV 5, ±5 NM) – AIP Romania ENR 3.2', true]);
 LAYERS.push(['hems', '🚁 Légimentő (HEMS) bázisok – 7 bázis, jelölés és hívójel', false]);
+LAYERS.push(['ofm', 'VFR-térkép fedvény (open flightmaps) – NEM HIVATALOS, önkéntes közösségi adat', false]);
 LAYERS.push(['wxRad', 'Időjárási radarkép (RainViewer, legutóbbi kép, oktatási célra)', false]);
 LAYERS.push(['wxCat', 'Repülési kategória (VFR / MVFR / IFR / LIFR, a NOAA besorolása)', false]);
 LAYERS.push(['wxWind', 'Szél (szélzászló a METAR szerint)', false]);
@@ -717,7 +718,7 @@ LAYERS.push(['trf', '✈ Élő forgalom – ADS-B + FLARM (nem hivatalos, késle
 var LGROUPS = [
   ['base','Alaptérkép', ['countries','hufir','grid','scale','terrain','water','roads','rail']],
   ['places','Települések', ['towns','townlab','vill','villlab']],
-  ['airsp','Légterek és határok', ['bfis','fis','lesmo','roRt','as_*']],
+  ['airsp','Légterek és határok', ['bfis','fis','lesmo','roRt','as_*','ofm']],
   ['aero','Repterek és futópályák', ['aptT','apt','aptS','aptN','msa','proc','rwy','adf','reg','hems']],
   ['nav','Navigációs és megfigyelő rendszerek', ['ama','vor','rad','radR','radio','wpEX','wpAD','wpI','wpN','wpV','wpT']],
   ['spec','Korlátozott / veszélyes / védett területek', ['spP','spR','spD','spB','spT','spZ','spBuf']],
@@ -3173,6 +3174,39 @@ function radarPlay(on){ clearInterval(RAD.play); RAD.play = null; if (on && RAD.
   var bt = document.getElementById('radPP'); if (bt) { bt.textContent = RAD.play ? '⏸' : '▶'; bt.title = RAD.play ? 'Szünet' : 'Lejátszás (az elmúlt ~2 óra)'; } }
 function radarWarm(){ if (!RAD.tiles) return; RAD.fr.forEach(function(fm){ RAD.tiles.forEach(function(t){ var im = new Image(); im.src = RAD.host+fm.path+'/256/'+t+'/2/1_1.png'; }); }); }
 window.__radFrame = radarFrame; window.__radPlay = radarPlay;
+/* open flightmaps VFR-fedvény (aero réteg, átlátszó, 512 px-es csempék, z12-ig). Nem hivatalos, önkéntes közösségi adat (OFMA General Users' License).
+   Az útvonal a mindenkori AIRAC-ciklust tartalmazza (YYCC), 2025-01-23 = 2501, 28 naponként. */
+function airacId(d){ var ep = Date.UTC(2025, 0, 23), dd = 864e5, k = Math.floor(((d || new Date()).getTime() - ep)/(28*dd)), st0 = ep + k*28*dd, y = new Date(st0).getUTCFullYear(), j1 = Date.UTC(y, 0, 1), first = st0 - Math.floor((st0 - j1)/(28*dd))*28*dd, c = Math.round((st0 - first)/(28*dd)) + 1; return String(y % 100) + (c < 10 ? '0' : '') + c; }
+window.__airacId = airacId;
+var OFMG = null, OFMK = '';
+function ofmSync(svg, e, W, H){ var at = document.getElementById('ofmAt');
+  if (!st.layers.ofm) { if (OFMG && OFMG.parentNode) OFMG.parentNode.removeChild(OFMG); if (at) at.style.display = 'none'; return; }
+  var cyc = airacId();
+  if (!at) { at = document.createElement('div'); at.id = 'ofmAt'; at.style.cssText = 'position:fixed;right:8px;bottom:calc(8px + env(safe-area-inset-bottom));z-index:9250;max-width:min(520px, calc(100vw - 16px));background:rgba(255,255,255,.9);border:1px solid #e6b0aa;border-radius:6px;padding:2px 8px;font:600 11px system-ui,sans-serif;color:#922b21;pointer-events:none'; document.body.appendChild(at); }
+  at.textContent = 'VFR-fedvény: © open flightmaps contributors (openflightmaps.org), AIRAC ' + cyc + ' – nem hivatalos, műveleti célra nem használható'; at.style.display = '';
+  var vw = st.view || [e[0], 0, W, H], x0 = Math.max(vw[0], e[0]), x1 = Math.min(vw[0] + vw[2], e[1]), ya = Math.max(vw[1], 0), yb = Math.min(vw[1] + vw[3], H);
+  if (x1 <= x0 || yb <= ya) return;
+  var lon0 = x0 / D.KX, lon1 = x1 / D.KX, latN = e[3] - ya, latS = e[3] - yb, rw = svg.getBoundingClientRect().width || 1000, ppd = rw / (vw[2] / D.KX);
+  var z = Math.round(Math.log(ppd * 360 / 512) / Math.LN2 + 0.35); z = Math.max(5, Math.min(12, z));
+  var n, tx0, tx1, ty0, ty1;
+  for (;;) { n = Math.pow(2, z); tx0 = Math.floor(mX(lon0, n)); tx1 = Math.floor(mX(lon1, n)); ty0 = Math.max(0, Math.floor(mY(latN, n))); ty1 = Math.min(n - 1, Math.floor(mY(latS, n))); if ((tx1 - tx0 + 1) * (ty1 - ty0 + 1) <= 48 || z <= 5) break; z--; }
+  var key = cyc + '|' + z + '|' + tx0 + '|' + tx1 + '|' + ty0 + '|' + ty1;
+  if (key !== OFMK || !OFMG) {
+    var NS = 'http://www.w3.org/2000/svg', XL = 'http://www.w3.org/1999/xlink', g = document.createElementNS(NS, 'g'), strips = z <= 8 ? 4 : 1;
+    g.setAttribute('clip-path', 'url(#cp)'); g.setAttribute('pointer-events', 'none'); g.setAttribute('class', 'ofmg'); g.id = 'ofmg';
+    for (var tx = tx0; tx <= tx1; tx++) for (var ty = ty0; ty <= ty1; ty++) {
+      var lA = tx / n * 360 - 180, lB = (tx + 1) / n * 360 - 180, href = 'https://nwy-tiles-api.prod.newaydata.com/tiles/' + z + '/' + (((tx % n) + n) % n) + '/' + ty + '.png?path=' + cyc + '/aero/latest';
+      for (var k = 0; k < strips; k++) { var la = mLat(ty + k / strips, n), lb = mLat(ty + (k + 1) / strips, n);
+        var sv = document.createElementNS(NS, 'svg'), pd = Math.min(0.003, (lB - lA) * D.KX * 0.004);
+        sv.setAttribute('x', f(lA * D.KX)); sv.setAttribute('y', f(e[3] - la)); sv.setAttribute('width', f((lB - lA) * D.KX + pd)); sv.setAttribute('height', f(la - lb + pd));
+        sv.setAttribute('viewBox', '0 ' + (k * 512 / strips) + ' 512 ' + (512 / strips)); sv.setAttribute('preserveAspectRatio', 'none'); sv.setAttribute('overflow', 'hidden');
+        var im = document.createElementNS(NS, 'image'); im.setAttribute('href', href); im.setAttributeNS(XL, 'xlink:href', href); im.setAttribute('width', '512'); im.setAttribute('height', '512'); im.setAttribute('preserveAspectRatio', 'none'); sv.appendChild(im); g.appendChild(sv); }
+    }
+    OFMG = g; OFMK = key;
+  }
+  var slot = svg.querySelector('#radSlot'), par = slot ? slot.parentNode : svg, aft = slot ? slot.nextSibling : (BASEG && BASEG.parentNode === svg ? BASEG.nextSibling : svg.firstChild);
+  par.insertBefore(OFMG, aft);
+}
 function radarSync(svg, e, W, H){
   RAD.args = [svg, e, W, H]; var at = document.getElementById('radAt');
   if (!st.layers.wxRad) { [].forEach.call(svg.querySelectorAll('.radarg'), function(q){ q.remove(); }); if (at) at.style.display = 'none'; if (RAD.play) radarPlay(false); return; }
@@ -3888,6 +3922,7 @@ function render(){ try { atTick(); } catch(x){} ZB = zApply();
   if (st.base) { var bd = baseDef(); o.push('<text x="'+f(sx(e[0])+0.1)+'" y="'+f(sy(e[2])-0.1)+'" font-size="'+f(3*PT)+'" fill="#222" stroke="#fff" stroke-width="'+f(0.9*PT)+'" paint-order="stroke" pointer-events="none">Alaptérkép: '+esc(bd.at || bd.n)+'</text>'); }
   svg.innerHTML = o.join('');
   try { baseSync(svg, e, W, H); } catch(er) {}
+  try { ofmSync(svg, e, W, H); } catch(er) {}
   try { radarSync(svg, e, W, H); } catch(er) {}
   try { trSync(); trfDraw(svg); } catch(er) {}
   var ft = document.getElementById('ftr'); dsFt();
