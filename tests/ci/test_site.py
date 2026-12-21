@@ -1734,6 +1734,41 @@ def test_route_panel_width_returns(browser):
     assert not errs, errs
 
 
+def test_fixed_bars_in_every_theme(browser):
+    """Telefonon és tableten, minden témában: az alsó sáv görgetés közben is a képernyő alján marad, és a sávokon nem üt át a tartalom."""
+    for w, h in ((440, 780), (820, 1100)):
+        pg = browser.new_page(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True)
+        errs = []
+        pg.on('pageerror', lambda e: errs.append(str(e)))
+        mock_api(pg)
+        pg.goto(BASE)
+        pg.wait_for_function("window.__setTh && document.body.classList.contains('ptab')")
+        pg.wait_for_timeout(800)
+        for th in ('', 'th-modern', 'th-dark', 'th-chart', 'th-hc'):
+            pg.evaluate("t => { window.__setTh(t); document.getElementById('ctl').scrollTop = 500; }", th)
+            pg.wait_for_timeout(150)
+            r = pg.evaluate("""(() => { const op = s => { const m = getComputedStyle(document.querySelector(s)).backgroundColor.match(/[\\d.]+/g); return m.length < 4 || +m[3] === 1; };
+                return { top: document.getElementById('ctl').scrollTop, gap: innerHeight - document.querySelector('#tabs .areas').getBoundingClientRect().bottom, bar: op('#tabs .areas'), head: op('#hdrfix') }; })()""")
+            assert r['top'] > 100 and abs(r['gap']) < 1 and r['bar'] and r['head'], (w, th, r)
+        assert not errs, errs
+        pg.close()
+
+
+def test_trainer_aircraft_not_covered(browser):
+    """A radarképen egyik gép felirata sem takarja el a másik gép jelét a koppintás elől."""
+    pg, errs = open_page(browser, '#forgalom', w=1400, h=950)
+    pg.wait_for_selector('#tiGo')
+    r = pg.evaluate("""(() => { let n = 0; const bad = [];
+        for (let i = 0; i < 45; i++) { window.__tiOpen(); document.getElementById('tiL').value = String(1 + i % 3); document.getElementById('tiGo').click(); document.getElementById('tiSc').scrollIntoView({ block: 'center' });
+            const L = [...document.querySelectorAll('#tiSvg .tial, #tiSvg .tiac')].map(e => e.classList.contains('tial') ? 0 : 1);
+            if (L.join('') !== L.slice().sort().join('') || !L.includes(0)) bad.push('sorrend ' + L.join(''));
+            document.querySelectorAll('#tiSvg .tiac circle').forEach(q => { const b = q.getBoundingClientRect(), e = document.elementFromPoint(b.left + b.width / 2, b.top + b.height / 2), g = e && e.closest('.tiac, .tial'); n++; if (!g || g.dataset.ac !== q.parentNode.dataset.ac) bad.push(q.parentNode.dataset.ac); });
+            document.getElementById('tiX').click(); }
+        return { n, bad }; })()""")
+    assert r['n'] >= 90 and not r['bad'], r
+    assert not errs, errs
+
+
 def test_direction_rules_in_trainer(browser):
     """Azonos irány csak legfeljebb 5° eltérésnél; keresztezésnél mindig mindkét irány választható."""
     pg, errs = open_page(browser, '#forgalom')
