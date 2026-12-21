@@ -244,7 +244,7 @@ body.mfs #zoomui { top:auto !important; right:auto !important; }
 /* álló tablet és osztott képernyő (480–1100 px széles): felül a térkép teljes szélességben, alatta a menü – nincs üres terület */
 body.ptab #app { display:flex !important; flex-direction:column; height:100vh; height:100dvh; overflow:hidden; }
 body.ptab #stagewrap { flex:0 0 auto; order:0; padding:6px 6px 4px; overflow:hidden; }
-body.ptab #ctl { order:1; flex:1 1 auto; min-height:0; position:static !important; transform:none !important; width:auto !important; flex-basis:auto !important; max-height:none; overflow-y:auto; z-index:auto; box-shadow:0 -3px 12px rgba(0,0,0,.12) !important; border-right:0; border-top:1px solid var(--line); padding-bottom:calc(64px + env(safe-area-inset-bottom)); }
+body.ptab #ctl { order:1; flex:1 1 auto; min-height:0; position:static !important; transform:none !important; transition:none !important; width:auto !important; flex-basis:auto !important; max-height:none; overflow-y:auto; z-index:auto; box-shadow:0 -3px 12px rgba(0,0,0,.12) !important; border-right:0; border-top:1px solid var(--line); padding-bottom:calc(64px + env(safe-area-inset-bottom)); }
 body.ptab #fab, body.ptab #bd, body.ptab #sidetab, body.ptab #zside { display:none !important; }
 body.ptab.noside #ctl { display:block; }
 body.ptab #ctl iframe.tabfr { height:max(420px, 55vh); }

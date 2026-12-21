@@ -1750,6 +1750,14 @@ def test_fixed_bars_in_every_theme(browser):
             r = pg.evaluate("""(() => { const op = s => { const m = getComputedStyle(document.querySelector(s)).backgroundColor.match(/[\\d.]+/g); return m.length < 4 || +m[3] === 1; };
                 return { top: document.getElementById('ctl').scrollTop, gap: innerHeight - document.querySelector('#tabs .areas').getBoundingClientRect().bottom, bar: op('#tabs .areas'), head: op('#hdrfix') }; })()""")
             assert r['top'] > 100 and abs(r['gap']) < 1 and r['bar'] and r['head'], (w, th, r)
+        # elforgatás után sincs becsúszó átmenet, amely alatt a sáv elmozdulna
+        pg.set_viewport_size({'width': h, 'height': w})
+        pg.wait_for_timeout(300)
+        pg.set_viewport_size({'width': w, 'height': h})
+        pg.wait_for_function("document.body.classList.contains('ptab')")
+        assert pg.evaluate("document.getElementById('ctl').getAnimations().length") == 0
+        g = pg.evaluate("innerHeight - document.querySelector('#tabs .areas').getBoundingClientRect().bottom")
+        assert abs(g) < 1, (w, g)
         assert not errs, errs
         pg.close()
 
