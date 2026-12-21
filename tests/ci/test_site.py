@@ -566,11 +566,11 @@ def test_type_reference(browser):
     assert pg.evaluate("__typ.BY.A21N.ha") > 50 and pg.evaluate("__typ.BY.MI8.ha") >= 2
     # keresés ICAO-jelölőre és névre
     pg.fill('#q', 'kamov'); pg.dispatch_event('#q', 'input'); pg.wait_for_timeout(200)
-    assert pg.evaluate("[...document.querySelectorAll('.card')].map(c => c.dataset.k)") == ['KA26']
+    assert pg.evaluate("[...document.querySelectorAll('.card')].map(c => c.dataset.k)") == ['KA26', 'KA52']
     pg.fill('#q', ''); pg.dispatch_event('#q', 'input')
     pg.click('#fl button[data-c="hel"]'); pg.wait_for_timeout(200)
     ks = pg.evaluate("[...document.querySelectorAll('.card')].map(c => c.dataset.k)")
-    assert set(ks) == {'KA26', 'EC35', 'ALO2', 'GAZL', 'B06', 'R44', 'AS50', 'AS55', 'AS65', 'EC45', 'EC25', 'MI8', 'MI24', 'H60', 'H47'}
+    assert set(ks) >= {'KA26', 'EC35', 'ALO2', 'GAZL', 'B06', 'R44', 'AS50', 'AS55', 'AS65', 'EC45', 'EC25', 'MI8', 'MI24', 'H60', 'H47', 'H160', 'R22', 'H64'} and not {'C172', 'A320', 'GYRO'} & set(ks)
     # adatlap: FIC-blokk elöl, FPL 9. mező, leíráskód feloldása, lajstromjelek
     pg.click('.card[data-k="KA26"]'); pg.wait_for_timeout(300)
     t = pg.inner_text('#dd')
@@ -604,7 +604,7 @@ def test_type_sort_and_military(browser):
     keys = lambda: pg.evaluate("[...document.querySelectorAll('.card')].map(c => c.dataset.k)")
     # rendezés MTOW szerint: alapból csökkenő, a kártyán az MTOW kiemelve
     pg.select_option('#so', 'mtow'); pg.wait_for_timeout(200)
-    assert keys()[:3] == ['C17', 'B2', 'A400']
+    assert keys()[:3] == ['A225', 'A388', 'B748']
     assert pg.inner_text('#sd').startswith('Csökkenő')
     assert pg.evaluate("document.querySelector('.card .kv dt').textContent") == 'MTOW'
     assert pg.evaluate("document.querySelector('.card .kv dd').classList.contains('on')")
@@ -618,9 +618,9 @@ def test_type_sort_and_military(browser):
     assert pg.input_value('#so') == 'mtow' and keys()[0] == 'PIAT'
     # szöveges rendezés és WTC
     pg.select_option('#so', 'k'); pg.wait_for_timeout(200)
-    assert pg.inner_text('#sd') == 'A → Z' and keys()[0] == 'A21N'
+    assert pg.inner_text('#sd') == 'A → Z' and keys()[0] == 'A10'
     pg.select_option('#so', 'wtc'); pg.wait_for_timeout(200)
-    assert keys()[0] == 'C17'
+    assert keys()[0] == 'A388'
     # katonai szűrő
     pg.click('#ml button[data-ml="mil"]'); pg.wait_for_timeout(200)
     k = keys()
@@ -1421,27 +1421,69 @@ def test_traffic_direct_fallback(browser):
 
 
 def test_max_zoom_no_drift(browser):
-    """Nagyobb maximális nagyítás (~4000%), és a korlátnál további nagyítás nem tolja el a térképet."""
+    """Házszintű maximális nagyítás (~150000%), a korlátnál további nagyítás nem tolja el a térképet;
+    a feliratok mérsékelten igazodnak, a pontdobozok nagyon nagy nagyításnál rejtve."""
     ctx = browser.b.new_context(viewport={'width': 1300, 'height': 900}); ctx.add_init_script(SKIP_WELCOME); pg = ctx.new_page()
     mock_api(pg)
     pg.goto(BASE)
     pg.wait_for_timeout(2500)
     box = pg.locator('#map').bounding_box()
     x, y = box['x'] + box['width']*0.3, box['y'] + box['height']*0.35
+    assert pg.locator('#map g.bx').count() > 0
+    fs0 = pg.evaluate("parseFloat(document.querySelector('#map text').getAttribute('font-size'))")
     pg.mouse.move(x, y)
-    for i in range(40):
+    for i in range(110):
         pg.mouse.wheel(0, -600)
         pg.wait_for_timeout(30)
-    pg.wait_for_timeout(400)
+    pg.wait_for_timeout(600)
     v1 = pg.evaluate("window.__curView()")
     zi = int(pg.inner_text('#zinfo').strip('%'))
-    assert zi >= 3500, zi
+    assert zi >= 140000, zi
+    assert pg.locator('#map g.bx').count() == 0
+    fs1 = pg.evaluate("parseFloat(document.querySelector('#map text').getAttribute('font-size'))")
+    assert fs1 < fs0/100, (fs0, fs1)
     for i in range(8):
         pg.mouse.wheel(0, -600)
         pg.wait_for_timeout(30)
     pg.wait_for_timeout(400)
     v2 = pg.evaluate("window.__curView()")
     assert all(abs(a - b) < 1e-6 for a, b in zip(v1, v2)), (v1, v2)
+    pg.close()
+
+
+def test_info_popup_off_note(browser):
+    """Kikapcsolt infóablak: koppintásra jelzés jön, onnan megnyitható és visszakapcsolható; a jelölő pont megmarad."""
+    pg, errs = open_page(browser)
+    bb = pg.locator('#map').bounding_box(); x, y = bb['x'] + bb['width']*0.55, bb['y'] + bb['height']*0.5
+    pg.mouse.click(x, y); pg.wait_for_timeout(500)
+    assert pg.evaluate("getComputedStyle(document.getElementById('infoPop')).display") == 'flex'
+    pg.check('#ipOff'); pg.click('#ipX'); pg.wait_for_timeout(200)
+    pg.mouse.click(x + 20, y); pg.wait_for_timeout(500)
+    assert pg.evaluate("document.getElementById('infoPop').style.display") == 'none'
+    assert pg.locator('#popOffN').is_visible()
+    assert pg.locator('#map circle[stroke="#e67e22"]').count() == 1
+    pg.click('#popOffO'); pg.wait_for_timeout(200)
+    assert pg.evaluate("document.getElementById('infoPop').style.display") == 'flex'
+    assert pg.evaluate("localStorage.getItem('ficPopOff')") == '1'
+    pg.click('#ipX'); pg.mouse.click(x, y + 20); pg.wait_for_timeout(400)
+    pg.click('#popOffB'); pg.wait_for_timeout(200)
+    assert pg.evaluate("localStorage.getItem('ficPopOff')") == '0'
+    assert pg.evaluate("document.getElementById('infoPop').style.display") == 'flex'
+    assert not pg.locator('#popOffN').is_visible()
+    assert not errs
+    pg.close()
+
+
+def test_types_encyclopedia_expansion(browser):
+    """Bővített típuskör: nagy utasszállítók, katonai, drón, helikopter, tűzoltó, UL; a magyar lajstrom új egyezései."""
+    pg, errs = open_page(browser, 'tipusok#B748')
+    pg.wait_for_selector('.card[data-k="B748"]', timeout=15000)
+    for k in ('B752', 'B763', 'B789', 'B744', 'MD11', 'L101', 'SR71', 'K35R', 'Q9', 'Q1', 'F22', 'H64', 'TIGR', 'KA52',
+              'H160', 'EC55', 'A139', 'R22', 'R66', 'CL2T', 'M18', 'AT8T', 'C42', 'PIVI', 'WT9'):
+        assert pg.locator('.card[data-k="%s"]' % k).count() == 1, k
+    assert pg.locator('.card').count() >= 220
+    assert pg.locator('.card[data-k="EC60"]').count() == 0
+    assert not errs
     pg.close()
 
 
