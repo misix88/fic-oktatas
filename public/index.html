@@ -647,8 +647,8 @@ window.__dsn = function(){
 var D = null;
 var PT0 = 0.0070, PT = PT0; // map units per typographic point (PT0: papír/áttekintő méret; PT: a nagyításhoz mérsékelten igazított érték)
 var ZF = 1, FPR = 1e4, PRN = 0; /* ZF: nagyítás a teljes FIR-hez képest; FPR: koordináta-pontosság (házszintű nagyításnál finomabb); PRN: nyomtatás alatt */
-/* mérsékelt igazodás: a feliratok és vonalak képernyőn csak lassan nőnek (kb. zf^0,45), legfeljebb a teljes nézetbeli méret 6-szorosára */
-function zScaleOf(zf){ if (zf <= 2) return 1; return Math.min(2*Math.pow(zf/2, 0.45), 6)/zf; }
+/* mérsékelt igazodás: a feliratok és vonalak képernyőn csak lassan nőnek (kb. zf^0,4), legfeljebb a teljes nézetbeli méret 4-szeresére */
+function zScaleOf(zf){ if (zf <= 2) return 1; return Math.min(2*Math.pow(zf/2, 0.4), 4)/zf; }
 function zBucket(zf){ return Math.round(Math.log(Math.max(1, zf))/Math.LN2*2); }
 function zApply(){ var e = D.extent, W = e[1]-e[0], vw = (!PRN && st.view) ? st.view[2] : W; ZF = W/vw; var b = zBucket(ZF), zq = Math.pow(2, b/2); PT = PT0*(PRN ? 1 : zScaleOf(zq)); FPR = ZF < 8 ? 1e4 : ZF < 80 ? 1e5 : 1e6; return b; }
 var ZB = 0;
@@ -1647,6 +1647,7 @@ function coordAT(){ return ''; }
   (function w(){ var h = document.getElementById('secHost'); if (!h || !D || !D.pts) { setTimeout(w, 250); return; } if (!h.firstChild) build(h); })();
 })();
 Object.defineProperty(window,"__D",{get:function(){return D;}});
+window.__geoView = function(lat, lon, zf){ var e = D.extent, W = e[1]-e[0], H = e[3]-e[2], nw = W/zf, nh = H/zf; window.__setView([lon*D.KX - nw/2, sy(lat) - nh/2, nw, nh]); }; /* teszt: nézet földrajzi pontra adott nagyítással */
 window.__infoAt = function(lat, lon){ return infoAt({ x:lon*D.KX, y:lat }); };
 function onMapClick(ev){ if (!Q && X.hl) { X.hl = null; clearTimeout(X.hlT); }
   var pt = mapPt(ev), box = document.getElementById('info');
@@ -3148,7 +3149,7 @@ function baseSync(svg, e, W, H){
     for (var tx = tx0; tx <= tx1; tx++) for (var ty = ty0; ty <= ty1; ty++) {
       var lA = tx / n * 360 - 180, lB = (tx + 1) / n * 360 - 180, href = bTile(b, z, ((tx % n) + n) % n, ty);
       for (var k = 0; k < strips; k++) { var la = mLat(ty + k / strips, n), lb = mLat(ty + (k + 1) / strips, n);
-        var sv = document.createElementNS(NS, 'svg'); sv.setAttribute('x', f(lA * D.KX)); sv.setAttribute('y', f(e[3] - la)); sv.setAttribute('width', f((lB - lA) * D.KX + 0.003)); sv.setAttribute('height', f(la - lb + 0.003));
+        var sv = document.createElementNS(NS, 'svg'); sv.setAttribute('x', f(lA * D.KX)); sv.setAttribute('y', f(e[3] - la)); var pd = Math.min(0.003, (lB - lA) * D.KX * 0.004); /* hézagmentes illesztés: a ráhagyás a csempe méretéhez arányos (a fix ráhagyás nagy nagyításnál szétcsúsztatta a csempéket) */ sv.setAttribute('width', f((lB - lA) * D.KX + pd)); sv.setAttribute('height', f(la - lb + pd));
         sv.setAttribute('viewBox', '0 ' + (k * 256 / strips) + ' 256 ' + (256 / strips)); sv.setAttribute('preserveAspectRatio', 'none'); sv.setAttribute('overflow', 'hidden'); sv.appendChild(mk(href)); g.appendChild(sv); }
     }
     BASEG = g; BASEK = key;
@@ -3196,7 +3197,7 @@ function radarSync(svg, e, W, H){
     for (var tx = tx0; tx <= tx1; tx++) for (var ty = ty0; ty <= ty1; ty++) {
       var lA = tx / n * 360 - 180, lB = (tx + 1) / n * 360 - 180, href = bTile(b, z, ((tx % n) + n) % n, ty);
       for (var k = 0; k < strips; k++) { var la = mLat(ty + k / strips, n), lb = mLat(ty + (k + 1) / strips, n);
-        var sv = document.createElementNS(NS, 'svg'); sv.setAttribute('x', f(lA * D.KX)); sv.setAttribute('y', f(e[3] - la)); sv.setAttribute('width', f((lB - lA) * D.KX + 0.003)); sv.setAttribute('height', f(la - lb + 0.003));
+        var sv = document.createElementNS(NS, 'svg'); sv.setAttribute('x', f(lA * D.KX)); sv.setAttribute('y', f(e[3] - la)); var pd = Math.min(0.003, (lB - lA) * D.KX * 0.004); /* hézagmentes illesztés: a ráhagyás a csempe méretéhez arányos (a fix ráhagyás nagy nagyításnál szétcsúsztatta a csempéket) */ sv.setAttribute('width', f((lB - lA) * D.KX + pd)); sv.setAttribute('height', f(la - lb + pd));
         sv.setAttribute('viewBox', '0 ' + (k * 256 / strips) + ' 256 ' + (256 / strips)); sv.setAttribute('preserveAspectRatio', 'none'); sv.setAttribute('overflow', 'hidden'); sv.appendChild(mk(href)); g.appendChild(sv); }
     }
     g.setAttribute('class', 'radarg'); RADG = g; RADK = key; RCACHE[key] = g;
@@ -3701,7 +3702,8 @@ function render(){ try { atTick(); } catch(x){} ZB = zApply();
     var hrem = X.hl.fu ? X.hl.fu - Date.now() : 0, hfl = hrem > 300 && !(window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches), hn = Math.max(1, Math.round(hrem/700));
     if (hfl && !X.hl.poly && !X.hl.lines) o.push('<circle cx="'+f(hx)+'" cy="'+f(hy)+'" r="'+f(5*PT)+'" fill="none" stroke="#e91e63" stroke-width="'+f(1.6*PT)+'" opacity="0" pointer-events="none"><animate attributeName="r" values="'+f(5*PT)+';'+f(18*PT)+'" dur="0.7s" repeatCount="'+hn+'"/><animate attributeName="opacity" values="0.95;0" dur="0.7s" repeatCount="'+hn+'"/></circle>');
     o.push('<g pointer-events="none">'+(hfl ? '<animate attributeName="opacity" values="1;0.12;1" dur="0.7s" repeatCount="'+hn+'"/>' : '')+textLines(hx+7*PT, hy-7*PT, [X.hl.l], (hfl ? 6 : 5)*PT, {c:'#c2185b', b:1, halo:1.4*PT, anchor:'start'})+'</g>'); }
-  if (X.pick) o.push('<circle cx="'+f(X.pick.x)+'" cy="'+f(sy(X.pick.y))+'" r="'+f(2*PT)+'" fill="none" stroke="#e67e22" stroke-width="'+f(1.2*PT)+'"/><circle cx="'+f(X.pick.x)+'" cy="'+f(sy(X.pick.y))+'" r="'+f(0.6*PT)+'" fill="#e67e22"/>');
+  if (X.pick) { /* a kijelölés képernyőn mindig azonos méretű (kb. 16 px), nagyítástól függetlenül */ var pu = (st.view ? st.view[2] : W) / ((svg.getBoundingClientRect().width) || 1000), pcx = f(X.pick.x), pcy = f(sy(X.pick.y));
+    o.push('<g class="pick" pointer-events="none"><circle cx="'+pcx+'" cy="'+pcy+'" r="'+f(8*pu)+'" fill="none" stroke="#fff" stroke-width="'+f(4.5*pu)+'" stroke-opacity=".85"/><circle cx="'+pcx+'" cy="'+pcy+'" r="'+f(8*pu)+'" fill="none" stroke="#e67e22" stroke-width="'+f(2.4*pu)+'"/><circle cx="'+pcx+'" cy="'+pcy+'" r="'+f(2.4*pu)+'" fill="#e67e22"/></g>'); }
   if (RT.pts.length) { var rp = RT.pts.map(function(q){ return [q.x, sy(q.y)]; }); if (rp.length > 1) o.push('<polyline points="'+rp.map(function(q){ return f(q[0])+','+f(q[1]); }).join(' ')+'" fill="none" stroke="#e67e22" stroke-width="'+f(1.5*PT)+'" stroke-linejoin="round" pointer-events="none"/>');
     rp.forEach(function(q, i){ o.push('<circle class="rtpt" data-k="'+i+'" style="cursor:move" cx="'+f(q[0])+'" cy="'+f(q[1])+'" r="'+f(2.2*PT)+'" fill="#e67e22" stroke="#fff" stroke-width="'+f(0.5*PT)+'"/><g pointer-events="none">'+textLines(q[0]+3*PT, q[1]-3*PT, ['P'+(i+1)], 5*PT, {c:'#a04000', b:1, halo:1.2*PT, anchor:'start'})+'</g>'); });
     if (RT.cur) o.push('<circle cx="'+f(RT.cur.x)+'" cy="'+f(sy(RT.cur.y))+'" r="'+f(2.6*PT)+'" fill="none" stroke="#000" stroke-width="'+f(1*PT)+'" pointer-events="none"/>');

@@ -1508,6 +1508,22 @@ def test_legal_disclaimer(browser):
     pg.close()
 
 
+def test_deep_zoom_tiles_and_pick(browser):
+    """Házszintű nagyításnál az alaptérkép-csempék nem lógnak egymásra (arányos ráhagyás), a kijelölés képernyőn kicsi marad."""
+    pg, errs = open_page(browser)
+    pg.route('**/tile.openstreetmap.org/**', lambda r: r.fulfill(status=404))
+    pg.evaluate("document.querySelector('[data-b=osm]').click()"); pg.wait_for_timeout(400)
+    pg.evaluate("window.__geoView(47.4325, 19.2355, 1500)"); pg.wait_for_timeout(1200)
+    t = pg.evaluate("[...document.querySelectorAll('#map > g svg')].map(s => [+s.getAttribute('x'), +s.getAttribute('width')])")
+    xs = sorted(set(round(a[0], 6) for a in t)); assert len(xs) >= 2
+    step = xs[1] - xs[0]; assert all(a[1] < step*1.02 for a in t), (step, t[:3])
+    bb = pg.locator('#map').bounding_box(); pg.mouse.click(bb['x'] + bb['width']*0.5, bb['y'] + bb['height']*0.5); pg.wait_for_timeout(500)
+    w = pg.evaluate("document.querySelector('#map g.pick circle').getBoundingClientRect().width")
+    assert 10 < w < 30, w
+    assert not errs
+    pg.close()
+
+
 def test_direction_rules_in_trainer(browser):
     """Azonos irány csak legfeljebb 5° eltérésnél; keresztezésnél mindig mindkét irány választható."""
     pg, errs = open_page(browser, '#forgalom')
