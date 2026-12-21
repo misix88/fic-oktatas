@@ -1550,14 +1550,15 @@ def test_ofm_vfr_overlay(browser):
     assert pg.evaluate("window.__airacId(new Date('2026-12-24T12:00Z'))") == '2613'
     assert pg.evaluate("window.__airacId(new Date('2027-01-21T12:00Z'))") == '2701'
     assert pg.locator('#ofmg').count() == 0
-    pg.evaluate("(() => { const c = document.querySelector('#layers input[data-l=ofm]'); c.checked = true; c.dispatchEvent(new Event('change', {bubbles:true})); })()")
+    assert pg.locator('#layers input[data-l=ofm]').count() == 0 and pg.locator('#basePick #ofmPick').count() == 1
+    pg.evaluate("(() => { const c = document.getElementById('ofmPick'); c.checked = true; c.dispatchEvent(new Event('change', {bubbles:true})); })()")
     pg.wait_for_timeout(800)
     h = pg.evaluate("document.querySelector('#ofmg image').getAttribute('href')")
     assert 'nwy-tiles-api.prod.newaydata.com/tiles/' in h and '/aero/latest' in h, h
     t = pg.inner_text('#ofmAt'); assert 'open flightmaps' in t and 'nem hivatalos' in t
     pg.evaluate("window.__geoView(47.44, 19.25, 25)"); pg.wait_for_timeout(800)
     assert '/tiles/11/' in pg.evaluate("document.querySelector('#ofmg image').getAttribute('href')")
-    pg.evaluate("(() => { const c = document.querySelector('#layers input[data-l=ofm]'); c.checked = false; c.dispatchEvent(new Event('change', {bubbles:true})); })()")
+    pg.evaluate("(() => { const c = document.getElementById('ofmPick'); c.checked = false; c.dispatchEvent(new Event('change', {bubbles:true})); })()")
     pg.wait_for_timeout(500)
     assert pg.locator('#ofmg').count() == 0 and not pg.locator('#ofmAt').is_visible()
     assert not errs
