@@ -1959,14 +1959,14 @@ def test_types_beechcraft_and_peers(browser):
 
 def touch_page(browser, w, h, traffic=None):
     """Érintéses oldal (telefon/tablet) mock API-val; traffic: az /api/traffic válasza."""
-    import json
+    import json, time
     ctx = browser.b.new_context(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True, device_scale_factor=1)
     ctx.add_init_script(SKIP_WELCOME)
     pg = ctx.new_page(); errs = []
     pg.on('pageerror', lambda e: errs.append(str(e)))
     mock_api(pg)
-    if traffic is not None:
-        pg.route('**/api/traffic*', lambda r: r.fulfill(status=200, body=json.dumps(traffic), content_type='application/json'))
+    if traffic is not None:   # az idő mindig friss, különben lassú gépen a mintagép elavul
+        pg.route('**/api/traffic*', lambda r: r.fulfill(status=200, body=json.dumps(dict(traffic, now=int(time.time()*1000))), content_type='application/json'))
     pg.goto(BASE); pg.wait_for_function("window.__pm && window.__cf && document.querySelector('#map path')", timeout=20000); pg.wait_for_timeout(1200)
     return ctx, pg, errs
 
@@ -2075,15 +2075,14 @@ def test_basemap_tiles_label_below_pattern(browser):
 
 def test_3d_tap_shows_info(browser):
     """3D: a koppintás kis címkét ad (légtér, repülő), a teljes adatlap csak a címkére nyílik; máshová koppintva eltűnik."""
-    import time
     ac = {"id": "abc123", "cs": "WZZ1", "reg": "HA-LYA", "ty": "A21N", "lat": 46.9, "lon": 17.6, "alt": 9000, "gnd": False, "ag": None, "gs": 250, "trk": 90, "vs": 0, "sq": "", "age": 0, "mil": False, "cat": ""}
-    d = {"now": int(time.time()*1000), "adsb": [ac], "ogn": [], "src": {"adsb": "FlyItalyADSB", "ogn": "OGN"}, "err": {"adsb": None, "ogn": None}}
+    d = {"adsb": [ac], "ogn": [], "src": {"adsb": "FlyItalyADSB", "ogn": "OGN"}, "err": {"adsb": None, "ogn": None}}
     ctx, pg, errs = touch_page(browser, 390, 844, d)
     pg.evaluate("window.__big('tr', true)"); pg.wait_for_function("window.__trf.all().length === 1", timeout=15000)
     pg.locator('#z3d').tap(); pg.wait_for_selector('#v3 canvas', timeout=15000); pg.wait_for_function("window.__v3hits && window.__v3hits().ac.length === 1", timeout=15000)
     assert not pg.is_visible('#v3i')
     o = pg.locator('#v3').bounding_box()
-    q = pg.evaluate("window.__v3hits().ac[0]")
+    q = pg.wait_for_function("window.__v3hits().ac[0]", timeout=15000).json_value()
     pg.touchscreen.tap(o['x'] + q['x'], o['y'] + q['y']); pg.wait_for_timeout(400)
     t = pg.inner_text('#v3i')
     assert 'WZZ1' in t and pg.locator('#v3i').bounding_box()['height'] < 130, t
