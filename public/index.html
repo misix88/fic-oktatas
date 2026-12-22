@@ -549,6 +549,8 @@ body.ptab #ofmAt { bottom:auto !important; top:calc(var(--mapB, 50vh) - 52px); }
 #v3i { position:absolute; z-index:5; left:50%; bottom:12px; transform:translateX(-50%); width:min(430px, calc(100% - 24px)); display:none; flex-direction:column; max-height:min(62%, 520px); border-radius:14px; background:var(--pn, #fff); color:var(--tx, #1b2631); box-shadow:0 8px 26px rgba(0,0,0,.5); overflow:hidden; font:14px 'Barlow',system-ui,sans-serif; }
 #v3i.on { display:flex; } #v3.touch #v3i:not(.full) { width:calc(100% - 92px); left:12px; transform:none; max-width:430px; } #v3.touch.fly #v3i:not(.full) { bottom:138px; }
 #v3i.full { z-index:7; }
+/* álló helyzet: a teljes adatlap a 3D alatt nyílik, a kijelölt elem látszik marad */
+#v3.v3u #v3i.full { position:fixed; left:0; right:0; top:var(--v3b, 50vh); bottom:0; width:auto; max-width:none; max-height:none; transform:none; border-radius:14px 14px 0 0; padding-bottom:env(safe-area-inset-bottom); box-shadow:0 -6px 22px rgba(0,0,0,.28); }
 #v3i .v3r { display:flex; align-items:stretch; border-top:1px solid var(--pb, #d5dde5); } #v3i .v3r:first-child { border-top:0; }
 #v3i button { all:unset; box-sizing:border-box; cursor:pointer; -webkit-tap-highlight-color:transparent; } #v3i button:focus-visible { outline:2px solid var(--ac); outline-offset:-3px; }
 #v3i .v3n { flex:1 1 auto; min-width:0; display:flex; align-items:center; gap:9px; min-height:50px; padding:6px 6px 6px 12px; }
@@ -1617,6 +1619,7 @@ function open3D(RS){
       ov.classList.toggle('dock', wide); ov.classList.toggle('ptb', pt); ov.classList.toggle('pmr', pt && !!PM && !b.contains('mfs'));
       ov.style.left = side ? Math.round(ctl.getBoundingClientRect().right)+'px' : '0px'; ov.classList.toggle('pm', side || (pt && !big3));
       var y = window.innerHeight; if (pt) { var rw = document.getElementById('pmRow'), ar = document.querySelector('#tabs .areas'), mb = document.getElementById('mapbox'); y = PM && rw && rw.offsetHeight ? rw.getBoundingClientRect().top : (big3 || b.contains('mfs')) && ar ? ar.getBoundingClientRect().top : mb ? mb.getBoundingClientRect().bottom : y; }
+      var un = pt && !big3 && !b.contains('mfs'); ov.classList.toggle('v3u', un); if (un) { var rh = document.getElementById('pmRow'); ov.style.setProperty('--v3b', Math.round(y + (PM && rh ? rh.offsetHeight : 0))+'px'); }
       ov.style.bottom = Math.max(0, Math.round(window.innerHeight - y))+'px'; ov.__chk(); if (cv.clientWidth !== W || cv.clientHeight !== H) { size(); if (S.hm && S.mode === 'orbit' && S.dist === S.hm && S.yaw === 0 && S.tgt[0] === 0) home3(); } }
     var tp = ov.__togglePM; ov.__togglePM = function(){ var b = document.body.classList; if (b.contains('ptab')) { big3 = !big3; place(); } else if (window.innerWidth <= 860) { if (b.contains('menu')) b.remove('menu'); else { b.add('menu'); ctl.scrollTop = 0; } } else if (b.contains('mfs')) { if (window.__menuShow) window.__menuShow(); } else sideShow(b.contains('noside')); };
     window.__v3menu = function(){ big3 = false; place(); }; window.__v3place = place;
@@ -1951,6 +1954,8 @@ function onMapClick(ev){ if (!Q && X.hl) { X.hl = null; clearTimeout(X.hlT); }
   if (PM && !Q && !RT.on && !X.measOn) { var bp = null, bd = 22*pmU(); if (st.layers.mark || st.layers.ptlab) D.pts.forEach(function(q){ if (!st.countries[q.nb]) return; var d = Math.hypot(q.x - pt.x, q.y - pt.y); if (d < bd) { bd = d; bp = q; } });
     var be = document.getElementById('boxEd'), ip = document.getElementById('infoPop'); if (bp) { if (ip) ip.style.display = 'none'; X.pick = null; window.__boxEd(bp.name); return; } if (be && be.style.display !== 'none') { be.style.display = 'none'; X.selBox = null; } }
   if (st.layers.trf && !Q && !RT.on && !X.measOn) { var vb = document.getElementById('map').viewBox.baseVal, vw = (vb && vb.width) || 1, pk = trPick(pt, vw*(PM ? 0.036 : 0.012)); if (pk) { var th = trInfo(pk.r); box.innerHTML = th; infoPop(th, ev); return; } }
+  if (PM && !Q && !RT.on && !X.measOn && ev && ev.clientX != null) { var ln = null; document.querySelectorAll('#map .pml').forEach(function(e){ var r = e.getBoundingClientRect(); if (ev.clientX >= r.left - 4 && ev.clientX <= r.right + 4 && ev.clientY >= r.top - 4 && ev.clientY <= r.bottom + 4) ln = e.getAttribute('data-n'); }); /* a pont neve is koppintható */
+    if (ln) { var ip2 = document.getElementById('infoPop'); if (ip2) ip2.style.display = 'none'; X.pick = null; window.__boxEd(ln); return; } }
   if (Q) { if (Q.wait) qClick(pt); return; }
   if (RT.on) { if (RT.seg || ev.shiftKey || ev.altKey) rtSegIns(pt); else RT.pts.push(pt); rtAfter(); return; }
   if (X.measOn) { if (X.meas.length >= 2) X.meas = []; X.meas.push(pt);

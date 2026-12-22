@@ -1830,6 +1830,11 @@ def test_phone_sheet(browser):
     assert pr[0] is False and pr[1] > 1000 and pr[2] > 40, pr
     pg.evaluate("window.dispatchEvent(new Event('afterprint'))"); pg.wait_for_timeout(300)
     assert pm()['on'] == 1
+    # a pont neve is koppintható, nem csak a jele
+    q = pg.evaluate("(() => { const p = document.querySelector('#map .pml[data-n=KARIL] text').getBoundingClientRect(); return [p.left + 6, p.top + p.height/2]; })()")
+    pg.touchscreen.tap(q[0], q[1]); pg.wait_for_timeout(600)
+    assert 'KARIL' in pg.inner_text('#beH')
+    pg.click('#beX')
     # fekvő helyzetben (a térkép tölti ki a képernyőt) és vissza
     pg.set_viewport_size({'width': 844, 'height': 390}); pg.wait_for_function("window.__pm().on === 1 && window.__pm().w === 844 && !document.body.classList.contains('ptab')", timeout=8000)
     pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_function("window.__pm().on === 1 && window.__pm().w === 390", timeout=8000)
@@ -2085,6 +2090,8 @@ def test_3d_tap_shows_info(browser):
     pg.locator('#v3i button').first.tap(); pg.wait_for_timeout(300)
     t = pg.inner_text('#v3i')
     assert 'HA-LYA' in t and pg.evaluate("document.getElementById('v3i').classList.contains('full')"), t
+    b = pg.locator('#v3i').bounding_box()
+    assert b['y'] >= o['y'] + o['height'] - 2 and b['y'] + b['height'] <= 845, b   # a 3D alatt nyílik, nem takarja ki a gépet
     pg.locator('#v3i [data-x]').tap(); pg.wait_for_timeout(200)
     assert not pg.is_visible('#v3i')
     # légtér: név és függőleges határok
