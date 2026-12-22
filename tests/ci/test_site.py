@@ -2057,9 +2057,9 @@ def test_text_size_controls(browser):
     assert s0 >= 12, s0
     pg.locator('#zaa').tap(); pg.wait_for_selector('#txS', timeout=5000)
     assert pg.locator('#txS input[type=range]').count() == 4
-    pg.locator('#txS button[data-ts=txt][data-d="1"]').tap(); pg.locator('#txS button[data-ts=txt][data-d="1"]').tap(); pg.wait_for_timeout(500)
+    pg.locator('#txS button[data-ts=txt][data-d="1"]').tap(); pg.locator('#txS button[data-ts=txt][data-d="1"]').tap()
+    pg.wait_for_function("s => Math.max(...[...document.querySelectorAll('#map .pml text')].map(t => parseFloat(t.getAttribute('font-size')) * document.getElementById('map').getScreenCTM().a)) > s", arg=s0*1.2, timeout=20000)   # 115% -> 145%
     s1 = sz()
-    assert s1 > s0 * 1.1, (s0, s1)
     pg.reload(); pg.wait_for_function("document.querySelector('#map .pml text')", timeout=20000); pg.wait_for_timeout(1200)
     assert abs(sz() - s1) < 0.5
     assert not errs, errs
