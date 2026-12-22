@@ -1694,6 +1694,7 @@ def test_simplified_ui_areas_layers_view(browser):
     # nincs dupla gomb a vezérlősávban
     assert pg.locator('#zrt').is_hidden() and pg.locator('#zq').is_hidden()
     # Megjelenés: téma és csúszkák egy helyen
+    assert 'Megjelenés' in pg.get_attribute('#thBtn', 'aria-label')
     pg.click('#thBtn')
     for i in ['baseOp', 'terOp', 'townFs', 'boxK', 'boxFs']:
         assert pg.locator('#lookS #' + i).count() == 1, i
