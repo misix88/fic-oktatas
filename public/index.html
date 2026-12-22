@@ -1162,7 +1162,7 @@ function open3D(RS){
     var poly = a.poly, step = Math.max(1, Math.ceil(poly.length/600)), pp = [];
     for (var i = 0; i < poly.length; i += step) pp.push(poly[i]);
     var mx = 0, my = 0; pp.forEach(function(q){ mx += q[0]; my += q[1]; }); mx /= pp.length; my /= pp.length;
-    segs.forEach(function(sg){ var hi = Math.min(sg.hi, CAP); if (hi <= sg.lo) return; items.push({ name:a.name.replace(/ (TMA|CTR|TIZ|MTMA).*$/, '$&'), cls:sg.cls, col:a.col, p:pp, lo:sg.lo, lagl:!!sg.la, hi:hi, cut:sg.hi > CAP, mx:mx, my:my }); }); });
+    segs.forEach(function(sg){ var hi = Math.min(sg.hi, CAP); if (hi <= sg.lo) return; items.push({ name:a.name.replace(/ (TMA|CTR|TIZ|MTMA).*$/, '$&'), cls:sg.cls, mil:a.cls === 'M' ? 1 : 0, col:a.col, p:pp, lo:sg.lo, lagl:!!sg.la, hi:hi, cut:sg.hi > CAP, mx:mx, my:my }); }); });
   if (HS) HS.forEach(function(q){ if (!spOn(q)) return; var m = spM(q), st2 = Math.max(1, Math.ceil(m.length/600)), pp = []; for (var i = 0; i < m.length; i += st2) pp.push(m[i]); var cn = spCen(q), hi = Math.min(spLim(q), q.t === 'T' ? 52500 : CAP), lo0 = spLo(q); if (hi > lo0) items.push({ name:q.t === 'D' ? q.id+' '+q.name : q.id, col:SPST[q.t][3], p:pp, lo:lo0, hi:hi, cut:false, mx:cn[0], my:cn[1] }); });
   if (HS && st.layers.spBuf) HS.forEach(function(q){ if (!spBufOn(q) || !q.bufc) return; var cn = spCen(q), hi = Math.min(spLim(q), q.t === 'T' ? 52500 : CAP), lo0 = spLo(q); if (hi <= lo0) return;
     q.bufc.forEach(function(r){ items.push({ name:q.id+' puffer 2,5 NM', col:SPST[q.t][3], p:r.map(function(z){ return [z[0]*D.KX, z[1]]; }), lo:lo0, hi:hi, cut:false, mx:cn[0], my:cn[1] }); }); });
@@ -1525,7 +1525,7 @@ function open3D(RS){
       if (inW(x0, y0, P)) th = 0; else for (var i = 0, j = P.length-1; i < P.length; j = i++) { var h = segHit(x0, y0, x1, y1, P[j][0], P[j][1], P[i][0], P[i][1]); if (h !== null && (th === null || h < th)) th = h; }
       if (th === null) return; var tt = t0 + (t1-t0)*th; if (tt < 0.05) return; out.push({ it:it, t:tt, x:EYE[0]+v[0]*(tt+0.4), y:EYE[1]+v[1]*(tt+0.4) }); });
     out.sort(function(a, b){ return a.t - b.t; }); return { L:out, g:gt === null ? null : [EYE[0]+v[0]*gt, EYE[1]+v[1]*gt] }; }
-  function asRow(it, x, y){ return { k:'as', id:it.name, it:it, x:x, y:y, c:it.col, n:it.name, s:(it.cls ? it.cls+' · ' : '')+(it.lo ? v3f(it.lo) : 'GND')+'–'+v3f(it.hi)+(it.cut ? '+' : '') }; }
+  function asRow(it, x, y){ return { k:'as', id:it.name, it:it, x:x, y:y, c:it.col, n:it.name, s:(it.cls ? (it.mil ? it.cls+' rész' : it.cls+' osztály')+' · ' : '')+(it.lo ? v3f(it.lo) : 'GND')+'–'+v3f(it.hi)+(it.cut ? '+' : '') }; }
   function acRow(z){ var a = z.r.a; return { k:'ac', id:a.id, c:z.col, n:a.cs || a.reg || String(a.id).toUpperCase(), s:[a.ty && !z.r.o ? a.ty : '', Math.round(z.r.amsl/10)*10+' ft', a.gs != null ? Math.round(a.gs)+' kt' : ''].filter(Boolean).join(' · ') }; }
   function ptRow(q){ var r = (q.p.rows || [])[0]; return { k:'pt', id:q.p.name, q:q, c:q.c, n:q.p.name, s:r ? r[1]+' '+r[2] : '' }; }
   function apRow(q){ return { k:'ap', id:q.a.i, q:q, c:'#ffcc80', n:q.a.i, s:q.a.n || '' }; }
@@ -1545,7 +1545,7 @@ function open3D(RS){
     if (o.k === 'ac') { var T = window.__trf, r = T && T.all().filter(function(z){ return z.a.id === o.id; })[0]; return r ? trInfo(r) : '<b>'+esc(o.n)+'</b><br>A gép már nem látszik az élő forgalomban.'; }
     if (o.k === 'pt') { h = '<table class="v3t">'+(rowsOf(o.q.p) || o.q.p.rows).map(function(r){ return '<tr><td>'+esc(r[0])+'</td><td>'+esc(r[1])+'</td><td><b>'+esc(r[2])+'</b></td></tr>'; }).join('')+'</table>'+ptInfo(o.q.p, true); return h; }
     if (o.k === 'ap') { return infoAt({ x:o.q.a.x*D.KX, y:o.q.a.y }); }
-    var bs = items.filter(function(z){ return z.name === o.id; }).sort(function(a, b){ return a.lo - b.lo; }); h = '<table class="v3t">'+bs.map(function(b){ return '<tr><td>'+(b.lo ? v3f(b.lo) : 'GND')+' – '+v3f(b.hi)+(b.cut ? '+' : '')+(b.hi < 10000 || (b.lo && b.lo < 10000) ? ' ft' : '')+'</td><td>'+(b.cls ? b.cls+' osztály' : '')+'</td></tr>'; }).join('')+'</table>';
+    var bs = items.filter(function(z){ return z.name === o.id; }).sort(function(a, b){ return a.lo - b.lo; }); h = '<table class="v3t">'+bs.map(function(b){ return '<tr><td>'+(b.lo ? v3f(b.lo) : 'GND')+' – '+v3f(b.hi)+(b.cut ? '+' : '')+(b.hi < 10000 || (b.lo && b.lo < 10000) ? ' ft' : '')+'</td><td>'+(b.cls ? b.cls+(b.mil ? ' rész' : ' osztály') : '')+'</td></tr>'; }).join('')+'</table>';
     return h+'<div class="v3w">Mi van még ezen a helyen?</div>'+infoAt({ x:(o.x/75.6 + 19.5)*D.KX, y:o.y/111.2 + 47.2 }); }
   function paint3(){ var c = card3(), s = SEL3; if (!s) return; clearTimeout(SELT);
     var row = function(o, i, first){ return '<div class="v3r"><button type="button" class="v3n" data-r="'+i+'" title="Részletes adatok"><i style="background:'+o.c+'"></i><span><b>'+esc(o.n)+'</b><small>'+esc(o.s)+'</small></span><em>Adatok ›</em></button>'+(first && s.L.length > 1 ? '<button type="button" data-m="1" class="v3b" aria-expanded="'+s.more+'" title="További légterek ezen a ponton">'+(s.more ? '▾' : '+'+(s.L.length-1))+'</button>' : '')+(first ? '<button type="button" data-x="1" class="v3b" aria-label="Bezárás">✕</button>' : '')+'</div>'; };
@@ -1648,6 +1648,7 @@ function open3D(RS){
   var onR = function(){ size(); }; window.addEventListener('resize', onR);
   function close(){ if (ov.__undock) ov.__undock(); cancelAnimationFrame(raf); window.removeEventListener('resize', onR); document.removeEventListener('keydown', onKD); document.removeEventListener('keyup', onKU); try { gl.getExtension('WEBGL_lose_context').loseContext(); } catch (er) {} V3 = null; ov.remove(); document.body.classList.remove('d3'); var zb = document.getElementById('z3d'); if (zb) { zb.textContent = '3D'; zb.title = '3D légtérnézet'; } }
   ov.querySelector('#v3x').addEventListener('click', function(){ close(); });
+  window.__v3as = function(n){ return items.filter(function(z){ return z.name === n; }).map(function(z){ return asRow(z, 0, 0).s; }); };
   window.__v3hits = function(){ return { ac:AC3.map(function(z){ return { x:z.x, y:z.y }; }), as:LBL.filter(function(z){ return z.k === 'as'; }).map(function(z){ return { x:(z.b[0]+z.b[2])/2, y:(z.b[1]+z.b[3])/2, n:asRow(z.r, 0, 0).n }; }) }; };
   V3 = { close:close, zoom:zoom3, home:home3, pick:pick3, st:S, snap:function(){ var c = {}; [].forEach.call(ov.querySelectorAll('#v3c select, #v3c input'), function(el){ c[el.id] = el.type === 'checkbox' ? el.checked : el.value; }); return { S:{ yaw:S.yaw, pit:S.pit, dist:S.dist, tgt:S.tgt.slice(), pos:S.pos.slice(), mode:S.mode, ex:S.ex, op:S.op, spd:S.spd, auto:S.auto }, ctl:c }; } };
   if (RS && RS.ctl && RS.S) { Object.keys(RS.ctl).forEach(function(id){ var el = ov.querySelector('#'+id); if (!el) return; if (el.type === 'checkbox') el.checked = RS.ctl[id]; else el.value = RS.ctl[id]; });

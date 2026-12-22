@@ -2098,6 +2098,9 @@ def test_3d_tap_shows_info(browser):
     pg.touchscreen.tap(o['x'] + o['width']*0.5, o['y'] + o['height']*0.43); pg.wait_for_timeout(400)
     t = pg.inner_text('#v3i')
     assert 'TMA' in t and ('FL' in t or 'ft' in t or '–' in t), t
+    # katonai légtérnél az A/B a légtér része, nem légtérosztály
+    q = pg.evaluate("[...document.querySelectorAll('#v3i')].length && window.__v3as('KECSKEMET MTMA 1')")
+    assert q == ['A rész · 2000–7500', 'B rész · 7500–FL125'], q
     # forgatás közben nem ugrik fel semmi, és üres helyre koppintva eltűnik
     pg.touchscreen.tap(o['x'] + 12, o['y'] + 60); pg.wait_for_timeout(400)
     assert not pg.is_visible('#v3i')
