@@ -1654,18 +1654,21 @@ def test_simplified_ui_areas_layers_view(browser):
     # fő területek és alpontok
     pg.evaluate("window.__showTabN('freq')")
     assert pg.locator('#tabs .areas button.area.on').inner_text().strip() == 'Adatok'
-    subs = pg.evaluate("[...document.querySelectorAll('#tabs .subs button.sub')].map(b => b.textContent)")
-    assert subs == ['Szektor', 'Repterek', 'Frekvenciák', 'Lajstrom', 'Típusok'], subs
+    # az Adatok alpontjai állandó gyorssorban, a kereső alatt; az aktív kiemelve
+    subs = pg.evaluate("[...document.querySelectorAll('#qnav button')].map(b => b.textContent)")
+    assert subs == ['Szektor', 'Repterek', 'Frekv.', 'Lajstrom', 'Típusok'], subs
+    assert pg.locator('#qnav button.on').inner_text() == 'Frekv.' and pg.locator('#tabs .subs button.sub').count() == 0
     pg.click('#tabs .areas button.area[data-a="3"]')
     assert pg.evaluate("(document.querySelector('#tabs.in .tx') || {}).textContent") in ('Tananyag', 'Kvíz', 'Gyakorlás')
     pg.click('#tabs .areas button.area[data-a="1"]')  # a terület megjegyzi az utolsó alpontot
     assert pg.evaluate("(document.querySelector('#tabs.in .tx') || {}).textContent") == 'Frekvenciák'
     # a Források csak adminnak; a mentés-sor csak feloldva látszik
-    assert pg.locator('#tabs .subs button.sub').count() == 5
+    pg.evaluate("window.__showTabN('admin')")
+    assert 'Források' not in pg.evaluate("(document.querySelector('#tabs .subs') || document.getElementById('ctl')).innerText")
     assert pg.locator('#cfbar').is_hidden()
     # nagy rétegkapcsolók: ki, majd vissza ugyanarra
     pg.evaluate("window.__showTabN('map')")
-    assert pg.locator('#bigL button').count() == 6
+    assert pg.locator('#bigL button[data-big]').count() == 6 and pg.locator('#bigL button[data-bigm]').count() == 6
     on0 = pg.evaluate("Object.keys(window.__cf.st.layers).filter(k => k.startsWith('as_') && window.__cf.st.layers[k]).sort().join()")
     assert on0 and pg.locator('#bigL button[data-big=as].on').count() == 1
     pg.click('#bigL button[data-big=as]')
@@ -1709,7 +1712,8 @@ def test_simplified_ui_areas_layers_view(browser):
     r = pg.evaluate("(() => { const a = document.querySelector('#tabs .areas').getBoundingClientRect(); return { b: Math.round(a.bottom), h: innerHeight, pos: getComputedStyle(document.querySelector('#tabs .areas')).position }; })()")
     assert r['pos'] == 'fixed' and abs(r['b'] - r['h']) <= 1, r
     pg.click('#tabs .areas button.area[data-a="1"]')
-    assert pg.locator('#tabs .subs').is_visible()
+    # az Adatok alpontjai mindig látható gyorssorban, a kereső alatt
+    assert pg.locator('#qnav button').count() == 5 and pg.locator('#qnav').is_visible()
     pg.click('#zview')
     assert pg.evaluate("document.getElementById('zvM').classList.contains('sheet')")
     assert not errs, errs
@@ -1814,7 +1818,7 @@ def test_phone_sheet(browser):
     pg.locator('#pmTog').tap(); pg.wait_for_timeout(500)
     assert pm()['h'] > 650 and not pg.is_visible('#q') and pg.is_visible('#tabs .areas button.area[data-a="1"]')
     pg.locator('#tabs .areas button.area[data-a="1"]').tap(); pg.wait_for_timeout(500)
-    assert pm()['h'] < 400 and pg.is_visible('#tabs .subs')
+    assert pm()['h'] < 400 and pg.is_visible('#qnav')
     # Papírlap: a teljes A4-es lap a dobozokkal, majd vissza
     pg.evaluate("window.__zview('paper')"); pg.wait_for_timeout(500)
     assert pm()['on'] == 0 and pg.locator('#map g.bx').count() > 40
@@ -1826,9 +1830,9 @@ def test_phone_sheet(browser):
     assert pr[0] is False and pr[1] > 1000 and pr[2] > 40, pr
     pg.evaluate("window.dispatchEvent(new Event('afterprint'))"); pg.wait_for_timeout(300)
     assert pm()['on'] == 1
-    # fekvő helyzetben és vissza
-    pg.set_viewport_size({'width': 844, 'height': 390}); pg.wait_for_function("window.__pm().on === 0", timeout=8000)
-    pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_function("window.__pm().on === 1", timeout=8000)
+    # fekvő helyzetben (a térkép tölti ki a képernyőt) és vissza
+    pg.set_viewport_size({'width': 844, 'height': 390}); pg.wait_for_function("window.__pm().on === 1 && window.__pm().w === 844 && !document.body.classList.contains('ptab')", timeout=8000)
+    pg.set_viewport_size({'width': 390, 'height': 844}); pg.wait_for_function("window.__pm().on === 1 && window.__pm().w === 390", timeout=8000)
     assert not errs, errs
     ctx.close()
 
@@ -1946,3 +1950,149 @@ def test_types_beechcraft_and_peers(browser):
     for k in ('BE20', 'BE9L', 'B350', 'BE58', 'BE36', 'PC12', 'TBM9', 'P180', 'PA46', 'M20P', 'PC24'):
         assert pg.locator('.card[data-k="%s"]' % k).count() == 1, k
     assert not errs
+
+
+def touch_page(browser, w, h, traffic=None):
+    """Érintéses oldal (telefon/tablet) mock API-val; traffic: az /api/traffic válasza."""
+    import json
+    ctx = browser.b.new_context(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True, device_scale_factor=1)
+    ctx.add_init_script(SKIP_WELCOME)
+    pg = ctx.new_page(); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    mock_api(pg)
+    if traffic is not None:
+        pg.route('**/api/traffic*', lambda r: r.fulfill(status=200, body=json.dumps(traffic), content_type='application/json'))
+    pg.goto(BASE); pg.wait_for_function("window.__pm && window.__cf && document.querySelector('#map path')", timeout=20000); pg.wait_for_timeout(1200)
+    return ctx, pg, errs
+
+
+HIT = """s => { const e = document.querySelector(s); if (!e) return false; const r = e.getBoundingClientRect(); if (r.width < 24 || r.height < 24 || r.left < 0 || r.top < 0 || r.right > innerWidth + 1 || r.bottom > innerHeight + 1) return false; const h = document.elementFromPoint(r.left + r.width/2, r.top + r.height/2); return !!h && (e === h || e.contains(h)); }"""
+
+
+def test_menu_reachable_in_every_state(browser):
+    """A menü telefonon és tableten mindig egy koppintással visszahozható: nagy térkép, teljes képernyő, 3D, álló és fekvő helyzet."""
+    # álló telefon, 3D: a menü és az alsó sáv a 3D alatt is ott van
+    ctx, pg, errs = touch_page(browser, 390, 844)
+    hit = lambda s: pg.evaluate(HIT, s)
+    assert hit('#pmTog') and hit('#z3d') and hit('#zaa') and hit('#zin')
+    pg.locator('#z3d').tap(); pg.wait_for_selector('#v3 canvas', timeout=15000); pg.wait_for_timeout(600)
+    assert hit('#tabs .areas button.area[data-a="0"]') and hit('#q') and hit('#v3x') and hit('#z3d')
+    b = pg.locator('#v3').bounding_box()
+    assert b['y'] + b['height'] < 480, b
+    pg.locator('#pmTog').tap(); pg.wait_for_timeout(500)          # nagyobb 3D, majd vissza a menühöz
+    assert pg.locator('#v3').bounding_box()['height'] > 600 and hit('#pmTog') and not pg.is_visible('#q')
+    pg.locator('#pmTog').tap(); pg.wait_for_timeout(500)
+    assert hit('#q')
+    pg.locator('#tabs .areas button.area[data-a="1"]').tap(); pg.wait_for_timeout(300)
+    assert pg.evaluate("!!document.getElementById('v3')") and hit('#qnav button')   # a menü használata nem zárja be a 3D-t
+    pg.locator('#z3d').tap(); pg.wait_for_timeout(400)
+    assert not pg.evaluate("!!document.getElementById('v3')")
+    assert not errs, errs
+    ctx.close()
+    # fekvő telefon: a ☰ a térkép és a 3D fölött is megnyitja a menüt
+    ctx, pg, errs = touch_page(browser, 844, 390)
+    hit = lambda s: pg.evaluate(HIT, s)
+    assert hit('#fab')
+    z = pg.locator('#zoomui').bounding_box()
+    assert z['width'] <= 80, z                                    # keskeny sáv, nem takarja a térképet
+    pg.locator('#fab').tap(); pg.wait_for_timeout(500)
+    assert hit('#q')
+    pg.evaluate("document.body.classList.remove('menu')"); pg.wait_for_timeout(500)
+    pg.evaluate("document.getElementById('z3d').click()"); pg.wait_for_selector('#v3 canvas', timeout=15000); pg.wait_for_timeout(600)
+    assert hit('#v3tg')
+    pg.locator('#v3tg').tap(); pg.wait_for_timeout(500)
+    assert hit('#q')
+    assert not errs, errs
+    ctx.close()
+    # álló tablet, teljes képernyő: Menü gomb és alsó sáv
+    ctx, pg, errs = touch_page(browser, 820, 1180)
+    hit = lambda s: pg.evaluate(HIT, s)
+    pg.locator('#zfs').tap(); pg.wait_for_timeout(400)
+    assert hit('#zmenu') and hit('#tabs .areas button.area[data-a="4"]')
+    pg.locator('#zmenu').tap(); pg.wait_for_timeout(400)
+    assert hit('#q') and not pg.evaluate("document.body.classList.contains('mfs')")
+    assert not errs, errs
+    ctx.close()
+
+
+def test_layer_sheet_on_long_press(browser):
+    """Gyorskapcsoló: koppintás = be/ki, nyomva tartás vagy ⋯ = a benne lévő rétegek választéka (a kapcsoló állapota nem változik)."""
+    ctx, pg, errs = touch_page(browser, 390, 844)
+    pg.locator('#tabs .areas button.area[data-a="0"]').tap(); pg.wait_for_timeout(400)
+    on = lambda: pg.evaluate("Object.keys(window.__cf.st.layers).filter(k => window.__cf.st.layers[k]).sort().join()")
+    a = on()
+    pg.evaluate("""() => { const b = document.querySelector('#bigL button[data-big=as]'), r = b.getBoundingClientRect(), o = { pointerId:5, pointerType:'touch', isPrimary:true, bubbles:true, cancelable:true, clientX:r.left + 20, clientY:r.top + 30, button:0 };
+      window.__lp = () => { b.dispatchEvent(new PointerEvent('pointerup', o)); b.dispatchEvent(new MouseEvent('click', { bubbles:true, cancelable:true, clientX:o.clientX, clientY:o.clientY })); }; b.dispatchEvent(new PointerEvent('pointerdown', o)); }""")
+    pg.wait_for_function("document.getElementById('bigS') && document.getElementById('bigS').offsetHeight > 100", timeout=5000)
+    pg.evaluate("window.__lp()"); pg.wait_for_timeout(300)
+    assert on() == a and pg.is_visible('#bigS')
+    r0 = pg.locator('#bigS input[type=checkbox]')
+    assert r0.count() >= 8 and pg.inner_text('#bigS').strip().startswith('Légterek')
+    assert 'Magyar légterek' in pg.evaluate("document.querySelector('#bigS .k2l').innerText.split('\\n')[0]")
+    pg.locator('#bigS input[type=checkbox]').nth(1).evaluate("e => e.click()"); pg.wait_for_timeout(300)
+    assert on() != a
+    pg.keyboard.press('Escape'); pg.wait_for_timeout(200)
+    assert not pg.is_visible('#bigS')
+    for k in ['ad', 'nav', 'wx', 'tr', 'bg']:                       # mindegyik csoportnak van választéka
+        pg.evaluate("k => document.querySelector('#bigL button[data-bigm=' + k + ']').click()", k); pg.wait_for_timeout(150)
+        assert pg.locator('#bigS input[type=checkbox]').count() >= 1, k
+        pg.keyboard.press('Escape')
+    assert not errs, errs
+    ctx.close()
+
+
+def test_text_size_controls(browser):
+    """Szövegméret: az Aa gombbal bárhonnan elérhető, a térkép feliratai nőnek, a beállítás megmarad."""
+    ctx, pg, errs = touch_page(browser, 390, 844)
+    sz = lambda: pg.evaluate("Math.max(...[...document.querySelectorAll('#map .pml text')].map(t => parseFloat(t.getAttribute('font-size')) * document.getElementById('map').getScreenCTM().a))")
+    s0 = sz()
+    assert s0 >= 12, s0
+    pg.locator('#zaa').tap(); pg.wait_for_selector('#txS', timeout=5000)
+    assert pg.locator('#txS input[type=range]').count() == 4
+    pg.locator('#txS button[data-ts=txt][data-d="1"]').tap(); pg.locator('#txS button[data-ts=txt][data-d="1"]').tap(); pg.wait_for_timeout(500)
+    s1 = sz()
+    assert s1 > s0 * 1.1, (s0, s1)
+    pg.reload(); pg.wait_for_function("document.querySelector('#map .pml text')", timeout=20000); pg.wait_for_timeout(1200)
+    assert abs(sz() - s1) < 0.5
+    assert not errs, errs
+    ctx.close()
+
+
+def test_basemap_tiles_label_below_pattern(browser):
+    """Alaptérkép-választó: a felirat a minta alatt van, nem takarja ki."""
+    ctx, pg, errs = touch_page(browser, 390, 844)
+    pg.evaluate("window.__showTabN('map')"); pg.wait_for_timeout(300)
+    r = pg.evaluate("""[...document.querySelectorAll('#basePick .bpk button')].map(b => { const i = b.querySelector('.sw').getBoundingClientRect(), t = b.querySelector('span.t').getBoundingClientRect(); return [i.width, i.height, t.top - i.bottom, t.height]; })""")
+    assert len(r) >= 6 and all(x[0] > 60 and x[1] >= 40 and x[2] >= -1 and x[3] > 8 for x in r), r
+    assert not errs, errs
+    ctx.close()
+
+
+def test_3d_tap_shows_info(browser):
+    """3D: a koppintás kis címkét ad (légtér, repülő), a teljes adatlap csak a címkére nyílik; máshová koppintva eltűnik."""
+    import time
+    ac = {"id": "abc123", "cs": "WZZ1", "reg": "HA-LYA", "ty": "A21N", "lat": 46.9, "lon": 17.6, "alt": 9000, "gnd": False, "ag": None, "gs": 250, "trk": 90, "vs": 0, "sq": "", "age": 0, "mil": False, "cat": ""}
+    d = {"now": int(time.time()*1000), "adsb": [ac], "ogn": [], "src": {"adsb": "FlyItalyADSB", "ogn": "OGN"}, "err": {"adsb": None, "ogn": None}}
+    ctx, pg, errs = touch_page(browser, 390, 844, d)
+    pg.evaluate("window.__big('tr', true)"); pg.wait_for_function("window.__trf.all().length === 1", timeout=15000)
+    pg.locator('#z3d').tap(); pg.wait_for_selector('#v3 canvas', timeout=15000); pg.wait_for_function("window.__v3hits && window.__v3hits().ac.length === 1", timeout=15000)
+    assert not pg.is_visible('#v3i')
+    o = pg.locator('#v3').bounding_box()
+    q = pg.evaluate("window.__v3hits().ac[0]")
+    pg.touchscreen.tap(o['x'] + q['x'], o['y'] + q['y']); pg.wait_for_timeout(400)
+    t = pg.inner_text('#v3i')
+    assert 'WZZ1' in t and pg.locator('#v3i').bounding_box()['height'] < 130, t
+    pg.locator('#v3i button').first.tap(); pg.wait_for_timeout(300)
+    t = pg.inner_text('#v3i')
+    assert 'HA-LYA' in t and pg.evaluate("document.getElementById('v3i').classList.contains('full')"), t
+    pg.locator('#v3i [data-x]').tap(); pg.wait_for_timeout(200)
+    assert not pg.is_visible('#v3i')
+    # légtér: név és függőleges határok
+    pg.touchscreen.tap(o['x'] + o['width']*0.5, o['y'] + o['height']*0.43); pg.wait_for_timeout(400)
+    t = pg.inner_text('#v3i')
+    assert 'TMA' in t and ('FL' in t or 'ft' in t or '–' in t), t
+    # forgatás közben nem ugrik fel semmi, és üres helyre koppintva eltűnik
+    pg.touchscreen.tap(o['x'] + 12, o['y'] + 60); pg.wait_for_timeout(400)
+    assert not pg.is_visible('#v3i')
+    assert not errs, errs
+    ctx.close()
