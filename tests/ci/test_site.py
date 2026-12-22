@@ -95,10 +95,10 @@ def test_home_loads_and_nav(browser):
     pg, errs = open_page(browser)
     assert 'AIRAC' in pg.inner_text('#ftr')
     strips = pg.evaluate("document.querySelectorAll('#tabs.home button.strip').length")
-    assert strips == 12  # a Források fül csak admin kóddal látszik; +Tananyag
+    assert strips == 11  # a Források fül csak admin kóddal látszik; +Tananyag
     groups = pg.evaluate("[...document.querySelectorAll('#tabs.home .grp')].map(g => g.textContent)")
-    assert groups == ['Térkép', 'Adatok', 'Tervezés', 'Tanulás', 'Beállítások']
-    assert pg.locator('#tabs .areas button.area').count() == 5
+    assert groups == ['Térkép', 'Adatok', 'Tervezés', 'Tanulás']   # az Admin csak a fejléc lakatja mögött
+    assert pg.locator('#tabs .areas button.area').count() == 4
     assert not errs, errs
 
 
@@ -142,8 +142,11 @@ def test_sources_tab_admin_only(browser):
     pg.click('#admMo')
     pg.wait_for_timeout(600)
     assert pg.evaluate("(document.querySelector('#tabs.in .tx') || {}).textContent") == 'Források'
-    # kilépés után visszaesik a menübe
+    # a lakat belépve az Admin részt nyitja (ott van a Kilépés is); kilépés után visszaesik a menübe
+    pg.evaluate("window.__showTabN('map')")
     pg.click('#admLock')
+    assert pg.evaluate("(document.querySelector('#tabs.in .tx') || {}).textContent") == 'Admin'
+    pg.click('#admOut')
     pg.wait_for_timeout(200)
     assert pg.evaluate("document.getElementById('tabs').className") == 'home'
     assert pg.evaluate(has_info) is False
@@ -801,7 +804,7 @@ def test_instructor_features_admin_only(browser):
     for s in ['#pO', '#edSave', '#pkMake']:
         assert not pg.evaluate(gone, s), s
     # kilépés után újra rejtve
-    pg.click('#admLock')
+    pg.click('#admOut')
     pg.wait_for_timeout(300)
     for s in ['#pO', '#edSave', '#pkMake']:
         assert pg.evaluate(gone, s), s
@@ -1964,6 +1967,7 @@ def touch_page(browser, w, h, traffic=None):
     ctx = browser.b.new_context(viewport={'width': w, 'height': h}, has_touch=True, is_mobile=True, device_scale_factor=1)
     ctx.add_init_script(SKIP_WELCOME)
     pg = ctx.new_page(); errs = []
+    pg.set_default_timeout(90000)   # a 3D a tesztgépen szoftveresen, lassan rajzol
     pg.on('pageerror', lambda e: errs.append(str(e)))
     mock_api(pg)
     if traffic is not None:   # az idő mindig friss, különben lassú gépen a mintagép elavul
@@ -2016,7 +2020,7 @@ def test_menu_reachable_in_every_state(browser):
     ctx, pg, errs = touch_page(browser, 820, 1180)
     see = lambda *a: [pg.wait_for_function(HIT, arg=x, timeout=20000) for x in a]
     pg.locator('#zfs').tap(); pg.wait_for_timeout(400)
-    see('#zmenu', '#tabs .areas button.area[data-a="4"]')
+    see('#zmenu', '#tabs .areas button.area[data-a="3"]')
     pg.locator('#zmenu').tap(); pg.wait_for_timeout(400)
     see('#q')
     assert not pg.evaluate("document.body.classList.contains('mfs')")
