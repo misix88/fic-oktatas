@@ -1229,6 +1229,21 @@ def test_metar_in_airport_info(browser):
     pg.close()
 
 
+def test_keked_box_matches_kosice_ctr(browser):
+    """KEKED: a torony–APP váltás a dobozban a rajzolt Košice CTR tetejénél van (AIP: GND–5000 ft)."""
+    pg, errs = open_page(browser, '')
+    ctr = pg.evaluate("window.__D.as.filter(a => a.name === 'KOŠICE CTR')[0].txt")
+    rows = pg.evaluate("window.__D.pts.filter(p => p.name === 'KEKED')[0].rows")
+    assert ctr.endswith('GND–5000'), ctr
+    assert [r[:2] for r in rows] == [['GND–5000', 'KOŠICE TOWER'], ['5000–FL135', 'KOŠICE APP']], rows
+    pg.evaluate("window.__showTabN('sec')"); pg.wait_for_selector('#sxP', timeout=10000)
+    for alt, unit in (('4000', 'KOŠICE TOWER'), ('6000', 'KOŠICE APP')):
+        t = pg.evaluate("a => { const P = document.getElementById('sxP'), A = document.getElementById('sxA'); P.value = 'KEKED'; P.dispatchEvent(new Event('change')); A.value = a; A.dispatchEvent(new Event('input')); A.dispatchEvent(new Event('change')); return document.getElementById('sxO').innerText; }", alt)
+        assert unit in t, (alt, t)
+    assert not errs, errs
+    pg.close()
+
+
 def test_sopro_arsin_directional_neighbours(browser):
     """SOPRO/ARSIN: a Szektor menü irányonként adja a szomszédot (északra LESMO, nyugatra Wien TFI/TMA)."""
     pg, errs = open_page(browser, '')
