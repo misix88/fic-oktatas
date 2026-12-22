@@ -1978,44 +1978,47 @@ def test_menu_reachable_in_every_state(browser):
     """A menü telefonon és tableten mindig egy koppintással visszahozható: nagy térkép, teljes képernyő, 3D, álló és fekvő helyzet."""
     # álló telefon, 3D: a menü és az alsó sáv a 3D alatt is ott van
     ctx, pg, errs = touch_page(browser, 390, 844)
-    hit = lambda s: pg.evaluate(HIT, s)
-    assert hit('#pmTog') and hit('#z3d') and hit('#zaa') and hit('#zin')
+    see = lambda *a: [pg.wait_for_function(HIT, arg=x, timeout=20000) for x in a]
+    see('#pmTog', '#z3d', '#zaa', '#zin')
     pg.locator('#z3d').tap(); pg.wait_for_selector('#v3 canvas', timeout=15000); pg.wait_for_timeout(600)
-    assert hit('#tabs .areas button.area[data-a="0"]') and hit('#q') and hit('#v3x') and hit('#z3d')
+    see('#tabs .areas button.area[data-a="0"]', '#q', '#v3x', '#z3d')
     b = pg.locator('#v3').bounding_box()
     assert b['y'] + b['height'] < 480, b
     pg.locator('#pmTog').tap(); pg.wait_for_timeout(500)          # nagyobb 3D, majd vissza a menühöz
-    assert pg.locator('#v3').bounding_box()['height'] > 600 and hit('#pmTog') and not pg.is_visible('#q')
+    pg.wait_for_function("document.getElementById('v3').offsetHeight > 600", timeout=20000); see('#pmTog')
+    assert not pg.is_visible('#q')
     pg.locator('#pmTog').tap(); pg.wait_for_timeout(500)
-    assert hit('#q')
+    see('#q')
     pg.locator('#tabs .areas button.area[data-a="1"]').tap(); pg.wait_for_timeout(300)
-    assert pg.evaluate("!!document.getElementById('v3')") and hit('#qnav button')   # a menü használata nem zárja be a 3D-t
+    see('#qnav button')
+    assert pg.evaluate("!!document.getElementById('v3')")   # a menü használata nem zárja be a 3D-t
     pg.locator('#z3d').tap(); pg.wait_for_timeout(400)
     assert not pg.evaluate("!!document.getElementById('v3')")
     assert not errs, errs
     ctx.close()
     # fekvő telefon: a ☰ a térkép és a 3D fölött is megnyitja a menüt
     ctx, pg, errs = touch_page(browser, 844, 390)
-    hit = lambda s: pg.evaluate(HIT, s)
-    assert hit('#fab')
+    see = lambda *a: [pg.wait_for_function(HIT, arg=x, timeout=20000) for x in a]
+    see('#fab')
     z = pg.locator('#zoomui').bounding_box()
     assert z['width'] <= 80, z                                    # keskeny sáv, nem takarja a térképet
     pg.locator('#fab').tap(); pg.wait_for_timeout(500)
-    assert hit('#q')
+    see('#q')
     pg.evaluate("document.body.classList.remove('menu')"); pg.wait_for_timeout(500)
     pg.evaluate("document.getElementById('z3d').click()"); pg.wait_for_selector('#v3 canvas', timeout=15000); pg.wait_for_timeout(600)
-    assert hit('#v3tg')
+    see('#v3tg')
     pg.locator('#v3tg').tap(); pg.wait_for_timeout(500)
-    assert hit('#q')
+    see('#q')
     assert not errs, errs
     ctx.close()
     # álló tablet, teljes képernyő: Menü gomb és alsó sáv
     ctx, pg, errs = touch_page(browser, 820, 1180)
-    hit = lambda s: pg.evaluate(HIT, s)
+    see = lambda *a: [pg.wait_for_function(HIT, arg=x, timeout=20000) for x in a]
     pg.locator('#zfs').tap(); pg.wait_for_timeout(400)
-    assert hit('#zmenu') and hit('#tabs .areas button.area[data-a="4"]')
+    see('#zmenu', '#tabs .areas button.area[data-a="4"]')
     pg.locator('#zmenu').tap(); pg.wait_for_timeout(400)
-    assert hit('#q') and not pg.evaluate("document.body.classList.contains('mfs')")
+    see('#q')
+    assert not pg.evaluate("document.body.classList.contains('mfs')")
     assert not errs, errs
     ctx.close()
 
@@ -2083,25 +2086,25 @@ def test_3d_tap_shows_info(browser):
     assert not pg.is_visible('#v3i')
     o = pg.locator('#v3').bounding_box()
     q = pg.wait_for_function("window.__v3hits().ac[0]", timeout=15000).json_value()
-    pg.touchscreen.tap(o['x'] + q['x'], o['y'] + q['y']); pg.wait_for_timeout(400)
-    t = pg.inner_text('#v3i')
-    assert 'WZZ1' in t and pg.locator('#v3i').bounding_box()['height'] < 130, t
-    pg.locator('#v3i button').first.tap(); pg.wait_for_timeout(300)
+    # a kis címke 9 s után magától eltűnik, ezért lassú gépen az olvasás és a megnyitás egy lépésben megy
+    pg.evaluate("window.__ct = null; window.__ctI = setInterval(() => { const c = document.getElementById('v3i'); if (!c || !c.classList.contains('on')) return; clearInterval(window.__ctI); window.__ct = [c.innerText, c.offsetHeight]; c.querySelector('button').click(); }, 50)")
+    pg.touchscreen.tap(o['x'] + q['x'], o['y'] + q['y'])
+    t = pg.wait_for_function("window.__ct", timeout=20000).json_value()
+    assert 'WZZ1' in t[0] and 40 <= t[1] < 130, t
+    pg.wait_for_timeout(300)
     t = pg.inner_text('#v3i')
     assert 'HA-LYA' in t and pg.evaluate("document.getElementById('v3i').classList.contains('full')"), t
     b = pg.locator('#v3i').bounding_box()
     assert b['y'] >= o['y'] + o['height'] - 2 and b['y'] + b['height'] <= 845, b   # a 3D alatt nyílik, nem takarja ki a gépet
-    pg.locator('#v3i [data-x]').tap(); pg.wait_for_timeout(200)
-    assert not pg.is_visible('#v3i')
+    pg.locator('#v3i [data-x]').tap(); pg.wait_for_function("!document.querySelector('#v3i.on')", timeout=20000)
     # légtér: név és függőleges határok
-    pg.touchscreen.tap(o['x'] + o['width']*0.5, o['y'] + o['height']*0.43); pg.wait_for_timeout(400)
-    t = pg.inner_text('#v3i')
+    pg.touchscreen.tap(o['x'] + o['width']*0.5, o['y'] + o['height']*0.43)
+    t = pg.wait_for_function("(document.querySelector('#v3i.on') || {}).innerText", timeout=20000).json_value()
     assert 'TMA' in t and ('FL' in t or 'ft' in t or '–' in t), t
     # katonai légtérnél az A/B a légtér része, nem légtérosztály
     q = pg.evaluate("[...document.querySelectorAll('#v3i')].length && window.__v3as('KECSKEMET MTMA 1')")
     assert q == ['A rész · 2000–7500', 'B rész · 7500–FL125'], q
     # forgatás közben nem ugrik fel semmi, és üres helyre koppintva eltűnik
-    pg.touchscreen.tap(o['x'] + 12, o['y'] + 60); pg.wait_for_timeout(400)
-    assert not pg.is_visible('#v3i')
+    pg.touchscreen.tap(o['x'] + 12, o['y'] + 60); pg.wait_for_function("!document.querySelector('#v3i.on')", timeout=20000)
     assert not errs, errs
     ctx.close()

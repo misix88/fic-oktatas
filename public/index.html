@@ -1559,11 +1559,11 @@ function open3D(RS){
       if (xy) { var pr = 17 + 3*Math.sin(Date.now()/260); g.beginPath(); g.arc(xy[0], xy[1], pr, 0, 6.3); g.strokeStyle = 'rgba(0,0,0,.6)'; g.lineWidth = 5; g.stroke(); g.strokeStyle = '#ff2d6f'; g.lineWidth = 2.6; g.stroke(); } }
     g.restore(); }
   /* ---- események ---- */
-  cv.addEventListener('pointerdown', function(ev){ if (ev.pointerType !== 'mouse') return; S.drag = { id:ev.pointerId, x:ev.offsetX, y:ev.offsetY, m:0, t:Date.now() }; try { cv.setPointerCapture(ev.pointerId); } catch (er) {} try { var pl = cv.requestPointerLock(); if (pl && pl.catch) pl.catch(function(){}); } catch (er) {} cv.style.cursor = 'grabbing'; });
+  cv.addEventListener('pointerdown', function(ev){ if (ev.pointerType !== 'mouse') return; S.drag = { id:ev.pointerId, x:ev.offsetX, y:ev.offsetY, m:0, t:ev.timeStamp }; try { cv.setPointerCapture(ev.pointerId); } catch (er) {} try { var pl = cv.requestPointerLock(); if (pl && pl.catch) pl.catch(function(){}); } catch (er) {} cv.style.cursor = 'grabbing'; });
   cv.addEventListener('pointermove', function(ev){ if (!S.drag || ev.pointerType !== 'mouse') return; var dx = ev.movementX || 0, dy = ev.movementY || 0; S.drag.m += Math.abs(dx) + Math.abs(dy);
     if (S.mode === 'fly') { S.yaw += dx*0.25; S.pit = Math.max(-90, Math.min(90, S.pit - dy*0.25)); } else { S.yaw -= dx*0.3; S.pit = Math.max(-90, Math.min(-2, S.pit + dy*0.3)); } });
   function endDrag(ev){ if (ev && ev.pointerType && ev.pointerType !== 'mouse') return; S.drag = null; cv.style.cursor = 'grab'; try { if (document.pointerLockElement === cv) document.exitPointerLock(); } catch (er) {} }
-  cv.addEventListener('pointerup', function(ev){ var q = S.drag; endDrag(ev); if (ev.pointerType === 'mouse' && q && q.m < 5 && Date.now() - q.t < 500) pick3(q.x, q.y); }); cv.addEventListener('pointercancel', endDrag);
+  cv.addEventListener('pointerup', function(ev){ var q = S.drag; endDrag(ev); if (ev.pointerType === 'mouse' && q && q.m < 5 && ev.timeStamp - q.t < 500) pick3(q.x, q.y); }); cv.addEventListener('pointercancel', endDrag);
   cv.addEventListener('wheel', function(ev){ ev.preventDefault(); var u = ev.deltaY < 0 ? 1 : -1;
     if (S.mode === 'fly') { S.spd = Math.max(-1, Math.min(3, S.spd + u*0.08)); ov.querySelector('#v3v').value = S.spd; } else S.dist = Math.max(2, Math.min(2500, S.dist*(u > 0 ? 0.9 : 1.1))); }, { passive:false });
 
@@ -1571,7 +1571,7 @@ function open3D(RS){
   var TAP = null, tp = {}, tpn = 0, pd = 0, pmx = 0, pmy = 0;
   function tpList(){ return Object.keys(tp).map(function(k){ return tp[k]; }); }
   function tpReset(){ var a = tpList(); tpn = a.length; if (a.length >= 2) { pd = Math.hypot(a[0].x-a[1].x, a[0].y-a[1].y); pmx = (a[0].x+a[1].x)/2; pmy = (a[0].y+a[1].y)/2; } }
-  cv.addEventListener('pointerdown', function(ev){ if (ev.pointerType === 'mouse') return; tp[ev.pointerId] = { x:ev.clientX, y:ev.clientY }; try { cv.setPointerCapture(ev.pointerId); } catch (er) {} S.drag = { id:ev.pointerId }; S.auto = false; var r = ov.querySelector('#v3r'); if (r) r.checked = false; tpReset(); var br = cv.getBoundingClientRect(); TAP = tpn === 1 ? { x:ev.clientX-br.left, y:ev.clientY-br.top, m:0, t:Date.now() } : null; ev.preventDefault(); });
+  cv.addEventListener('pointerdown', function(ev){ if (ev.pointerType === 'mouse') return; tp[ev.pointerId] = { x:ev.clientX, y:ev.clientY }; try { cv.setPointerCapture(ev.pointerId); } catch (er) {} S.drag = { id:ev.pointerId }; S.auto = false; var r = ov.querySelector('#v3r'); if (r) r.checked = false; tpReset(); var br = cv.getBoundingClientRect(); TAP = tpn === 1 ? { x:ev.clientX-br.left, y:ev.clientY-br.top, m:0, t:ev.timeStamp } : null; ev.preventDefault(); });
   cv.addEventListener('pointermove', function(ev){ if (ev.pointerType === 'mouse' || !tp[ev.pointerId]) return; var o = tp[ev.pointerId], dx = ev.clientX - o.x, dy = ev.clientY - o.y; if (TAP) { TAP.m = Math.max(TAP.m, Math.hypot(dx, dy)); if (TAP.m < 10) return; } tp[ev.pointerId] = { x:ev.clientX, y:ev.clientY };
     var a = tpList();
     if (a.length === 1) { if (S.mode === 'fly') { S.yaw += dx*0.25; S.pit = Math.max(-90, Math.min(90, S.pit - dy*0.25)); } else { S.yaw -= dx*0.3; S.pit = Math.max(-90, Math.min(-2, S.pit + dy*0.3)); } }
@@ -1581,7 +1581,7 @@ function open3D(RS){
       if (S.mode !== 'fly') { var yy = S.yaw*Math.PI/180, sc = S.dist*1.15/Math.max(300, H), rx = [Math.cos(yy), -Math.sin(yy)], fw = [Math.sin(yy), Math.cos(yy)], mdx = mx-pmx, mdy = my-pmy; S.tgt[0] += -mdx*rx[0]*sc + mdy*fw[0]*sc; S.tgt[1] += -mdx*rx[1]*sc + mdy*fw[1]*sc; }
       pd = d; pmx = mx; pmy = my; }
     ev.preventDefault(); });
-  function tEnd(ev){ if (ev.pointerType === 'mouse') return; delete tp[ev.pointerId]; tpReset(); if (!tpn) S.drag = null; var q = TAP; TAP = null; if (q && ev.type === 'pointerup' && q.m < 10 && Date.now() - q.t < 550) pick3(q.x, q.y); }
+  function tEnd(ev){ if (ev.pointerType === 'mouse') return; delete tp[ev.pointerId]; tpReset(); if (!tpn) S.drag = null; var q = TAP; TAP = null; if (q && ev.type === 'pointerup' && q.m < 10 && ev.timeStamp - q.t < 550) pick3(q.x, q.y); }
   cv.addEventListener('pointerup', tEnd); cv.addEventListener('pointercancel', tEnd);
   (function(){ var jb = ov.querySelector('#v3jb'), jk = ov.querySelector('#v3jk'), jid = null, R0 = 52;
     function jset(ev){ var r = jb.getBoundingClientRect(), dx = ev.clientX - (r.left+r.width/2), dy = ev.clientY - (r.top+r.height/2), L = Math.hypot(dx, dy); if (L > R0) { dx *= R0/L; dy *= R0/L; } jk.style.left = (38+dx)+'px'; jk.style.top = (38+dy)+'px'; S.joy.r = dx/R0; S.joy.f = -dy/R0; }
