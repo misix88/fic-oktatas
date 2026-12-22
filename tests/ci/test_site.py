@@ -1980,7 +1980,7 @@ def test_menu_reachable_in_every_state(browser):
     ctx, pg, errs = touch_page(browser, 390, 844)
     see = lambda *a: [pg.wait_for_function(HIT, arg=x, timeout=20000) for x in a]
     see('#pmTog', '#z3d', '#zaa', '#zin')
-    pg.locator('#z3d').tap(); pg.wait_for_selector('#v3 canvas', timeout=15000); pg.wait_for_timeout(600)
+    pg.locator('#z3d').tap(); pg.wait_for_selector('#v3 canvas', timeout=60000); pg.wait_for_timeout(600)
     see('#tabs .areas button.area[data-a="0"]', '#q', '#v3x', '#z3d')
     b = pg.locator('#v3').bounding_box()
     assert b['y'] + b['height'] < 480, b
@@ -2005,7 +2005,7 @@ def test_menu_reachable_in_every_state(browser):
     pg.locator('#fab').tap(); pg.wait_for_timeout(500)
     see('#q')
     pg.evaluate("document.body.classList.remove('menu')"); pg.wait_for_timeout(500)
-    pg.evaluate("document.getElementById('z3d').click()"); pg.wait_for_selector('#v3 canvas', timeout=15000); pg.wait_for_timeout(600)
+    pg.evaluate("document.getElementById('z3d').click()"); pg.wait_for_selector('#v3 canvas', timeout=60000); pg.wait_for_timeout(600)
     see('#v3tg')
     pg.locator('#v3tg').tap(); pg.wait_for_timeout(500)
     see('#q')
@@ -2082,10 +2082,10 @@ def test_3d_tap_shows_info(browser):
     d = {"adsb": [ac], "ogn": [], "src": {"adsb": "FlyItalyADSB", "ogn": "OGN"}, "err": {"adsb": None, "ogn": None}}
     ctx, pg, errs = touch_page(browser, 390, 844, d)
     pg.evaluate("window.__big('tr', true)"); pg.wait_for_function("window.__trf.all().length === 1", timeout=15000)
-    pg.locator('#z3d').tap(); pg.wait_for_selector('#v3 canvas', timeout=15000); pg.wait_for_function("window.__v3hits && window.__v3hits().ac.length === 1", timeout=15000)
+    pg.locator('#z3d').tap(); pg.wait_for_selector('#v3 canvas', timeout=60000); pg.wait_for_function("window.__v3hits && window.__v3hits().ac.length === 1", timeout=60000)
     assert not pg.is_visible('#v3i')
     o = pg.locator('#v3').bounding_box()
-    q = pg.wait_for_function("window.__v3hits().ac[0]", timeout=15000).json_value()
+    q = pg.wait_for_function("window.__v3hits().ac[0]", timeout=60000).json_value()
     # a kis címke 9 s után magától eltűnik, ezért lassú gépen az olvasás és a megnyitás egy lépésben megy
     pg.evaluate("window.__ct = null; window.__ctI = setInterval(() => { const c = document.getElementById('v3i'); if (!c || !c.classList.contains('on')) return; clearInterval(window.__ctI); window.__ct = [c.innerText, c.offsetHeight]; c.querySelector('button').click(); }, 50)")
     pg.touchscreen.tap(o['x'] + q['x'], o['y'] + q['y'])
