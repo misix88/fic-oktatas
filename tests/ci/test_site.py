@@ -34,6 +34,14 @@ def browser():
         b.close()
 
 
+@pytest.fixture(autouse=True)
+def close_pages(browser):
+    """Minden teszt után lezár minden lapot: egy nyitva maradt 3D-s lap a háttérben is rajzol, és lelassítja a többit."""
+    yield
+    for c in list(getattr(browser, 'b', browser).contexts):
+        c.close()
+
+
 def open_page(browser, path='', w=1400, h=900, theme=None):
     pg = browser.new_page(viewport={'width': w, 'height': h})
     errs = []
