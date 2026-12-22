@@ -926,7 +926,7 @@ def test_simple_view_and_touch(browser):
     pg.click('#zvM button[data-v=simple]')
     pg.wait_for_timeout(400)
     assert pg.evaluate("document.body.classList.contains('simple') && window.__simple()")
-    assert pg.locator('#z3d').is_hidden() and pg.locator('#zq').is_hidden()
+    assert pg.locator('#z3d').is_visible() and pg.locator('#zq').is_hidden()
     on = pg.evaluate("Object.keys(window.__cf.st.layers).filter(k => window.__cf.st.layers[k]).sort().join(',')")
     assert on == 'as_HU,boxes,countries,hufir,mark,ptlab', on
     assert pg.evaluate("[...document.querySelectorAll('#map text')].every(t => t.textContent !== 'MIN IFR')")
