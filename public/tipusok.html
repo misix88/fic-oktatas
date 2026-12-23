@@ -954,14 +954,18 @@ function foreign(f,k){var t=tn(f.replace(/\.[a-z]+$/i,'')),o=mlen(f,k),r=t;PHR.f
 function claim(f,k){var q=fkey(f);if(REG[q]&&REG[q]!==k)return false;REG[q]=k;return true}
 var BADF=/logo|\bmap\b|diagram|drawing|silhouette|3-?view|line ?art|\bplan\b|schem|wreck|crash|accident|model kit|scale model|\btoy\b|lego|stamp|poster|patch|insignia|roundel|chart|\.svg|seat ?map|memorial|simulat|render|x-plane|advert/i;
 function fname(u){try{return decodeURIComponent(String(u||'').split('/').pop()).replace(/_/g,' ').replace(/^File:/,'')}catch(e){return''}}
-function cSearch(p,k){return fetch('https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch='+encodeURIComponent('intitle:"'+p+'" filetype:bitmap')+'&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiextmetadatafilter=Artist|LicenseShortName&iiurlwidth=960&format=json&origin=*').then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(j){
+/* túl sok kérésnél (429) egyszer, a kért várakozás után újrapróbálja */
+function cFetch(u,n){return fetch(u).then(function(r){if(r.status===429&&!n){var w=Math.min(20,+r.headers.get('retry-after')||5);return new Promise(function(ok){setTimeout(ok,w*1000)}).then(function(){return cFetch(u,1)})}if(!r.ok)throw 0;return r.json()})}
+function cSearch(p,k){return cFetch('https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch='+encodeURIComponent('intitle:"'+p+'" filetype:bitmap')+'&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiextmetadatafilter=Artist|LicenseShortName&iiurlwidth=960&format=json&origin=*').then(function(j){
  var P=j&&j.query&&j.query.pages||{};return Object.keys(P).map(function(i){return P[i]}).sort(function(a,b){return(a.index||0)-(b.index||0)}).map(function(g){var ii=g.imageinfo&&g.imageinfo[0],f=String(g.title||'').replace(/^File:/,'');if(!ii||!/jpe?g/i.test(ii.mime||'')||ii.width<800||ii.width<ii.height*.8||BADF.test(f)||!mlen(f,k)||foreign(f,k))return null;var m=ii.extmetadata||{};
   return{f:f,u:ii.thumburl||ii.url,a:stripH(m.Artist&&m.Artist.value).slice(0,80)||'ismeretlen szerző',l:stripH(m.LicenseShortName&&m.LicenseShortName.value)||'',d:ii.descriptionurl||''}}).filter(Boolean)})}
 var GMAX=8;
 function lead(x){if(!x.wp||FST[x.wp]!==x.k)return Promise.resolve(null);return getImg(x).then(function(r){if(!r||!r.u)return null;var f=fname(r.d);if(f&&(foreign(f,x.k)||!claim(f,x.k)))return null;return{f:f,u:r.u,s:r.s,a:r.a,l:r.l,d:r.d,w:1}})}
 /* teljes galéria: a keresőszavak sorrendjében, legfeljebb GMAX kép */
 function getGal(x){var c=GAL[x.k];if(c&&Date.now()-c.t<2592e6)return Promise.resolve(c.a);if(GQ[x.k])return GQ[x.k];var bad=0;
- GQ[x.k]=Promise.all([lead(x)].concat((X.Q[x.k]||[]).map(function(p){return cSearch(p,x.k).catch(function(){bad=1;return[]})}))).then(function(R){var a=[],own={};
+ var R=[null],n=0;
+ /* egymás után, és csak addig, amíg nincs elég kép: a Commons kéréskorlátja miatt */
+ GQ[x.k]=(X.Q[x.k]||[]).reduce(function(c,p){return c.then(function(){if(n>=GMAX+2)return;return cSearch(p,x.k).catch(function(){bad=1;return[]}).then(function(l){R.push(l);n+=l.length})})},lead(x).then(function(r){R[0]=r;if(r)n++})).then(function(){var a=[],own={};
   (R[0]?[R[0]]:[]).concat.apply(x.k==='A33F'||!R[0]?[]:[R[0]],R.slice(1)).forEach(function(r){if(!r||a.length>=GMAX)return;var q=fkey(r.f||r.u);if(own[q]||(r.f&&!claim(r.f,x.k)))return;own[q]=1;a.push(r)});
   if(a.length||!bad){GAL[x.k]={t:bad?Date.now()-2592e6+6e5:Date.now(),a:a};saveGal()}delete GQ[x.k];return a});return GQ[x.k]}
 function getOne(x){var c=GAL[x.k];if(c&&c.a[0])return Promise.resolve(c.a[0]);return lead(x).then(function(r){return r||getGal(x).then(function(a){return a[0]||null})})}
