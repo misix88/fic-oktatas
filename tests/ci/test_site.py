@@ -605,11 +605,11 @@ def test_search_small_villages(browser):
 def test_type_reference(browser):
     pg, errs = open_page(browser, 'tipusok')
     n = pg.evaluate("document.querySelectorAll('.card').length")
-    assert n >= 65
+    assert n >= 400
     # a lajstromból számolt darabszámok megjelennek, a leggyakoribb típus elöl van
     assert pg.evaluate("__typ.BY.C172.ha") > 40
     assert pg.evaluate("__typ.BY.KA26.ha") >= 15
-    assert pg.evaluate("__typ.BY.GLID.ha") > 100
+    assert pg.evaluate("__typ.T.filter(x => x.c === 'gli').reduce((a, x) => a + x.ha, 0)") > 100
     first = pg.evaluate("document.querySelector('.card').dataset.k")
     assert first == 'A21N'  # a lajstrom leggyakoribb típusa (A321neo)
     assert pg.evaluate("__typ.BY.A21N.ha") > 50 and pg.evaluate("__typ.BY.MI8.ha") >= 2
@@ -661,10 +661,10 @@ def test_type_sort_and_military(browser):
     # irányváltás: a legkönnyebb elöl, az adat nélküliek a végén
     pg.click('#sd'); pg.wait_for_timeout(200)
     k = keys()
-    assert k[0] == 'PIAT' and pg.evaluate(f"__typ.BY['{k[-1]}'].mtow == null")
+    assert k[0] == 'KA6' and pg.evaluate(f"__typ.BY['{k[-1]}'].mtow == null")
     # a választás megmarad újratöltés után
     pg.reload(); pg.wait_for_timeout(1500)
-    assert pg.input_value('#so') == 'mtow' and keys()[0] == 'PIAT'
+    assert pg.input_value('#so') == 'mtow' and keys()[0] == 'KA6'
     # szöveges rendezés és WTC
     pg.select_option('#so', 'k'); pg.wait_for_timeout(200)
     assert pg.inner_text('#sd') == 'A → Z' and keys()[0] == 'A10'
@@ -673,21 +673,26 @@ def test_type_sort_and_military(browser):
     # katonai szűrő
     pg.click('#ml button[data-ml="mil"]'); pg.wait_for_timeout(200)
     k = keys()
-    assert {'SB39', 'C17', 'H60', 'EC45', 'Z42', 'F15'} <= set(k) and 'C172' not in k
+    assert {'SGCD', 'C17', 'H60', 'EC45', 'Z42', 'F15'} <= set(k) and 'C172' not in k
     assert pg.evaluate("__typ.T.filter(x => x.mil >= 1).length") == len(k)
-    assert 'MH14' in pg.inner_text('.card[data-k="SB39"] .sp').replace('\n', '').replace(' ', '')
+    assert 'MH14' in pg.inner_text('.card[data-k="SGCD"] .sp').replace('\n', '').replace(' ', '')
     pg.click('#ml button[data-ml="civ"]'); pg.wait_for_timeout(200)
     k = keys()
-    assert 'SB39' not in k and 'EC45' in k and 'C172' in k
-    # ellenőrizetlen jelölő nem jelenik meg FPL-jelölőként
+    assert 'SGCD' not in k and 'EC45' in k and 'C172' in k
+    # minden adatlapon érvényes ICAO-jelölő áll (Doc 8643); a megváltozott jelölő régi alakjával is megtalálható
     pg.click('#ml button[data-ml="all"]'); pg.wait_for_timeout(200)
-    pg.click('.card[data-k="C390"]'); pg.wait_for_timeout(300)
+    bad = pg.evaluate("""(async () => { const D = (await (await fetch('doc8643.json')).json()).t; return __typ.T.filter(x => !D[x.dk || x.k] && !['BALL', 'GLID', 'ULAC', 'GYRO', 'SHIP'].includes(x.dk || x.k) && !x.nv).map(x => x.k); })()""")
+    assert bad == [], bad
+    assert pg.evaluate("__typ.T.filter(x => x.nv).map(x => x.k).sort().join()") == 'A225,CONC,SR71'
+    pg.fill('#q', 'C390'); pg.dispatch_event('#q', 'input'); pg.wait_for_timeout(200)
+    assert keys() == ['E390']
+    pg.click('.card[data-k="E390"]'); pg.wait_for_timeout(300)
     t = pg.inner_text('#dd')
-    assert 'ellenőrizendő' in t and 'C390/M' not in t and 'C390?' in pg.inner_text('#ddh') and 'Katonai üzemeltetés' in t
-    pg.click('#dd [data-x]')
-    pg.click('.card[data-k="SB39"]'); pg.wait_for_timeout(300)
+    assert 'E390/M' in t and 'korábbi jelölő: C390' in t and 'Katonai üzemeltetés' in t
+    pg.click('#dd [data-x]'); pg.fill('#q', ''); pg.dispatch_event('#q', 'input'); pg.wait_for_timeout(200)
+    pg.click('.card[data-k="SGCD"]'); pg.wait_for_timeout(300)
     t = pg.inner_text('#dd')
-    assert 'SB39/M' in t and 'Kecskemét' in t and 'polgári lajstromban nem szerepel' in t and 'SERA' in t
+    assert 'SGCD/M' in t and 'Kecskemét' in t and 'polgári lajstromban nem szerepel' in t and 'SERA' in t
     assert not errs, errs
 
 
@@ -699,14 +704,14 @@ def test_type_performance_marks(browser):
     assert mt('A320') == ['mt s s5:5', 'mt r r5:5']
     assert mt('PZ01') == ['mt s s1:1', 'mt r r1:1']
     assert mt('KA26') == ['mt s s1:1u', 'mt r:0']      # csak max. sebesség ismert: csíkozott
-    assert mt('SB39')[0] == 'mt s s5:5'                 # M2 max. sebesség
+    assert mt('SGCD')[0] == 'mt s s5:5'                 # M2 max. sebesség
     assert mt('F15') == ['mt s s5:5', 'mt r r5:5']       # F-15E: M2,5+, 8000 ft/min
     assert mt('DC6') == ['mt s s4:4', 'mt r r3:3'] and mt('B2')[0] == 'mt s s5:5'
     # F-15EX: saját kártya, de az ICAO-jelölő F15; L-39: WTC L (Doc 8643)
     assert pg.inner_text('.card[data-k="F15X"] .ic').replace('\n', '').startswith('F15/M')
     assert pg.inner_text('.card[data-k="L39"] .ic').replace('\n', '').startswith('L39/L')
     assert pg.evaluate("document.querySelectorAll('.card[data-k=\"GLID\"] .pf').length") == 0
-    assert 'nincs adat' in pg.inner_text('.card[data-k="SB39"] .pf')
+    assert 'nincs adat' in pg.inner_text('.card[data-k="SGCD"] .pf')
     # skála a lista fölött és a jelmagyarázatban
     assert pg.evaluate("document.querySelectorAll('#pkey .st i').length") == 10
     assert pg.evaluate("document.querySelectorAll('#pleg .pscale tr').length") == 5
@@ -2285,3 +2290,80 @@ def test_webkit_deep_zoom_not_torn(browser):
             im = Image.open(io.BytesIO(pg.locator('#map').screenshot())).convert('RGB').resize((60, 40)); n = sum(1 for x in range(60) for y in range(40) if min(im.getpixel((x, y))) > 252)
             assert n < 60, (w, n)
     finally: wk.close()
+
+
+def commons_mock(pg):
+    """A Wikimedia Commons keresőjének helyettesítése: minden kifejezésre több kép, köztük nem fotó és más típus képe is"""
+    import json
+    from urllib.parse import urlparse, parse_qs
+    def api(r):
+        m = re.search(r'intitle:"([^"]+)"', parse_qs(urlparse(r.request.url).query).get('gsrsearch', [''])[0]); ph = m.group(1) if m else 'x'; P = {}
+        for i, t in enumerate([ph + ' in flight 1.jpg', ph + ' in flight 1 (cropped).jpg', ph + ' landing 2.jpg', ph + ' logo.jpg', ph + ' and F-16 Fighting Falcon formation.jpg', ph + ' parked 3.jpg', 'Something else.jpg', ph + ' crash site.jpg']):
+            P[str(i)] = {'title': 'File:' + t, 'index': i, 'imageinfo': [{'url': 'https://upload.wikimedia.org/' + t, 'thumburl': 'https://upload.wikimedia.org/960px-' + t, 'width': 2000, 'height': 1300, 'mime': 'image/jpeg', 'descriptionurl': 'https://commons.wikimedia.org/wiki/File:' + t.replace(' ', '_'), 'extmetadata': {'Artist': {'value': '<b>Teszt Elek</b>'}, 'LicenseShortName': {'value': 'CC BY-SA 4.0'}}}]}
+        r.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps({'query': {'pages': P}}))
+    pg.route(re.compile(r'wikipedia\.org|upload\.wikimedia'), lambda r: r.fulfill(status=404, body=''))
+    pg.route(re.compile(r'commons\.wikimedia\.org/w/api'), api)
+
+
+def test_type_visibility_wording(browser):
+    """A kilátás leírása a pilótafülkéhez igazodik: vadászgépnél, utasszállítónál nem a szárnyelrendezésből következtet"""
+    pg, errs = open_page(browser, 'tipusok')
+    V = pg.evaluate("__typ.T.map(x => ({k: x.k, d: x.d || '', m: x.mtow || 0, mil: x.mil, c: x.c, v: __typ.vis(x)}))")
+    assert not [x['k'] for x in V if not x['v'] and x['k'] != 'ULAC']
+    big = [x['k'] for x in V if (x['d'][2:3] == 'J' or x['m'] > 5700) and 'kisgép' in x['v']]
+    assert big == [], big
+    f = {x['k']: x['v'] for x in V}
+    for k in ('F15', 'F16', 'SGCD', 'EUFI', 'SU27', 'F22'):
+        assert 'Buborékkabin' in f[k], (k, f[k])
+    assert 'Nincs pilóta' in f['Q9'] and 'Zárt pilótafülke' in f['A33F'] and 'lefelé jó' in f['C172'] and 'Vitorlázó' in f['GOBE']
+    assert not errs, errs
+
+
+def test_type_gallery_no_duplicates(browser):
+    """Gépenként több kép, de egy kép csak egyszer és csak egy típusnál; a logó, a roncs és a más típust mutató kép kimarad"""
+    pg, errs = open_page(browser, 'tipusok'); commons_mock(pg); pg.evaluate("localStorage.removeItem('typGal')"); pg.reload(); pg.wait_for_selector('.card')
+    R = pg.evaluate("""(async () => { const o = {}; for (const k of ['A33F', 'A332', 'A333', 'F15', 'F15X', 'F16', 'SU26', 'SU29', 'LI2', 'DC3', 'B738', 'B38M', 'C172', 'ME09', 'FW90', 'ME62', 'GOBE']) o[k] = (await __typ.gal(__typ.BY[k])).map(r => r.f); return o; })()""")
+    allf = [f.replace(' (cropped)', '') for v in R.values() for f in v]
+    assert len(allf) == len(set(allf)), sorted(f for f in set(allf) if allf.count(f) > 1)
+    for k, v in R.items():
+        assert 2 <= len(v) <= 8, (k, v)
+        assert not [f for f in v if 'logo' in f or 'crash' in f or 'Something' in f or (k != 'F16' and 'F-16' in f)], (k, v)
+    assert R['A33F'][0].startswith('HA-LHU') and sum(f.startswith('HA-LHU') for f in R['A33F']) >= 2
+    # adatlap: nagy kép, léptetés, bélyegképek, szerző és licenc
+    pg.evaluate("location.hash = ''"); pg.fill('#q', 'HA-LHU A330-200F'.split()[1]); pg.dispatch_event('#q', 'input'); pg.wait_for_timeout(200)
+    pg.click('.card[data-k="A33F"]'); pg.wait_for_selector('#ddt button')
+    assert pg.locator('#ddt button').count() == len(R['A33F']) and pg.inner_text('#ddp .gc').startswith('1 / ')
+    pg.click('#ddp .gb.n'); assert pg.inner_text('#ddp .gc').startswith('2 / ')
+    assert 'Teszt Elek' in pg.inner_text('#ddcap') and 'CC BY-SA' in pg.inner_text('#ddcap')
+    assert [e for e in errs if 'Failed' not in e] == [], errs
+
+
+def test_type_speeds_prices_facts(browser):
+    """Fel- és leszállási sebességek, vételár és érdekességek forrással; vitorlázó és műrepülő szűrő; teljes ICAO-jegyzék a keresőben; telefonon nem lóg ki"""
+    pg, errs = open_page(browser, 'tipusok')
+    def sheet(k):
+        pg.evaluate("k => document.querySelector('.card[data-k=\"' + k + '\"]').click()", k); pg.wait_for_timeout(250); t = pg.inner_text('#dd')
+        L = pg.evaluate("[...document.querySelectorAll('#dd .fct a')].map(a => a.href)"); pg.click('#dd [data-x]'); return t, L
+    t, _ = sheet('A320'); assert 'V2' in t and '145 kt' in t and 'Megközelítési sebesség' in t and 'SKYbrary' in t and 'Megközelítési kategória' in t and 'millió USD' in t
+    t, _ = sheet('C172'); assert 'Vy' in t and 'Vx' in t and '74 kt' in t
+    t, L = sheet('ME09'); assert 'Érdekességek' in t and 'Hartmann' in t and 'győri' in t and L and all(u.startswith('http') for u in L)
+    t, _ = sheet('GOBE'); assert 'GLID' in t and 'GLID/L' not in t and 'siklószám' in t.lower() and 'TYP/' in t
+    t, _ = sheet('LI2'); assert 'DC3/M' in t and 'HA-LIX' in t
+    for sel, need in (('gli', {'GOBE', 'PIRT', 'BLAN'}), ('aer', {'SU26', 'E300', 'YK55', 'Z50', 'YK52'})):
+        pg.click(f'#fl button[data-c="{sel}"]'); pg.wait_for_timeout(200)
+        ks = set(pg.evaluate("[...document.querySelectorAll('.card')].map(c => c.dataset.k)")); assert need <= ks and 'A320' not in ks, need - ks
+    pg.click('#fl button[data-c="all"]')
+    pg.fill('#q', 'maule'); pg.dispatch_event('#q', 'input'); pg.wait_for_selector('#d86 .d8 div')
+    assert 'M7/L' in pg.inner_text('#d86') and 'Doc 8643' in pg.inner_text('#d86')
+    pg.fill('#q', ''); pg.dispatch_event('#q', 'input'); pg.wait_for_timeout(200); assert pg.locator('#d86 .d8').count() == 0
+    # összehasonlítás új sorai
+    pg.evaluate("__typ.tog('A320', true); __typ.tog('C172', true); __typ.openC()"); pg.wait_for_timeout(200)
+    t = pg.inner_text('#dcb'); assert 'Megközelítés' in t and 'Vételár' in t and 'Első repülés' in t
+    pg.evaluate("document.getElementById('dc').close()")
+    # telefon, képekkel együtt
+    commons_mock(pg); pg.set_viewport_size({'width': 360, 'height': 740}); pg.wait_for_timeout(200)
+    for k in ('A33F', 'ME09', 'GOBE', 'SGCD'):
+        pg.evaluate("k => document.querySelector('.card[data-k=\"' + k + '\"]').click()", k); pg.wait_for_selector('#ddt button')
+        w = pg.evaluate("(() => { const b = document.getElementById('ddb'); return [b.scrollWidth - b.clientWidth, document.documentElement.scrollWidth - innerWidth]; })()"); assert max(w) <= 1, (k, w)
+        pg.click('#dd [data-x]')
+    assert not errs, errs

@@ -1764,7 +1764,7 @@ function searchQ(q){
 var GX = { ty:null, lj:null, tyL:0, ljL:0 };
 function gxRefresh(){ var qi = document.getElementById('q'); if (qi && qi.value.trim()) qi.dispatchEvent(new Event('input')); }
 function gxLoad(){
-  if (!GX.tyL) { GX.tyL = 1; fetch('tipusok').then(function(r){ return r.text(); }).then(function(t){ var a = [], re = /^\s*\{k:'([^']+)'.*?,n:'([^']*)'(?:,m:'([^']*)')?/gm, m; while ((m = re.exec(t))) a.push({ k:m[1], n:m[2], m:m[3] || '', s:nrm(m[1]+' '+m[2]+' '+(m[3] || '')) }); GX.ty = a; gxRefresh(); }).catch(function(){ GX.tyL = 0; }); }
+  if (!GX.tyL) { GX.tyL = 1; fetch('tipusok').then(function(r){ return r.text(); }).then(function(t){ var a = [], re = /^\s*\{k:'([^']+)'.*?,n:'([^']*)'(?:,m:'([^']*)')?/gm, m; while ((m = re.exec(t))) a.push({ k:m[1], n:m[2], m:m[3] || '', s:nrm(m[1]+' '+m[2]+' '+(m[3] || '')+' '+((/old:'(\w+)'/.exec(m[0]) || [])[1] || '')) }); GX.ty = a; gxRefresh(); }).catch(function(){ GX.tyL = 0; }); }
   if (!GX.ljL) { GX.ljL = 1; fetch('lj.json').then(function(r){ return r.json(); }).then(function(j){ GX.lj = j.map(function(x){ return { r:x.r, t:x.t, rn:nrm(x.r).replace(/-/g, ''), tn:nrm(x.t) }; }); gxRefresh(); }).catch(function(){ GX.ljL = 0; }); }
 }
 function gxTab(tab, h, msg){
