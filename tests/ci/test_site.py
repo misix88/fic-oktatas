@@ -2136,3 +2136,67 @@ def test_3d_tap_shows_info(browser):
     pg.touchscreen.tap(o['x'] + 12, o['y'] + 60); pg.wait_for_function("!document.querySelector('#v3i.on')", timeout=20000)
     assert not errs, errs
     ctx.close()
+
+
+def test_data_window_on_touch(browser):
+    """Tableten és telefonon a Repterek, Frekvenciák, Lajstrom és Típusok külön, bezárható ablakban nyílik; minden menügombon van piktogram."""
+    for w, h in [(820, 1180), (1180, 820), (390, 844)]:
+        ctx, pg, errs = touch_page(browser, w, h)
+        pg.evaluate("window.__menuShow()"); pg.wait_for_timeout(300)
+        assert pg.evaluate("[...document.querySelectorAll('#qnav button, #tabs .areas button')].every(b => b.querySelector('svg') && b.textContent.trim())")
+        pane = lambda: pg.evaluate("(document.querySelector('.tabpane.on') || { dataset:{} }).dataset.i || ''")
+        p0, m0 = pane(), pg.evaluate("document.getElementById('sheet').getBoundingClientRect().width")
+        pg.locator('#qnav button[data-qn=ap]').tap()
+        pg.wait_for_function("(() => { const f = document.querySelector('#dw.on iframe.on'); return f && f.contentDocument && f.contentDocument.querySelector('.card'); })()", timeout=30000)
+        b = pg.locator('#dw iframe.on').bounding_box()
+        assert b['width'] >= min(w - 40, 1180) and b['height'] >= h - 110, (w, b)   # az ablak kitölti a képernyőt
+        assert pane() == p0 and abs(pg.evaluate("document.getElementById('sheet').getBoundingClientRect().width") - m0) < 1   # a menü és a térkép a helyén marad
+        for k, f in [('freq', 'frekvenciak'), ('lj', 'lajstrom'), ('typ', 'tipusok')]:       # váltás az ablakon belül; semmi nem lóg ki oldalra
+            pg.locator(f'#dw nav button[data-dw={k}]').tap()
+            pg.wait_for_function("(f => { const e = document.querySelector('#dw iframe.on'); return e.getAttribute('src') === f && e.contentDocument && e.contentDocument.querySelector('header h1') && e.contentDocument.querySelector('td, .card'); })('" + f + "')", timeout=30000)
+            pg.wait_for_timeout(300)
+            assert pg.evaluate("(d => d.scrollWidth - d.clientWidth)(document.querySelector('#dw iframe.on').contentDocument.documentElement)") <= 1, (w, k)
+        x = pg.locator('#dw .dwx'); xb = x.bounding_box()
+        assert xb['width'] >= 40 and xb['x'] + xb['width'] <= w
+        x.tap(); pg.wait_for_timeout(200)
+        assert not pg.is_visible('#dw') and pane() == p0
+        pg.locator('#tabs .areas button.area[data-a="1"]').tap(); pg.wait_for_timeout(300)     # az Adatok a Szektort nyitja, nem az ablakot
+        assert not pg.is_visible('#dw') and pg.is_visible('#secHost')
+        assert not errs, errs
+        ctx.close()
+
+
+def test_data_window_links_and_start(browser):
+    """Keresésből és a frekvencialistából is az ablakban nyílik az adatlap; indításkor nem ugrik fel; PC-n marad a menübe ágyazott lista."""
+    ctx, pg, errs = touch_page(browser, 820, 1180)
+    pg.evaluate("window.__showTabN('freq')")
+    pg.wait_for_function("(() => { const f = document.querySelector('#dw.on iframe.on'); return f && f.contentDocument && f.contentDocument.querySelector('a[href=\"repterek#LHBP\"]'); })()", timeout=30000)
+    pg.evaluate("document.querySelector('#dw iframe.on').contentDocument.querySelector('a[href=\"repterek#LHBP\"]').click()")
+    pg.wait_for_function("(() => { const f = document.querySelector('#dw iframe.on'), d = f && f.contentDocument && f.contentDocument.querySelector('dialog[open]'); return d && d.innerText.includes('LHBP') && document.querySelector('#dw nav .on').dataset.dw === 'ap'; })()", timeout=30000)
+    pg.evaluate("document.querySelector('#dw iframe.on').contentDocument.querySelector('dialog[open]').close()")
+    pg.locator('#dw .dwx').tap()
+    pg.evaluate("localStorage.setItem('ficTab', 'ap'); localStorage.setItem('ficAreaT1', 'typ')"); pg.reload(); pg.wait_for_selector('#qnav button'); pg.wait_for_timeout(1500)
+    assert not pg.is_visible('#dw')
+    assert not errs, errs
+    ctx.close()
+    pg, errs = open_page(browser)
+    pg.click('#qnav button[data-qn=typ]'); pg.wait_for_selector('.tabpane.on iframe.tabfr[src=tipusok]')
+    assert pg.locator('#dw.on').count() == 0
+    assert not errs, errs
+
+
+def test_weather_switch_always_shows_radar(browser):
+    """Az Időjárás gomb bekapcsolásakor a radarkép mindig bekapcsol, akkor is, ha legutóbb külön ki volt kapcsolva."""
+    ctx, pg, errs = touch_page(browser, 820, 1180)
+    pg.locator('#tabs .areas button.area[data-a="0"]').tap(); pg.wait_for_selector('#bigL button[data-big=wx]')
+    lay = lambda: pg.evaluate("['wxRad','wxCat','wxWind','wxTxt','wxCld3'].filter(k => window.__cf.st.layers[k])")
+    b = pg.locator('#bigL button[data-big=wx]')
+    assert lay() == []
+    b.tap(); pg.wait_for_timeout(300)
+    assert lay() == ['wxRad', 'wxCat', 'wxWind']
+    pg.evaluate("document.querySelector('#bigL button[data-bigm=wx]').click()"); pg.locator('#bigS input[data-k=wxRad]').evaluate("e => e.click()"); pg.keyboard.press('Escape')
+    assert lay() == ['wxCat', 'wxWind']      # külön kikapcsolható
+    b.tap(); pg.wait_for_timeout(200); assert lay() == []
+    b.tap(); pg.wait_for_timeout(200); assert lay() == ['wxRad', 'wxCat', 'wxWind']   # a gombbal együtt mindig visszajön
+    assert not errs, errs
+    ctx.close()

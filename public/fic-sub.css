@@ -67,3 +67,9 @@ html.fsub h3{text-transform:none;letter-spacing:0;font-size:14px;font-weight:600
 html.emb header{padding-top:10px}
 @media (prefers-reduced-motion: reduce){html.fsub button{transition:none}}
 html.emb h1 .cd{display:none}html.emb h1{font-size:15px;margin-bottom:8px}html.emb header{box-shadow:none}
+/* kis képernyőn a szűrők egy sorban, vízszintesen görgethetők, és a fejléc a listával együtt elgördül */
+@media (max-width:600px){html.fsub .chips,html.fsub #ch{flex-wrap:nowrap;overflow-x:auto;max-width:100%;min-width:0;flex:1 1 100%;padding-bottom:2px;-webkit-overflow-scrolling:touch;scrollbar-width:none}html.fsub .chips button,html.fsub #ch button{white-space:nowrap;flex:0 0 auto}}
+@media (max-width:600px),(max-height:520px){html.fsub header{position:static}html.fsub th,html.fsub .ic{white-space:normal}html.fsub td.ic{overflow-wrap:normal}html.fsub .sort{min-width:0;max-width:100%}html.fsub .sort select{width:0}html.fsub .sort button{flex:0 0 auto}}
+/* táblázatok: a hosszú szó tördelődik, így egy oszlop sem lóg ki az ablakból; a rögzített oszlopfejléc pontosan a lapfejléc alá kerül */
+html.fsub th{top:var(--hh,96px)}
+@media (max-width:1000px){html.fsub td{overflow-wrap:anywhere}html.fsub th,html.fsub td{padding-left:7px;padding-right:7px}}
