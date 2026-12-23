@@ -258,6 +258,28 @@ def test_route_planner(browser):
     assert not errs, errs
 
 
+def test_route_planner_never_stays_on(browser):
+    pg, errs = open_page(browser)
+    on = lambda: pg.evaluate("[RT.on, RT.pts.length, !!document.getElementById('rtChip')]")
+    pg.evaluate("__showTabN('route')"); pg.wait_for_timeout(200)
+    assert on() == [True, 0, True]
+    pg.evaluate("__showTabN('map')"); pg.wait_for_timeout(200)          # üres tervvel a fül elhagyása kikapcsolja
+    assert on() == [False, 0, False]
+    assert pg.evaluate("localStorage.getItem('ficTab')") == 'map'
+    pg.evaluate("__showTabN('route')")
+    pg.fill('#rttx', 'N0100A030 LHBP DCT GYR'); pg.click('#rtgo'); pg.wait_for_timeout(400)
+    n = on()[1]
+    assert n >= 2
+    pg.evaluate("__showTabN('map')"); pg.wait_for_timeout(200)          # a kész útvonal látszik, de a koppintás nem rak le pontot
+    bb = pg.locator('#map').bounding_box()
+    pg.mouse.click(bb['x'] + bb['width'] * .55, bb['y'] + bb['height'] * .55); pg.wait_for_timeout(400)
+    assert on() == [True, n, True]
+    pg.evaluate("document.getElementById('rtOffB').click()"); pg.wait_for_timeout(200)
+    assert on() == [False, 0, False]
+    assert pg.evaluate("localStorage.getItem('ficTab')") == 'map'
+    assert not errs, errs
+
+
 def test_subpages(browser):
     pg, errs = open_page(browser, 'repterek')
     chips = pg.evaluate("[...document.querySelectorAll('#fl button')].map(b => b.textContent).join('|')")
