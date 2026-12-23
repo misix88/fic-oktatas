@@ -705,13 +705,13 @@ def test_type_performance_marks(browser):
     assert mt('PZ01') == ['mt s s1:1', 'mt r r1:1']
     assert mt('KA26') == ['mt s s1:1u', 'mt r:0']      # csak max. sebesség ismert: csíkozott
     assert mt('SGCD')[0] == 'mt s s5:5'                 # M2 max. sebesség
-    assert mt('F15') == ['mt s s5:5', 'mt r r5:5']       # F-15E: M2,5+, 8000 ft/min
+    assert mt('F15') == ['mt s s5:5', 'mt r r5:5']       # F-15E: M2,5, 50 000 ft/min
     assert mt('DC6') == ['mt s s4:4', 'mt r r3:3'] and mt('B2')[0] == 'mt s s5:5'
     # F-15EX: saját kártya, de az ICAO-jelölő F15; L-39: WTC L (Doc 8643)
     assert pg.inner_text('.card[data-k="F15X"] .ic').replace('\n', '').startswith('F15/M')
     assert pg.inner_text('.card[data-k="L39"] .ic').replace('\n', '').startswith('L39/L')
     assert pg.evaluate("document.querySelectorAll('.card[data-k=\"GLID\"] .pf').length") == 0
-    assert 'nincs adat' in pg.inner_text('.card[data-k="SGCD"] .pf')
+    assert '1100 kt (M2)' in pg.inner_text('.card[data-k="SGCD"] .pf')
     # skála a lista fölött és a jelmagyarázatban
     assert pg.evaluate("document.querySelectorAll('#pkey .st i').length") == 10
     assert pg.evaluate("document.querySelectorAll('#pleg .pscale tr').length") == 5
@@ -2339,6 +2339,32 @@ def test_type_gallery_no_duplicates(browser):
     assert 'WW apukája repüli.' in pg.inner_text('#dd .fct') and 'undefined' not in pg.inner_text('#dd')
     assert 'Teszt Elek' in pg.inner_text('#ddcap') and 'CC BY-SA' in pg.inner_text('#ddcap')
     assert [e for e in errs if 'Failed' not in e] == [], errs
+
+
+def test_type_speed_order_and_labels(browser):
+    # valós sorrend: a legnagyobb sebesség szerint a vadászgépek elöl, az F-117 a szuperszonikus gépek mögött
+    pg, errs = open_page(browser, 'tipusok')
+    val = lambda: pg.evaluate("Object.fromEntries(__typ.T.map(x => [x.k, [x.mx, x.vm, x.tas || 0, x.roc || 0, x.rocN || '']]))")
+    v = val()
+    order = lambda so: (pg.select_option('#so', so), pg.wait_for_timeout(300), pg.evaluate("[...document.querySelectorAll('.card')].map(c => c.dataset.k)"))[2]
+    mx = order('mx')
+    assert mx[0] == 'SR71' and mx.index('F15') < mx.index('F16') < mx.index('SGCD') < mx.index('F117') < mx.index('B744'), mx[:40]
+    assert [v[k][0] for k in mx if v[k][0]] == sorted((x[0] for x in v.values() if x[0]), reverse=True)
+    assert 'max. 1434 kt (M2,5)' in pg.inner_text('.card[data-k="F15"] .pf') and 'utazó 490 kt' in pg.inner_text('.card[data-k="B744"] .pf')
+    ta = order('tas')
+    assert ta[0] == 'CONC' and ta.index('F15') < ta.index('B744') and ta.index('F117') > 200, ta[:20]
+    # az ATC-tervezési érték nem kerülhet a vadászgépekhez, és az utazósebesség nem lehet nagyobb a legnagyobbnál
+    bad = pg.evaluate("__typ.T.filter(x => (x.vm && x.tas > x.vm) || (x.vmx && !x.vm) || (x.mil === 1 && /7340/.test(x.rocN || ''))).map(x => x.k)")
+    assert not bad, bad
+    assert min(v[k][3] for k in ('F15', 'F15X', 'F16', 'SGCD', 'EUFI', 'F18H', 'MG29', 'RFAL', 'SU27')) >= 50000
+    # feliratok: maximális magasság; LE = motorteljesítmény, kN = tolóerő
+    assert 'Plafon' not in pg.content() and 'Maximális magasság' in pg.inner_text('#so')
+    e = lambda k: pg.evaluate("k => __typ.engR(__typ.BY[k]).map(q => q[0])", k)
+    assert e('F15') == ['Hajtómű', 'Tolóerő'] and e('C152') == ['Motor', 'Motorteljesítmény'] and e('AT72')[0] == 'Hajtómű'
+    pg.evaluate("__typ.open('F15')"); pg.wait_for_timeout(300)
+    t = pg.inner_text('#ddb')
+    assert 'Tolóerő' in t and 'Maximális magasság' in t and 'Legnagyobb sebesség' in t and '1434 kt' in t
+    assert not errs, errs
 
 
 def test_type_speeds_prices_facts(browser):
