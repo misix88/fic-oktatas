@@ -29,7 +29,9 @@ jobs:
       - name: Playwright telepítése
         run: |
           pip install pytest playwright pillow
-          python -m playwright install --with-deps chromium webkit
+          python -m playwright install --with-deps chromium
+          # Safari-motor a nagyítási teszthez; ha a letöltés elakad, a teszt kimarad, a többi fut
+          timeout 240 python -m playwright install --with-deps webkit || echo 'A WebKit telepítése nem sikerült.'
 
       - name: Helyi szerver
         run: |

@@ -3351,8 +3351,10 @@ function makeDrag(el, key, ok){
   addEventListener('resize', clamp); addEventListener('orientationchange', function(){ setTimeout(clamp, 300); }); setTimeout(clamp, 0); setTimeout(clamp, 1500); el.__clamp = clamp;
 }
 
+/* papírméretű állandó (jel, eltolás) felső korlátja a képernyőn: mély nagyításnál se legyen px képpontnál (1000 px széles térképen) nagyobb */
+function dzk(v, px){ return PRN || !st.view ? v : Math.min(v, st.view[2]*px/1000); }
 function dlabel(key, x, y, lines, size, opts){
-  var p = st.layout[key] || [x, y], w = Math.max.apply(0, lines.map(function(l){ return l.length; }))*0.5*size + 0.02, h = lines.length*size*1.1 + 0.01;
+  var p = st.layout[key] || [x, y], w = Math.max.apply(0, lines.map(function(l){ return l.length; }))*0.5*size + dzk(0.02, 14), h = lines.length*size*1.1 + dzk(0.01, 8);
   return '<g class="dl">' + textLines(sx(p[0]), sy(p[1]), lines, size, opts)
     + '<rect class="dlab" data-k="'+esc(key)+'" data-x="'+f(x)+'" data-y="'+f(y)+'" x="'+f(sx(p[0])-w/2)+'" y="'+f(sy(p[1])-h/2)+'" width="'+f(w)+'" height="'+f(h)+'" fill="transparent" style="cursor:'+(LABD?'move':'default')+';pointer-events:'+(st.drag?'all':'none')+'"/></g>';
 }
@@ -3365,7 +3367,7 @@ function textLines(x, y, lines, size, opts){
   return out + '</text>';
 }
 function marker(p, c){
-  var x = sx(p.x), y = sy(p.y), r = PM ? pmR() : PRN || !st.view ? 0.026 : Math.min(0.026, st.view[2]*0.013), t; /* mély nagyításnál a jel a képernyőn legfeljebb kb. 14 px sugarú */
+  var x = sx(p.x), y = sy(p.y), r = PM ? pmR() : dzk(0.026, 13), t; /* mély nagyításnál a jel a képernyőn legfeljebb kb. 14 px sugarú */
   if(p.role==='E') t = 'M'+f(x-r)+','+f(y-r*0.8)+'L'+f(x+r)+','+f(y-r*0.8)+'L'+f(x)+','+f(y+r)+'Z';
   else if(p.role==='X') t = 'M'+f(x-r)+','+f(y+r*0.8)+'L'+f(x+r)+','+f(y+r*0.8)+'L'+f(x)+','+f(y-r)+'Z';
   else if(p.role==='EX') t = 'M'+f(x)+','+f(y-r*1.1)+'L'+f(x+r*1.1)+','+f(y)+'L'+f(x)+','+f(y+r*1.1)+'L'+f(x-r*1.1)+','+f(y)+'Z';
@@ -4300,7 +4302,7 @@ function render(){ try { atTick(); } catch(x){} if (!PRN && pmWant() !== PM) fit
       if (ax < e[0] || ax > e[1] || ay < e[2] || ay > e[3]) return;
       ao.push('<g class="apt"><title>'+esc(a.i+' – '+a.n)+'</title><circle cx="'+f(ax)+'" cy="'+f(sy(ay))+'" r="'+f(r)+'" fill="'+(big?'#fff':'#f4f4f4')+'" stroke="#222" stroke-width="'+f(0.6*PT)+'"/>'
         + (big ? '<path d="M'+f(ax-r*0.7)+' '+f(sy(ay))+'H'+f(ax+r*0.7)+'M'+f(ax)+' '+f(sy(ay)-r*0.7)+'V'+f(sy(ay)+r*0.7)+'" stroke="#222" stroke-width="'+f(0.6*PT)+'"/>' : '')
-        + textLines(ax+r+0.012, sy(ay)+0.004, [a.i], fs*st.townFs, {c:'#222', b:big?1:0, halo:1.4*PT, anchor:'start'}) + '</g>');
+        + textLines(ax+r+dzk(0.012, 8), sy(ay)+dzk(0.004, 3), [a.i], fs*st.townFs, {c:'#222', b:big?1:0, halo:1.4*PT, anchor:'start'}) + '</g>');
     });
     o.push('<g id="aptlayer">' + ao.join('') + '</g>');
   }
@@ -4308,12 +4310,12 @@ function render(){ try { atTick(); } catch(x){} if (!PRN && pmWant() !== PM) fit
     var fo = [], fpl = [], fsz2 = 3.7*PT*st.townFs, fr0 = ADF.slice().sort(function(a, b){ return (b.f.length ? 1 : 0) - (a.f.length ? 1 : 0) || (/^(LHBP|LHDC|LHNY|LHPP|LHPR|LHSM|LHUD|LHBC)$/.test(b.i) ? 1 : 0) - (/^(LHBP|LHDC|LHNY|LHPP|LHPR|LHSM|LHUD|LHBC)$/.test(a.i) ? 1 : 0); });
     fr0.forEach(function(a){
       if (a.x == null) return; var ax = a.x*D.KX, ay = a.y; if (ax < e[0] || ax > e[1] || ay < e[2] || ay > e[3]) return;
-      var has = a.f.length > 0, txt = has ? a.f.filter(function(q){ return !q.h; }).map(function(q){ return q.v+(q.r ? '*' : ''); }).join(' / ') : '', lab = (a.i || a.n.split(' ')[0]).slice(0, 4);
-      var w = (Math.max(txt.length, lab.length)*0.58)*fsz2, bx = [ax+0.02, sy(ay)-fsz2*1.9, ax+0.02+w, sy(ay)+fsz2*0.4], hit = false;
+      var d6 = dzk(0.006, 8), d20 = dzk(0.02, 14), has = a.f.length > 0, txt = has ? a.f.filter(function(q){ return !q.h; }).map(function(q){ return q.v+(q.r ? '*' : ''); }).join(' / ') : '', lab = (a.i || a.n.split(' ')[0]).slice(0, 4);
+      var w = (Math.max(txt.length, lab.length)*0.58)*fsz2, bx = [ax+d20, sy(ay)-fsz2*1.9, ax+d20+w, sy(ay)+fsz2*0.4], hit = false;
       for (var k = 0; k < fpl.length; k++) { var q2 = fpl[k]; if (bx[0] < q2[2] && bx[2] > q2[0] && bx[1] < q2[3] && bx[3] > q2[1]) { hit = true; break; } }
       var tip = esc((a.i ? a.i+' – ' : '')+a.n+': '+(has ? a.f.map(function(q){ return (q.s ? q.s+' ' : '')+q.v+' '+q.u+(q.r && !q.s ? ' (tartalék)' : ''); }).join(', ') : 'nincs közzétett frekvencia (NIL)'));
-      fo.push('<g class="adf"><title>'+tip+'</title><rect x="'+f(ax-0.006)+'" y="'+f(sy(ay)-0.006)+'" width="0.012" height="0.012" fill="'+(has ? '#0b6e99' : '#9aa5ae')+'" stroke="#fff" stroke-width="'+f(0.5*PT)+'" transform="rotate(45 '+f(ax)+' '+f(sy(ay))+')"/>'
-        + (hit ? '' : textLines(ax+0.02, sy(ay)-fsz2*0.55, has ? [lab, txt] : [lab], fsz2, { c:has ? '#0b4a6a' : '#6b7780', b:1, halo:1.4*PT, anchor:'start' })) + '</g>');
+      fo.push('<g class="adf"><title>'+tip+'</title><rect x="'+f(ax-d6)+'" y="'+f(sy(ay)-d6)+'" width="'+f(2*d6)+'" height="'+f(2*d6)+'" fill="'+(has ? '#0b6e99' : '#9aa5ae')+'" stroke="#fff" stroke-width="'+f(0.5*PT)+'" transform="rotate(45 '+f(ax)+' '+f(sy(ay))+')"/>'
+        + (hit ? '' : textLines(ax+d20, sy(ay)-fsz2*0.55, has ? [lab, txt] : [lab], fsz2, { c:has ? '#0b4a6a' : '#6b7780', b:1, halo:1.4*PT, anchor:'start' })) + '</g>');
       if (!hit) fpl.push(bx);
     });
     o.push('<g id="adflayer">' + fo.join('') + '</g>');

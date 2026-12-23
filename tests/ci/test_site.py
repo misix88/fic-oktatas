@@ -2240,55 +2240,53 @@ def test_weather_switch_always_shows_radar(browser):
     ctx.close()
 
 
-def test_deep_zoom_big_units_same_picture(browser):
-    """Safari: mély nagyításnál a rajz nagyobb egységben áll (BU); a képnek és a koppintásnak ugyanannak kell lennie, mint az eredeti egységgel"""
-    import io
-    from PIL import Image, ImageChops
-    buf = io.BytesIO(); im0 = Image.new('RGB', (256, 256), (150, 190, 220)); im0.paste((90, 120, 150), (20, 20, 120, 90)); im0.save(buf, 'PNG')
-    KX = 0.6794413042615165; views = [(19.2611, 47.4392, 2.0), (20.0908, 46.2469, .03), (19.2611, 47.4392, .004)]
-    shots = {}
+def test_deep_zoom_big_units_geometry(browser):
+    """Safari: mély nagyításnál a rajz nagyobb egységben áll (BU): a helyek, a koppintás és a visszaállás ugyanaz, mint az eredeti egységgel"""
+    KX = 0.6794413042615165; out = {}
     for big in ('0', '1'):
         cx = getattr(browser, 'b', browser).new_context(viewport={'width': 1200, 'height': 860}); cx.add_init_script("try { localStorage.setItem('ficBigU', '%s'); localStorage.setItem('ficNotice', JSON.stringify('2026-12')); localStorage.setItem('ficRole', JSON.stringify('fic')); } catch(e) {}" % big)
         pg = cx.new_page(); errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
-        pg.route(re.compile(r'arcgisonline|openstreetmap|opentopomap|newaydata'), lambda r: r.fulfill(status=200, content_type='image/png', body=buf.getvalue()))
-        pg.goto(BASE); pg.wait_for_function("window.__cf && window.__curView && document.querySelectorAll('#map text').length > 50")
-        pg.evaluate("(() => { const L = window.__cf.st.layers; Object.keys(L).forEach(k => { if (!/^(wx|trf|ofm|graph|vill|town|rail|spec)/.test(k)) L[k] = true; }); document.body.insertAdjacentHTML('beforeend', '<style>*{animation:none!important;transition:none!important}</style>'); })()")
-        shots[big] = []
-        for lon, lat, w in views:
-            pg.evaluate("([x, y, w]) => { const b = document.getElementById('map').getBoundingClientRect(), r = b.height/b.width; window.__setView([x-w/2, y-w*r/2, w, w*r]); }", [lon*KX, 49.9-lat, w])
-            pg.wait_for_timeout(450)
-            assert pg.evaluate("window.__bu.S") == (65536 if big == '1' else 1)
-            shots[big].append(Image.open(io.BytesIO(pg.locator('#map').screenshot())).convert('RGB'))
-        # képernyőpont → fok: a két módban azonos
-        q = pg.evaluate("(() => { const m = document.getElementById('map'), b = m.getBoundingClientRect(), p = m.createSVGPoint(); p.x = b.left + b.width/2; p.y = b.top + b.height/2; const q = p.matrixTransform(m.getScreenCTM().inverse()); return [q.x, q.y]; })()")
-        assert abs(q[0] - 19.2611*KX) < 1e-4 and abs(q[1] - (49.9-47.4392)) < 1e-4, q
-        # visszatérve az alapnézetre minden elem az eredeti egységében áll
+        pg.goto(BASE); pg.wait_for_function("window.__cf && window.__curView && document.querySelectorAll('#map text').length > 50"); pg.wait_for_timeout(500)
+        out[big] = []
+        for lon, lat, w in ((19.2611, 47.4392, 2.0), (20.0908, 46.2469, .03), (19.2611, 47.4392, .004)):
+            r = pg.evaluate("""([x, y, w]) => { const m = document.getElementById('map'), b = m.getBoundingClientRect(), r = b.height/b.width; window.__setView([x-w/2, y-w*r/2, w, w*r]);
+              return new Promise(R => setTimeout(() => { const p = m.createSVGPoint(); p.x = b.left + b.width/2; p.y = b.top + b.height/2; const q = p.matrixTransform(m.getScreenCTM().inverse());
+                R({ S: window.__bu.S, q: [q.x, q.y], e: [...m.querySelectorAll('text, path, rect, circle, line, polygon, svg')].filter(e => !e.closest('defs')).map(e => { const c = e.getBoundingClientRect(); return [e.localName, c.left, c.top, c.width, c.height]; }) }); }, 900)); }""", [lon*KX, 49.9-lat, w])
+            assert r['S'] == (65536 if big == '1' else 1) and abs(r['q'][0] - lon*KX) < 1e-4 and abs(r['q'][1] - (49.9-lat)) < 1e-4, r['q']
+            out[big].append(r['e'])
         pg.evaluate("window.__setView([9.0366, 0, 8.289, 5.6])"); pg.wait_for_timeout(500)
         assert pg.evaluate("window.__bu.S === 1 && document.querySelectorAll('#map [transform*=\"65536\"]').length === 0")
         assert not errs, errs; cx.close()
-    for i, (a, b) in enumerate(zip(shots['0'], shots['1'])):
-        d = ImageChops.difference(a, b).convert('L').point(lambda v: 255 if v > 60 else 0)
-        assert len(set(a.resize((60, 40)).get_flattened_data() if hasattr(a, 'get_flattened_data') else a.resize((60, 40)).getdata())) > 3
-        bad = d.histogram()[255]/(d.size[0]*d.size[1])
-        assert bad < 0.004, (i, views[i], round(bad, 4))
+    for a, b in zip(out['0'], out['1']):
+        assert len(a) == len(b) > 100
+        near = [(p, q) for p, q in zip(a, b) if p[1] < 1200 and p[1] + p[3] > 0 and p[2] < 860 and p[2] + p[4] > 0 and max(p[3], p[4]) < 5000]
+        bad = [(p, q) for p, q in near if p[0] != q[0] or max(abs(p[i]-q[i]) for i in range(1, 5)) > 2]
+        assert len(near) > 2 and not bad, bad[:3]
 
 
 def test_webkit_deep_zoom_not_torn(browser):
-    """A Safari motorja (WebKit) mély nagyításnál is a teljes képet rajzolja ki (korábban téglalapokban szétesett vagy eltűnt)"""
+    """A Safari motorja (WebKit) mély nagyításnál is a teljes képet rajzolja ki: képe egyezik a Chrome képével (korábban téglalapokban szétesett vagy eltűnt)"""
     import io
-    from PIL import Image
+    from PIL import Image, ImageChops
     from playwright.sync_api import Error
-    try: wk = getattr(browser, 'b', browser)._pw.webkit.launch()
+    B = getattr(browser, 'b', browser)
+    try: wk = B._pw.webkit.launch()
     except Error as e: pytest.skip('nincs WebKit ezen a gépen: ' + str(e)[:80])
+    buf = io.BytesIO(); im0 = Image.new('RGB', (512, 512), (150, 190, 220)); im0.paste((90, 120, 150), (40, 40, 240, 180)); im0.save(buf, 'PNG'); views = ((20.0908, 46.2469, .3), (18.98, 47.45, .02), (20.0908, 46.2469, .004)); shots = []
     try:
-        pg = wk.new_page(viewport={'width': 1200, 'height': 860}); pg.add_init_script("try { localStorage.setItem('ficNotice', JSON.stringify('2026-12')); localStorage.setItem('ficRole', JSON.stringify('fic')); } catch(e) {}"); pg.route(re.compile(r'arcgisonline|openstreetmap|opentopomap|newaydata'), lambda r: r.abort())
-        pg.goto(BASE); pg.wait_for_function("window.__cf && window.__curView && document.querySelectorAll('#map text').length > 50")
-        pg.evaluate("window.__cf.st.base = ''")
-        for w in (.3, .02, .004):
-            pg.evaluate("w => { const b = document.getElementById('map').getBoundingClientRect(), r = b.height/b.width; window.__setView([20.0908*0.6794413-w/2, 49.9-46.2469-w*r/2, w, w*r]); }", w); pg.wait_for_timeout(600)
-            assert pg.evaluate("window.__bu.S") == 65536
-            im = Image.open(io.BytesIO(pg.locator('#map').screenshot())).convert('RGB').resize((60, 40)); n = sum(1 for x in range(60) for y in range(40) if min(im.getpixel((x, y))) > 252)
-            assert n < 60, (w, n)
+        for br in (B, wk):
+            pg = br.new_page(viewport={'width': 1200, 'height': 860}); pg.add_init_script("try { localStorage.setItem('ficNotice', JSON.stringify('2026-12')); localStorage.setItem('ficRole', JSON.stringify('fic')); } catch(e) {}")
+            pg.route(re.compile(r'arcgisonline|openstreetmap|opentopomap'), lambda r: r.abort())
+            pg.route(re.compile(r'newaydata'), lambda r: r.fulfill(status=200, content_type='image/png', body=buf.getvalue()))
+            pg.goto(BASE); pg.wait_for_function("window.__cf && window.__curView && document.querySelectorAll('#map text').length > 50")
+            pg.evaluate("window.__cf.st.base = ''; window.__cf.st.layers.ofm = true"); L = []
+            for lon, lat, w in views:
+                pg.evaluate("([x, y, w]) => { const b = document.getElementById('map').getBoundingClientRect(), r = b.height/b.width; window.__setView([x-w/2, y-w*r/2, w, w*r]); }", [lon*0.6794413, 49.9-lat, w]); pg.wait_for_timeout(1200)
+                L.append(Image.open(io.BytesIO(pg.screenshot(clip=pg.locator('#map').bounding_box(), timeout=60000))).convert('RGB').resize((300, 200)))
+            shots.append(L)
+        for i, (a, b) in enumerate(zip(*shots)):
+            d = ImageChops.difference(a, b).convert('L').point(lambda v: 255 if v > 60 else 0); bad = d.histogram()[255]/60000
+            assert bad < 0.03, (views[i], round(bad, 4))
     finally: wk.close()
 
 
@@ -2366,4 +2364,16 @@ def test_type_speeds_prices_facts(browser):
         pg.evaluate("k => document.querySelector('.card[data-k=\"' + k + '\"]').click()", k); pg.wait_for_selector('#ddt button')
         w = pg.evaluate("(() => { const b = document.getElementById('ddb'); return [b.scrollWidth - b.clientWidth, document.documentElement.scrollWidth - innerWidth]; })()"); assert max(w) <= 1, (k, w)
         pg.click('#dd [data-x]')
+    assert not errs, errs
+
+
+def test_deep_zoom_symbols_stay_small(browser):
+    """Mély nagyításnál a pont- és reptérjelek nem nőnek a térkép fölé, a felirat a jel mellett marad"""
+    pg, errs = open_page(browser)
+    pg.evaluate("(() => { const s = window.__cf.st; s.layers.adf = s.layers.mark = s.layers.apt = s.layers.aptT = true; s.base = ''; })()")
+    for w in (.25, .03, .006):
+        r = pg.evaluate("""w => { const m = document.getElementById('map'), b = m.getBoundingClientRect(), r = b.height/b.width, x = 20.0908*0.6794413, y = 49.9 - 46.2469; window.__setView([x-w/2, y-w*r/2, w, w*r]);
+          return new Promise(R => setTimeout(() => { const g = [...m.querySelectorAll('g.adf')].filter(g => /LHUD/.test(g.textContent))[0], q = g.querySelector('rect').getBoundingClientRect(), t = g.querySelector('text');
+            R([q.width, t ? t.getBoundingClientRect().left - q.right : 0, Math.max(0, ...[...m.querySelectorAll('g.adf rect')].map(e => e.getBoundingClientRect().width))]); }, 500)); }""", w)
+        assert 4 < r[0] < 45 and r[2] < 45 and -5 < r[1] < 60, (w, r)
     assert not errs, errs
