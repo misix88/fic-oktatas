@@ -28,8 +28,8 @@ jobs:
 
       - name: Playwright telepítése
         run: |
-          pip install pytest playwright
-          python -m playwright install --with-deps chromium
+          pip install pytest playwright pillow
+          python -m playwright install --with-deps chromium webkit
 
       - name: Helyi szerver
         run: |
