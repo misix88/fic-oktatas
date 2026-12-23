@@ -661,10 +661,10 @@ def test_type_sort_and_military(browser):
     # irányváltás: a legkönnyebb elöl, az adat nélküliek a végén
     pg.click('#sd'); pg.wait_for_timeout(200)
     k = keys()
-    assert k[0] == 'KA6' and pg.evaluate(f"__typ.BY['{k[-1]}'].mtow == null")
+    assert k[0] == 'LSPZ' and pg.evaluate(f"__typ.BY['{k[-1]}'].mtow == null")
     # a választás megmarad újratöltés után
     pg.reload(); pg.wait_for_timeout(1500)
-    assert pg.input_value('#so') == 'mtow' and keys()[0] == 'KA6'
+    assert pg.input_value('#so') == 'mtow' and keys()[0] == 'LSPZ'
     # szöveges rendezés és WTC
     pg.select_option('#so', 'k'); pg.wait_for_timeout(200)
     assert pg.inner_text('#sd') == 'A → Z' and keys()[0] == 'A10'
@@ -2350,6 +2350,14 @@ def test_type_speeds_prices_facts(browser):
     t, _ = sheet('A320'); assert 'V2' in t and '145 kt' in t and 'Megközelítési sebesség' in t and 'SKYbrary' in t and 'Megközelítési kategória' in t and 'millió USD' in t
     t, _ = sheet('C172'); assert 'Vy' in t and 'Vx' in t and '74 kt' in t
     t, L = sheet('ME09'); assert 'Érdekességek' in t and 'Hartmann' in t and 'győri' in t and L and all(u.startswith('http') for u in L)
+    # hazai gépek a saját ICAO-jelölőjükkel, lajstromjelekkel
+    for k, d, reg in (('AFOX', 'AFOX/L', 'HA-ELB'), ('FUSI', 'FUSI/L', 'HA-XCP'), ('MT', 'MT/L', 'HA-GZB'), ('PISI', 'PISI/L', 'HA-TAM'), ('SG92', 'SG92/L', 'HA-YDH')):
+        t, _ = sheet(k); assert d in t and reg in t, k
+    t, _ = sheet('GERL'); assert 'ZZZZ' in t and 'HA-AAE' in t and '12 258 km' in t.replace('\u00a0', ' ') and '300 kt és fölötte' not in t
+    n = pg.evaluate("fetch('lj.json').then(r => r.json()).then(L => [L.length, __typ.T.reduce((s, x) => s + x.regs.length + (x.alt || []).reduce((q, a) => q + a.n, 0), 0)])"); assert n[0] - n[1] <= 25, n
+    # ha csak a max. sebesség ismert, a sebességjel ahhoz igazodik (nem lesz minden ilyen gép „különösen gyors”)
+    m = pg.evaluate("Object.fromEntries(['PZ04', 'SU31', 'F16', 'MG25'].map(k => { const c = document.querySelector('.card[data-k=\"' + k + '\"] .pf dd'); return [k, c.title]; }))")
+    assert '2/5' in m['PZ04'] and '3/5' in m['SU31'] and 'csak a max. sebesség ismert' in m['SU31'] and '5/5' in m['F16'] and '5/5' in m['MG25'], m
     # minden kiegészítő adat létező típushoz tartozik, és minden ár, érdekesség érvényes forrásra mutat
     bad = pg.evaluate("[...Object.entries(TYX.F).flatMap(([k, L]) => L.filter(q => !__typ.BY[k] || !'rwh'.includes(q[0]) || (q.length > 2 && !TYX.FS[q[2]])).map(() => k)), ...Object.entries(TYX.P).filter(([k, v]) => !__typ.BY[k] || !TYX.PS[v[2]]).map(x => x[0]), ...Object.keys(TYX.G).filter(k => !__typ.BY[k])]")
     assert bad == [], bad
@@ -2361,7 +2369,7 @@ def test_type_speeds_prices_facts(browser):
         ks = set(pg.evaluate("[...document.querySelectorAll('.card')].map(c => c.dataset.k)")); assert need <= ks and 'A320' not in ks, need - ks
     pg.click('#fl button[data-c="all"]')
     pg.fill('#q', 'maule'); pg.dispatch_event('#q', 'input'); pg.wait_for_selector('#d86 .d8 div')
-    assert 'M7/L' in pg.inner_text('#d86') and 'Doc 8643' in pg.inner_text('#d86')
+    assert 'M4/L' in pg.inner_text('#d86') and 'Doc 8643' in pg.inner_text('#d86')
     pg.fill('#q', ''); pg.dispatch_event('#q', 'input'); pg.wait_for_timeout(200); assert pg.locator('#d86 .d8').count() == 0
     # összehasonlítás új sorai
     pg.evaluate("__typ.tog('A320', true); __typ.tog('C172', true); __typ.openC()"); pg.wait_for_timeout(200)
