@@ -2350,6 +2350,10 @@ def test_type_speeds_prices_facts(browser):
     t, _ = sheet('A320'); assert 'V2' in t and '145 kt' in t and 'Megközelítési sebesség' in t and 'SKYbrary' in t and 'Megközelítési kategória' in t and 'millió USD' in t
     t, _ = sheet('C172'); assert 'Vy' in t and 'Vx' in t and '74 kt' in t
     t, L = sheet('ME09'); assert 'Érdekességek' in t and 'Hartmann' in t and 'győri' in t and L and all(u.startswith('http') for u in L)
+    # minden kiegészítő adat létező típushoz tartozik, és minden ár, érdekesség érvényes forrásra mutat
+    bad = pg.evaluate("[...Object.entries(TYX.F).flatMap(([k, L]) => L.filter(q => !__typ.BY[k] || !'rwh'.includes(q[0]) || (q.length > 2 && !TYX.FS[q[2]])).map(() => k)), ...Object.entries(TYX.P).filter(([k, v]) => !__typ.BY[k] || !TYX.PS[v[2]]).map(x => x[0]), ...Object.keys(TYX.G).filter(k => !__typ.BY[k])]")
+    assert bad == [], bad
+    t, _ = sheet('PC24'); assert '440 kt' in t and '3960 ft/min' in t and 'Wikipedia' in t and '12,2 millió USD' in t.replace('\u00a0', ' ')
     t, _ = sheet('GOBE'); assert 'GLID' in t and 'GLID/L' not in t and 'siklószám' in t.lower() and 'TYP/' in t
     t, _ = sheet('LI2'); assert 'DC3/M' in t and 'HA-LIX' in t
     for sel, need in (('gli', {'GOBE', 'PIRT', 'BLAN'}), ('aer', {'SU26', 'E300', 'YK55', 'Z50', 'YK52'})):
