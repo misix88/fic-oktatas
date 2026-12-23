@@ -2364,6 +2364,11 @@ def test_type_speed_order_and_labels(browser):
     pg.evaluate("__typ.open('F15')"); pg.wait_for_timeout(300)
     t = pg.inner_text('#ddb')
     assert 'Tolóerő' in t and 'Maximális magasság' in t and 'Legnagyobb sebesség' in t and '1434 kt' in t
+    # telefonon az összehasonlítás oszlopdiagramja a táblázat alatt van, és nem lóg ki
+    pg.click('#dd [data-x]'); pg.set_viewport_size({'width': 390, 'height': 844})
+    pg.evaluate("__typ.tog('F15', true); __typ.tog('F117', true); __typ.openC()"); pg.wait_for_timeout(300)
+    r = pg.evaluate("(() => { const a = document.querySelector('#dcb .ct').getBoundingClientRect(), b = document.querySelector('#dcb .bar').getBoundingClientRect(); return [a.bottom, b.top, b.right, document.getElementById('dc').getBoundingClientRect().right]; })()")
+    assert r[1] >= r[0] and r[2] <= r[3], r
     assert not errs, errs
 
 

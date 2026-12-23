@@ -66,6 +66,8 @@ h3{font-size:14px;margin:16px 0 6px;font-weight:600}
 .ct thead th{font-family:'Barlow Semi Condensed','Barlow',sans-serif;font-size:17px;letter-spacing:.03em}
 .ct tbody th{color:var(--m);font-weight:500;white-space:nowrap}
 .ct td{font-variant-numeric:tabular-nums}
+.top.cmpt{grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)}
+@media(max-width:760px){.top.cmpt{grid-template-columns:minmax(0,1fr)}.cmpt .ct tbody th{white-space:normal}}
 .bars{display:grid;gap:10px}
 .bar h4{margin:0 0 4px;font-size:13px;font-weight:600}
 .bar .r{display:grid;grid-template-columns:56px 1fr 92px;gap:8px;align-items:center;margin:2px 0;font-size:12.5px}
@@ -1183,7 +1185,7 @@ function openC(){var S=CMP.map(function(k){return BY[k]});if(S.length<2)return;
  var B=[['Legnagyobb sebesség','vm','kt'],['Utazósebesség (TAS)','tas','kt'],['Emelkedés','roc','ft/min'],['Maximális magasság','ceil','ft'],['MTOW','mtow','kg']];
  var bars='<div class="bars">'+B.map(function(b){var mx=Math.max.apply(null,S.map(function(x){return x[b[1]]||0}));if(!mx)return'';
   return'<div class="bar"><h4>'+b[0]+'</h4>'+S.map(function(x){var v=x[b[1]];return'<div class="r"><b>'+LB(x)+'</b><div class="tr" role="img" aria-label="'+LB(x)+': '+(v?fmt(v,0)+' '+b[2]:'nincs adat')+'"><i style="width:'+(v?Math.max(2,v/mx*100):0)+'%"'+((b[1]==='tas'||b[1]==='vm'||b[1]==='roc')&&v?' class="'+(b[1]==='roc'?'r':'s')+tier(v,PS[b[1]==='roc'?'r':'s'].B)+'"':'')+'></i></div><span>'+(v?fmt(v,0)+' '+b[2]:'nincs adat')+'</span></div>'}).join('')+'</div>'}).join('')+'</div>';
- $('dcb').innerHTML='<div class="top" style="grid-template-columns:minmax(0,1.3fr) minmax(0,1fr)"><div style="overflow-x:auto">'+tb+'</div><div>'+bars+'</div></div>'
+ $('dcb').innerHTML='<div class="top cmpt"><div style="overflow-x:auto">'+tb+'</div><div>'+bars+'</div></div>'
   +'<h3>Összezáródás (utazósebességgel, szélcsend)</h3><p class="note">Forgalmi tájékoztatáshoz: mennyi idő alatt fogy el a távolság, ha mindkét gép tartja a sebességét. <label>Távolság: <input id="cdist" type="number" min="1" max="50" step="1" value="5"> NM</label></p><div id="ccls"></div>'
   +'<p class="note">A sebességek tájékoztató utazósebességek (ahol csak maximális sebesség ismert, azt jelöltük). A szemből közeledő gépek sebessége összeadódik, utolérésnél a különbség számít, 90°-os keresztezésnél a két sebesség négyzetösszegének gyöke.</p>';
  function cls(){var d=Math.max(1,+$('cdist').value||5),P=[];for(var i=0;i<S.length;i++)for(var j=i+1;j<S.length;j++)P.push([S[i],S[j]]);
