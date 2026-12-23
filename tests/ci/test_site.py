@@ -915,6 +915,16 @@ def test_sun_box_and_austrian_dynamic_units(browser):
     assert not errs
 
 
+def test_duty_group_next_to_sunset(browser):
+    """A napnyugta mellett az aznapi csoport: 2026-12-23 = E, utána A, B, C, D és újra E; a váltás helyi éjfélkor."""
+    pg, errs = open_page(browser)
+    pg.wait_for_selector('#sunbx .dgr', timeout=15000)
+    got = pg.evaluate("['2026-12-22T12:00Z','2026-12-23T22:59Z','2026-12-23T23:01Z','2026-12-25T12:00Z','2026-12-26T12:00Z','2026-12-27T12:00Z','2026-12-28T12:00Z','2027-03-28T12:00Z','2027-06-01T21:59Z','2027-06-01T22:01Z'].map(x => window.__dutyGrp(new Date(x))).join('')")
+    assert got == 'DEABCDEEEA', got
+    assert pg.inner_text('#sunbx .dgr') == pg.evaluate("window.__dutyGrp()") + ' csoport'
+    assert not errs
+
+
 def test_box_text_locked_without_unlock(browser):
     """Feloldás nélkül a doboz szövege nem írható (nincs szerkesztő, nincs kódkérés), a helyzete viszont mozgatható."""
     pg, errs = open_page(browser)

@@ -3486,6 +3486,9 @@ function atState(p, now){ var b = p.rows && p.rows[0] ? p.rows[0][1] : '', t = n
 function atTick(){ var ch = false; (D.pts || []).forEach(function(p){ if (p.nb !== 'Austria') return; var s = atState(p), o = ATDYN[p.name], k = s ? s.u+'|'+s.f+'|'+s.h : '';
     if ((o ? o.k : '') !== k) { ch = true; if (s) { s.k = k; ATDYN[p.name] = s; p.hrs = p.hrs || {}; p.hrs['0'] = s.h; } else delete ATDYN[p.name]; } });
   sunBox(); return ch; }
+/* Szolgálati csoport: ötnapos kör (A–E), helyi naptári nap szerint; viszonyítási nap: 2026-12-23 = E. */
+function dutyGrp(d, plus){ var y = bpYMD(d || new Date()), n = Math.round((Date.UTC(y[0], y[1], y[2]) - Date.UTC(2026, 11, 23))/864e5) + 4 + (plus || 0); return 'ABCDE'[((n % 5) + 5) % 5]; }
+window.__dutyGrp = dutyGrp;
 function sunBox(){ var mb = document.getElementById('sheet') || document.getElementById('mapbox'); if (!mb) return; if (getComputedStyle(mb).position === 'static') mb.style.position = 'relative'; var e = document.getElementById('sunbx');
   if (!e) { e = document.createElement('div'); e.id = 'sunbx'; e.title = 'Kattintás: kinyit/becsuk · húzással mozgatható'; e.style.cssText = 'position:absolute;left:8px;top:4px;z-index:6;font:11px system-ui,sans-serif;background:rgba(255,255,255,.92);color:#1b2631;border:1px solid #c9d3dc;border-radius:6px;padding:2px 6px;cursor:grab;max-width:290px;line-height:1.35;touch-action:none;user-select:none';
     mb.appendChild(e); }
@@ -3499,8 +3502,8 @@ function sunBox(){ var mb = document.getElementById('sheet') || document.getElem
     ['click','wheel','dblclick'].forEach(function(t){ e.addEventListener(t, function(ev){ ev.stopPropagation(); }); }); }
   var open = false; try { open = localStorage.getItem('ficSunOpen') === '1'; } catch(x){}
   var a = sunInfo('LHBP'), w = sunInfo('LOWW');
-  e.innerHTML = open ? '<b>☀ '+esc(a.n)+'</b><br>Napnyugta (SS): <b>'+hm(a.ss)+'</b> · ECET: <b>'+hm(a.ec)+'</b><br><span style="color:#566">Napkelte (SR) '+hm(a.sr)+' · BCMT '+hm(a.bc)+'</span><br><b>'+esc(w.n)+'</b>: SS '+hm(w.ss)+' · ECET '+hm(w.ec)+'<br><span style="color:#7f8c8d;font-size:10px">Magyar (helyi) idő. Forrás: '+esc(a.src)+' (LHBP), '+esc(w.src)+' (LOWW) – átlagos év, eltérés &lt; 3 perc.</span>'
-    : '☀ SS '+hm(a.ss)+' · ECET '+hm(a.ec); }
+  var gr = dutyGrp(); e.innerHTML = open ? 'Ma: <b>'+gr+' csoport</b> <span style="color:#566">· holnap '+dutyGrp(null, 1)+', holnapután '+dutyGrp(null, 2)+'</span><br><b>☀ '+esc(a.n)+'</b><br>Napnyugta (SS): <b>'+hm(a.ss)+'</b> · ECET: <b>'+hm(a.ec)+'</b><br><span style="color:#566">Napkelte (SR) '+hm(a.sr)+' · BCMT '+hm(a.bc)+'</span><br><b>'+esc(w.n)+'</b>: SS '+hm(w.ss)+' · ECET '+hm(w.ec)+'<br><span style="color:#7f8c8d;font-size:10px">Magyar (helyi) idő. Forrás: '+esc(a.src)+' (LHBP), '+esc(w.src)+' (LOWW) – átlagos év, eltérés &lt; 3 perc.</span>'
+    : '☀ SS '+hm(a.ss)+' · ECET '+hm(a.ec)+' · <b class="dgr">'+gr+' csoport</b>'; }
 setInterval(function(){ try { if (atTick()) render(); } catch(x){} }, 30000);
 function rowsOf(p){
   var e = st.edits[p.name];
