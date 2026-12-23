@@ -956,19 +956,27 @@ var BADF=/logo|\bmap\b|diagram|drawing|silhouette|3-?view|line ?art|\bplan\b|sch
 function fname(u){try{return decodeURIComponent(String(u||'').split('/').pop()).replace(/_/g,' ').replace(/^File:/,'')}catch(e){return''}}
 /* túl sok kérésnél (429) egyszer, a kért várakozás után újrapróbálja */
 function cFetch(u,n){return fetch(u).then(function(r){if(r.status===429&&!n){var w=Math.min(20,+r.headers.get('retry-after')||5);return new Promise(function(ok){setTimeout(ok,w*1000)}).then(function(){return cFetch(u,1)})}if(!r.ok)throw 0;return r.json()})}
-function cSearch(p,k){return cFetch('https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch='+encodeURIComponent('intitle:"'+p+'" filetype:bitmap')+'&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiextmetadatafilter=Artist|LicenseShortName&iiurlwidth=960&format=json&origin=*').then(function(j){
- var P=j&&j.query&&j.query.pages||{};return Object.keys(P).map(function(i){return P[i]}).sort(function(a,b){return(a.index||0)-(b.index||0)}).map(function(g){var ii=g.imageinfo&&g.imageinfo[0],f=String(g.title||'').replace(/^File:/,'');if(!ii||!/jpe?g/i.test(ii.mime||'')||ii.width<800||ii.width<ii.height*.8||BADF.test(f)||!mlen(f,k)||foreign(f,k))return null;var m=ii.extmetadata||{};
-  return{f:f,u:ii.thumburl||ii.url,a:stripH(m.Artist&&m.Artist.value).slice(0,80)||'ismeretlen szerző',l:stripH(m.LicenseShortName&&m.LicenseShortName.value)||'',d:ii.descriptionurl||''}}).filter(Boolean)})}
+var CII='&prop=imageinfo&iiprop=url|size|mime|extmetadata&iiextmetadatafilter=Artist|LicenseShortName&iiurlwidth=960&format=json&origin=*';
+function cRec(f,ii){var m=ii.extmetadata||{};return{f:f,u:ii.thumburl||ii.url,a:stripH(m.Artist&&m.Artist.value).slice(0,80)||'ismeretlen szerző',l:stripH(m.LicenseShortName&&m.LicenseShortName.value)||'',d:ii.descriptionurl||''}}
+function cSearch(p,k){return cFetch('https://commons.wikimedia.org/w/api.php?action=query&generator=search&gsrnamespace=6&gsrlimit=20&gsrsearch='+encodeURIComponent('intitle:"'+p+'" filetype:bitmap')+CII).then(function(j){
+ var P=j&&j.query&&j.query.pages||{};return Object.keys(P).map(function(i){return P[i]}).sort(function(a,b){return(a.index||0)-(b.index||0)}).map(function(g){var ii=g.imageinfo&&g.imageinfo[0],f=String(g.title||'').replace(/^File:/,'');if(!ii||!/jpe?g/i.test(ii.mime||'')||ii.width<800||ii.width<ii.height*.8||BADF.test(f)||!mlen(f,k)||foreign(f,k))return null;return cRec(f,ii)}).filter(Boolean)})}
+/* kézzel kiválasztott képek (X.L, fájlnevek sorrendben): ezek állnak a galéria elején, az első a főkép */
+var PNQ={};
+function pinKey(k){return((X.L||{})[k]||[]).join('|')}
+function pins(x){var L=(X.L||{})[x.k];if(!L)return Promise.resolve([]);if(PNQ[x.k])return PNQ[x.k];
+ return PNQ[x.k]=cFetch('https://commons.wikimedia.org/w/api.php?action=query&titles='+encodeURIComponent(L.map(function(f){return'File:'+f}).join('|'))+CII).then(function(j){
+  var P=j&&j.query&&j.query.pages||{},o={};Object.keys(P).forEach(function(i){var ii=P[i].imageinfo&&P[i].imageinfo[0],f=String(P[i].title||'').replace(/^File:/,'');if(ii)o[f]=cRec(f,ii)});
+  return L.map(function(f){return o[f]}).filter(Boolean)}).catch(function(e){delete PNQ[x.k];throw e})}
 var GMAX=8;
 function lead(x){if(!x.wp||FST[x.wp]!==x.k)return Promise.resolve(null);return getImg(x).then(function(r){if(!r||!r.u)return null;var f=fname(r.d);if(f&&(foreign(f,x.k)||!claim(f,x.k)))return null;return{f:f,u:r.u,s:r.s,a:r.a,l:r.l,d:r.d,w:1}})}
 /* teljes galéria: a keresőszavak sorrendjében, legfeljebb GMAX kép */
-function getGal(x){var c=GAL[x.k];if(c&&Date.now()-c.t<2592e6)return Promise.resolve(c.a);if(GQ[x.k])return GQ[x.k];var bad=0;
- var R=[null],n=0;
+function getGal(x){var c=GAL[x.k];if(c&&(c.p||'')===pinKey(x.k)&&Date.now()-c.t<2592e6)return Promise.resolve(c.a);if(GQ[x.k])return GQ[x.k];var bad=0;
+ var R=[null],n=0,PN=[];
  /* egymás után, és csak addig, amíg nincs elég kép: a Commons kéréskorlátja miatt */
- GQ[x.k]=(X.Q[x.k]||[]).reduce(function(c,p){return c.then(function(){if(n>=GMAX+2)return;return cSearch(p,x.k).catch(function(){bad=1;return[]}).then(function(l){R.push(l);n+=l.length})})},lead(x).then(function(r){R[0]=r;if(r)n++})).then(function(){var a=[],own={};
-  (R[0]?[R[0]]:[]).concat.apply(x.k==='A33F'||!R[0]?[]:[R[0]],R.slice(1)).forEach(function(r){if(!r||a.length>=GMAX)return;var q=fkey(r.f||r.u);if(own[q]||(r.f&&!claim(r.f,x.k)))return;own[q]=1;a.push(r)});
-  if(a.length||!bad){GAL[x.k]={t:bad?Date.now()-2592e6+6e5:Date.now(),a:a};saveGal()}delete GQ[x.k];return a});return GQ[x.k]}
-function getOne(x){var c=GAL[x.k];if(c&&c.a[0])return Promise.resolve(c.a[0]);return lead(x).then(function(r){return r||getGal(x).then(function(a){return a[0]||null})})}
+ GQ[x.k]=(X.Q[x.k]||[]).reduce(function(c,p){return c.then(function(){if(n>=GMAX+2)return;return cSearch(p,x.k).catch(function(){bad=1;return[]}).then(function(l){R.push(l);n+=l.length})})},pins(x).catch(function(){bad=1;return[]}).then(function(l){PN=l;n+=l.length;return lead(x)}).then(function(r){R[0]=r;if(r)n++})).then(function(){var a=[],own={};
+  PN.concat.apply(PN,[PN.length||!R[0]?[]:[R[0]]].concat(R.slice(1))).forEach(function(r){if(!r||a.length>=GMAX)return;var q=fkey(r.f||r.u);if(own[q]||(r.f&&!claim(r.f,x.k)))return;own[q]=1;a.push(r)});
+  if(a.length||!bad){GAL[x.k]={t:bad?Date.now()-2592e6+6e5:Date.now(),a:a,p:PN.length?pinKey(x.k):''};saveGal()}delete GQ[x.k];return a});return GQ[x.k]}
+function getOne(x){var c=GAL[x.k];if(c&&(c.p||'')===pinKey(x.k)&&c.a[0])return Promise.resolve(c.a[0]);return pins(x).catch(function(){return[]}).then(function(l){return l[0]||lead(x)}).then(function(r){return r||getGal(x).then(function(a){return a[0]||null})})}
 function small(r,w){return r.s&&w>250?r.s:String(r.u||'').replace(/\/960px-/,'/'+w+'px-')}
 function paint(el,r){if(!r)return;var u=small(r,500);el.style.backgroundImage='url("'+u.replace(/"/g,'%22')+'")';el.dataset.f=r.f||u;var n=el.querySelector('.no');if(n)n.remove();el.title='Kép: '+r.a+(r.l?' ('+r.l+')':'')+', Wikimedia Commons'}
 var IO=('IntersectionObserver' in window)?new IntersectionObserver(function(es){es.forEach(function(e){if(!e.isIntersecting)return;IO.unobserve(e.target);getOne(BY[e.target.dataset.k]).then(function(r){paint(e.target,r)})})},{rootMargin:'200px'}):null;
@@ -1082,7 +1090,7 @@ function openD(k){var x=BY[k];if(!x)return;window.__typOpen=k;
   +row('Felszállási úthossz',sp.to?fmt(sp.to,0)+' m':'')+row('Leszállási úthossz',sp.ld?fmt(sp.ld,0)+' m':'');
  var spb='<h3>Fel- és leszállás, emelkedés</h3>'+(spd?'<div class="dg">'+spd+'</div><p class="note">'+(sp.n?'Változat: '+esc(sp.n)+'. ':'')+(sn.length?'Forrás: '+sn.map(function(q){return'<a href="'+esc(q[1])+'" target="_blank" rel="noopener">'+esc(q[0])+'</a>'}).join('; ')+'. ':'')+'Tájékoztató értékek, tömegtől és konfigurációtól függnek.</p>':'<p class="note">Ehhez a típushoz még nincs megbízható forrásból származó adat.</p>');
  var FI={r:'Rekord',w:'Légi harc',h:'Történet'};
- var fct=x.fa.length?'<h3>Érdekességek</h3><ul class="fct">'+x.fa.map(function(q){var sr=X.FS[q[2]];return'<li><span class="ft '+q[0]+'">'+FI[q[0]]+'</span><span>'+esc(q[1])+' <a class="note" href="'+esc(sr[1])+'" target="_blank" rel="noopener">'+esc(sr[0])+'</a></span></li>'}).join('')+'</ul>':'';
+ var fct=x.fa.length?'<h3>Érdekességek</h3><ul class="fct">'+x.fa.map(function(q){var sr=X.FS[q[2]];return'<li><span class="ft '+q[0]+'">'+FI[q[0]]+'</span><span>'+esc(q[1])+(sr?' <a class="note" href="'+esc(sr[1])+'" target="_blank" rel="noopener">'+esc(sr[0])+'</a>':'')+'</span></li>'}).join('')+'</ul>':'';
  var pr=X.P[x.k],pt=pr?row('Vételár','<b>'+usd(pr[0])+'</b> <span class="note">('+esc(pr[1])+'; <a href="'+esc(X.PS[pr[2]][1])+'" target="_blank" rel="noopener">'+esc(X.PS[pr[2]][0])+'</a>)</span>'):'';
  var sim=isS(x)&&x.c!=='gli'?[]:T.filter(function(y){return y!==x&&y.c===x.c&&(x.c==='gli'?y.seats===x.seats:y.mtow&&x.mtow&&(x.mil===1)===(y.mil===1))}).map(function(y){var q=x.c==='gli'?Math.abs((x.ld||0)-(y.ld||0)):Math.abs(Math.log(x.mtow/y.mtow))+(x.tas&&y.tas?Math.abs(Math.log(x.tas/y.tas)):.4)+(x.wing===y.wing?0:.3);return[q,y]}).sort(function(a,b){return a[0]-b[0]}).slice(0,5);
  var simh=sim.length?'<h3>Hasonló típusok</h3><div class="sim">'+sim.map(function(q){return'<button type="button" data-go="'+q[1].k+'">'+(x.c==='gli'?'':'<b>'+LB(q[1])+'</b> ')+esc(q[1].n)+'</button>'}).join('')+'</div>':'';

@@ -2295,8 +2295,8 @@ def commons_mock(pg):
     import json
     from urllib.parse import urlparse, parse_qs
     def api(r):
-        m = re.search(r'intitle:"([^"]+)"', parse_qs(urlparse(r.request.url).query).get('gsrsearch', [''])[0]); ph = m.group(1) if m else 'x'; P = {}
-        for i, t in enumerate([ph + ' in flight 1.jpg', ph + ' in flight 1 (cropped).jpg', ph + ' landing 2.jpg', ph + ' logo.jpg', ph + ' and F-16 Fighting Falcon formation.jpg', ph + ' parked 3.jpg', 'Something else.jpg', ph + ' crash site.jpg']):
+        q = parse_qs(urlparse(r.request.url).query); m = re.search(r'intitle:"([^"]+)"', q.get('gsrsearch', [''])[0]); ph = m.group(1) if m else 'x'; P = {}
+        for i, t in enumerate([t[5:] for t in reversed(q['titles'][0].split('|'))] if 'titles' in q else [ph + ' in flight 1.jpg', ph + ' in flight 1 (cropped).jpg', ph + ' landing 2.jpg', ph + ' logo.jpg', ph + ' and F-16 Fighting Falcon formation.jpg', ph + ' parked 3.jpg', 'Something else.jpg', ph + ' crash site.jpg']):
             P[str(i)] = {'title': 'File:' + t, 'index': i, 'imageinfo': [{'url': 'https://upload.wikimedia.org/' + t, 'thumburl': 'https://upload.wikimedia.org/960px-' + t, 'width': 2000, 'height': 1300, 'mime': 'image/jpeg', 'descriptionurl': 'https://commons.wikimedia.org/wiki/File:' + t.replace(' ', '_'), 'extmetadata': {'Artist': {'value': '<b>Teszt Elek</b>'}, 'LicenseShortName': {'value': 'CC BY-SA 4.0'}}}]}
         r.fulfill(status=200, content_type='application/json', headers={'access-control-allow-origin': '*'}, body=json.dumps({'query': {'pages': P}}))
     pg.route(re.compile(r'wikipedia\.org|upload\.wikimedia'), lambda r: r.fulfill(status=404, body=''))
@@ -2326,12 +2326,17 @@ def test_type_gallery_no_duplicates(browser):
     for k, v in R.items():
         assert 2 <= len(v) <= 8, (k, v)
         assert not [f for f in v if 'logo' in f or 'crash' in f or 'Something' in f or (k != 'F16' and 'F-16' in f)], (k, v)
-    assert R['A33F'][0].startswith('HA-LHU') and sum(f.startswith('HA-LHU') for f in R['A33F']) >= 2
+    # az A330-200F főképe a Hungary-festésű HA-LHU, a kiválasztott képek a megadott sorrendben elöl
+    pin = pg.evaluate("TYX.L.A33F"); assert 'Hungary Air Cargo, HA-LHU' in pin[0] and R['A33F'][:len(pin)] == pin and len(R['A33F']) > len(pin)
+    # a korábban elmentett, régi sorrendű galéria nem marad érvényben
+    pg.evaluate("(() => { const g = JSON.parse(localStorage.typGal); g.g.A33F = {t: Date.now(), a: g.g.A33F.a.slice().reverse()}; localStorage.typGal = JSON.stringify(g); })()"); pg.reload(); pg.wait_for_selector('.card')
+    assert pg.evaluate("__typ.gal(__typ.BY.A33F).then(a => a[0].f)") == pin[0]
     # adatlap: nagy kép, léptetés, bélyegképek, szerző és licenc
     pg.evaluate("location.hash = ''"); pg.fill('#q', 'HA-LHU A330-200F'.split()[1]); pg.dispatch_event('#q', 'input'); pg.wait_for_timeout(200)
     pg.click('.card[data-k="A33F"]'); pg.wait_for_selector('#ddt button')
     assert pg.locator('#ddt button').count() == len(R['A33F']) and pg.inner_text('#ddp .gc').startswith('1 / ')
     pg.click('#ddp .gb.n'); assert pg.inner_text('#ddp .gc').startswith('2 / ')
+    assert 'WW apukája repüli.' in pg.inner_text('#dd .fct') and 'undefined' not in pg.inner_text('#dd')
     assert 'Teszt Elek' in pg.inner_text('#ddcap') and 'CC BY-SA' in pg.inner_text('#ddcap')
     assert [e for e in errs if 'Failed' not in e] == [], errs
 
