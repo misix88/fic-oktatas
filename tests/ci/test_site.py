@@ -683,7 +683,7 @@ def test_type_sort_and_military(browser):
     pg.click('#ml button[data-ml="all"]'); pg.wait_for_timeout(200)
     bad = pg.evaluate("""(async () => { const D = (await (await fetch('doc8643.json')).json()).t; return __typ.T.filter(x => !D[x.dk || x.k] && !['BALL', 'GLID', 'ULAC', 'GYRO', 'SHIP'].includes(x.dk || x.k) && !x.nv).map(x => x.k); })()""")
     assert bad == [], bad
-    assert pg.evaluate("__typ.T.filter(x => x.nv).map(x => x.k).sort().join()") == 'A225,CONC,SR71'
+    assert pg.evaluate("__typ.T.filter(x => x.nv).map(x => x.k).sort().join()") == 'A225,CONC,GERL,SR71'
     pg.fill('#q', 'C390'); pg.dispatch_event('#q', 'input'); pg.wait_for_timeout(200)
     assert keys() == ['E390']
     pg.click('.card[data-k="E390"]'); pg.wait_for_timeout(300)
