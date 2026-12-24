@@ -3625,6 +3625,10 @@ function radarPlay(on){ RAD.auto = false; RAD.arm = 0; clearInterval(RAD.play); 
   var bt = document.getElementById('radPP'); if (bt) { bt.textContent = RAD.play ? '⏸' : '▶'; bt.title = RAD.play ? 'Szünet' : 'Lejátszás (az elmúlt ~2 óra)'; } }
 function radarWarm(cb){ if (!RAD.tiles) return; var left = RAD.fr.length * RAD.tiles.length, one = function(){ if (--left === 0 && cb) cb(); }; RAD.fr.forEach(function(fm){ RAD.tiles.forEach(function(t){ var im = new Image(); im.onload = im.onerror = one; im.src = RAD.host+fm.path+'/256/'+t+'/2/1_1.png'; }); }); }
 window.__radFrame = radarFrame; window.__radPlay = radarPlay;
+/* Fedvénycsempék (VFR-térkép, radar) illesztése. Ezeket a saját részletességükön jóval túl is nagyítjuk (z12, ill. z7), ezért a csempe méretéhez
+   arányos ráhagyás házszinten több tucat képpontos elcsúszást adott. Itt a hely pontos, a ráhagyás pedig mindig csak egy képernyő-képpont (ennyi kell, hogy ne maradjon hajszálvékony rés). */
+function ovTile(sv, x, y, w, h){ sv.__ov = [x, y, w, h]; sv.setAttribute('x', x.toFixed(9)); sv.setAttribute('y', y.toFixed(9)); }
+function ovFit(g, px){ if (g.__px && Math.abs(g.__px/px - 1) < 0.02) return; g.__px = px; for (var c = g.firstElementChild; c; c = c.nextElementSibling) if (c.__ov) { c.setAttribute('width', (c.__ov[2] + px).toFixed(9)); c.setAttribute('height', (c.__ov[3] + px).toFixed(9)); } }
 /* open flightmaps VFR-fedvény (aero réteg, átlátszó, 512 px-es csempék, z12-ig). Nem hivatalos, önkéntes közösségi adat (OFMA General Users' License).
    Az útvonal a mindenkori AIRAC-ciklust tartalmazza (YYCC), 2025-01-23 = 2501, 28 naponként. */
 function airacId(d){ var ep = Date.UTC(2025, 0, 23), dd = 864e5, k = Math.floor(((d || new Date()).getTime() - ep)/(28*dd)), st0 = ep + k*28*dd, y = new Date(st0).getUTCFullYear(), j1 = Date.UTC(y, 0, 1), first = st0 - Math.floor((st0 - j1)/(28*dd))*28*dd, c = Math.round((st0 - first)/(28*dd)) + 1; return String(y % 100) + (c < 10 ? '0' : '') + c; }
@@ -3650,13 +3654,14 @@ function ofmSync(svg, e, W, H){ var at = document.getElementById('ofmAt');
     for (var tx = tx0; tx <= tx1; tx++) for (var ty = ty0; ty <= ty1; ty++) {
       var lA = tx / n * 360 - 180, lB = (tx + 1) / n * 360 - 180, href = 'https://nwy-tiles-api.prod.newaydata.com/tiles/' + z + '/' + (((tx % n) + n) % n) + '/' + ty + '.png?path=' + cyc + '/aero/latest';
       for (var k = 0; k < strips; k++) { var la = mLat(ty + k / strips, n), lb = mLat(ty + (k + 1) / strips, n);
-        var sv = document.createElementNS(NS, 'svg'), pd = Math.min(0.003, (lB - lA) * D.KX * 0.004);
-        sv.setAttribute('x', f(lA * D.KX)); sv.setAttribute('y', f(e[3] - la)); sv.setAttribute('width', f((lB - lA) * D.KX + pd)); sv.setAttribute('height', f(la - lb + pd));
+        var sv = document.createElementNS(NS, 'svg'); ovTile(sv, lA * D.KX, e[3] - la, (lB - lA) * D.KX, la - lb);
         sv.setAttribute('viewBox', '0 ' + (k * 512 / strips) + ' 512 ' + (512 / strips)); sv.setAttribute('preserveAspectRatio', 'none'); sv.setAttribute('overflow', 'hidden');
         var im = document.createElementNS(NS, 'image'); im.setAttribute('href', href); im.setAttributeNS(XL, 'xlink:href', href); im.setAttribute('width', '512'); im.setAttribute('height', '512'); im.setAttribute('preserveAspectRatio', 'none'); sv.appendChild(im); g.appendChild(sv); }
     }
     OFMG = g; OFMK = key;
   }
+  /* közelről a felnagyított vonalak eltakarnák az alaptérképet: ha a fedvény egy képpontja a képernyőn 4-nél több, fokozatosan félig áttetszővé válik (16-tól) */
+  var px = vw[2] / rw, os = 360 / n * D.KX / 512 / px; ovFit(OFMG, px); OFMG.setAttribute('opacity', (1 - 0.5 * Math.max(0, Math.min(1, Math.log(os / 4) / Math.log(4)))).toFixed(2));
   var slot = svg.querySelector('#radSlot'), par = slot ? slot.parentNode : svg, aft = slot ? slot.nextSibling : (BASEG && BASEG.parentNode === svg ? BASEG.nextSibling : svg.firstChild);
   par.insertBefore(OFMG, aft);
 }
@@ -3687,12 +3692,12 @@ function radarSync(svg, e, W, H){
     for (var tx = tx0; tx <= tx1; tx++) for (var ty = ty0; ty <= ty1; ty++) {
       var lA = tx / n * 360 - 180, lB = (tx + 1) / n * 360 - 180, href = bTile(b, z, ((tx % n) + n) % n, ty);
       for (var k = 0; k < strips; k++) { var la = mLat(ty + k / strips, n), lb = mLat(ty + (k + 1) / strips, n);
-        var sv = document.createElementNS(NS, 'svg'); sv.setAttribute('x', f(lA * D.KX)); sv.setAttribute('y', f(e[3] - la)); var pd = Math.min(0.003, (lB - lA) * D.KX * 0.004); /* hézagmentes illesztés: a ráhagyás a csempe méretéhez arányos (a fix ráhagyás nagy nagyításnál szétcsúsztatta a csempéket) */ sv.setAttribute('width', f((lB - lA) * D.KX + pd)); sv.setAttribute('height', f(la - lb + pd));
+        var sv = document.createElementNS(NS, 'svg'); ovTile(sv, lA * D.KX, e[3] - la, (lB - lA) * D.KX, la - lb);
         sv.setAttribute('viewBox', '0 ' + (k * 256 / strips) + ' 256 ' + (256 / strips)); sv.setAttribute('preserveAspectRatio', 'none'); sv.setAttribute('overflow', 'hidden'); sv.appendChild(mk(href)); g.appendChild(sv); }
     }
     g.setAttribute('class', 'radarg'); RADG = g; RADK = key; RCACHE[key] = g;
   }
-  RADG.setAttribute('opacity', '0.62'); RADG.id = 'radarg';
+  ovFit(RADG, vw[2] / rw); RADG.setAttribute('opacity', '0.62'); RADG.id = 'radarg';
   /* képkockaváltáskor az előző kép rövid ideig alatta marad, így nem villan */
   /* a radar a klasszikus háttér (szárazföld, domborzat) fölé kerül, a vízrajz és a légterek alá */
   var slot = svg.querySelector('#radSlot'), par = slot ? slot.parentNode : svg, aft = slot ? slot.nextSibling : (BASEG && BASEG.parentNode === svg ? BASEG.nextSibling : svg.firstChild);

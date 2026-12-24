@@ -1670,6 +1670,24 @@ def test_ofm_vfr_overlay(browser):
     pg.close()
 
 
+def test_overlay_tiles_fit_at_deep_zoom(browser):
+    """A VFR-fedvény csempéi házszinten is pontosan illeszkednek (legfeljebb kb. 1 képpont átfedés), és közelről áttetszővé válnak; távolabbról indulva is"""
+    pg, errs = open_page(browser)
+    pg.route('**/nwy-tiles-api.prod.newaydata.com/**', lambda r: r.fulfill(status=200, content_type='image/png', body=b''))
+    pg.evaluate("(() => { const c = document.getElementById('ofmPick'); c.checked = true; c.dispatchEvent(new Event('change', {bubbles:true})); })()")
+    for zf, op in ((60, None), (600, None), (3500, '0.50')):   # a z12-es csempék az első nézetben készülnek, utána csak igazodnak
+        pg.evaluate("z => window.__geoView(47.548957, 19.248047, z)", zf); pg.wait_for_timeout(900)
+        r = pg.evaluate("[...document.querySelectorAll('#ofmg svg')].map(s => { const b = s.getScreenCTM && document.getElementById('map').getScreenCTM().a; return [+s.getAttribute('x')*b, +s.getAttribute('width')*b, +s.getAttribute('y')*b, +s.getAttribute('height')*b]; })")
+        for a, w in ((0, 1), (2, 3)):
+            c = sorted(set((round(q[a], 2), round(q[w], 2)) for q in r))
+            for (x0, w0), (x1, _) in zip(c, c[1:]):
+                assert -0.1 <= x0 + w0 - x1 <= 1.6, (zf, x0 + w0 - x1)
+        assert len(set(round(q[0], 1) for q in r)) >= 2, (zf, r)
+        if op: assert pg.get_attribute('#ofmg', 'opacity') == op
+    assert not errs
+    pg.close()
+
+
 def test_ti_click_aircraft_flow(browser):
     """Forgalmi gyakorló: a címzett a radarképen kattintva, OK után azonnali ellenőrzés, a végén sorrend."""
     pg, errs = open_page(browser)
