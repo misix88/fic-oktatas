@@ -2341,6 +2341,36 @@ def test_type_gallery_no_duplicates(browser):
     assert [e for e in errs if 'Failed' not in e] == [], errs
 
 
+def test_sector_altitude_slider(browser):
+    pg, errs = open_page(browser, 'index')
+    pg.evaluate("window.__showTabN('sec')"); pg.wait_for_selector('#sxS', timeout=10000)
+    assert pg.evaluate("(() => { const s = document.getElementById('sxS'); return [s.min, s.max, s.step, s.value]; })()") == ['500', '10000', '500', '2000']
+    put = lambda id, v, ev='input': pg.evaluate("([i, v, e]) => { const x = document.getElementById(i); x.value = v; x.dispatchEvent(new Event(e)); }", [id, v, ev])
+    val = lambda: (pg.input_value('#sxA'), pg.input_value('#sxU'), pg.input_value('#sxS'))
+    put('sxP', 'KEKED', 'change')
+    put('sxS', '3000'); assert val() == ('3000', 'ft', '3000') and '3000 ft' in pg.inner_text('#sxO')
+    put('sxS', '9500'); assert val()[0] == '9500' and '9500 ft' in pg.inner_text('#sxO')
+    put('sxA', '3200'); assert val()[0] == '3200' and '3200 ft' in pg.inner_text('#sxO') and val()[2] in ('3000', '3500')   # a beírt érték nem kerekedik
+    put('sxS', '9500'); put('sxU', 'FL', 'change'); assert val() == ('95', 'FL', '9500')
+    put('sxS', '8000'); assert val()[0] == '80' and 'FL080' in pg.inner_text('#sxO')
+    put('sxU', 'ft', 'change'); assert val() == ('8000', 'ft', '8000')
+    pg.focus('#sxS'); pg.keyboard.press('ArrowRight'); assert val()[0] == '8500'
+    assert not errs, errs
+
+
+def test_touch_inputs_do_not_trigger_ios_zoom(browser):
+    # az iPhone a 16 px-nél kisebb betűjű mezőre koppintva ránagyít az egész lapra
+    ctx = getattr(browser, 'b', browser).new_context(viewport={'width': 440, 'height': 956}, has_touch=True, is_mobile=True)
+    base = open_page(browser, 'index')[0].url.rsplit('/', 1)[0]
+    for name in ('index', 'tipusok', 'repterek', 'lajstrom', 'frekvenciak'):
+        pg = ctx.new_page(); pg.goto(base + '/' + name + '.html', wait_until='domcontentloaded'); pg.wait_for_timeout(2500)
+        small = pg.evaluate("[...document.querySelectorAll('input,select,textarea')].filter(e => !/checkbox|radio|range|button|file/.test(e.type) && parseFloat(getComputedStyle(e).fontSize) < 16).map(e => e.id || e.outerHTML.slice(0, 60))")
+        assert not small, (name, small)
+        assert pg.evaluate("document.documentElement.scrollWidth <= innerWidth"), name
+        pg.close()
+    ctx.close()
+
+
 def test_type_speed_order_and_labels(browser):
     # valós sorrend: a legnagyobb sebesség szerint a vadászgépek elöl, az F-117 a szuperszonikus gépek mögött
     pg, errs = open_page(browser, 'tipusok')

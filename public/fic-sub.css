@@ -73,3 +73,5 @@ html.emb h1 .cd{display:none}html.emb h1{font-size:15px;margin-bottom:8px}html.e
 /* táblázatok: a hosszú szó tördelődik, így egy oszlop sem lóg ki az ablakból; a rögzített oszlopfejléc pontosan a lapfejléc alá kerül */
 html.fsub th{top:var(--hh,96px)}
 @media (max-width:1000px){html.fsub td{overflow-wrap:anywhere}html.fsub th,html.fsub td{padding-left:7px;padding-right:7px}}
+/* 16 képpontnál kisebb betűjű mezőre koppintva az iPhone magától ránagyítana a lapra */
+@media (hover:none) and (pointer:coarse){input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=file]),select,textarea{font-size:16px !important}}

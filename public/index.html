@@ -616,6 +616,12 @@ body.ptab #v3dock { padding:0; margin:6px 14px 10px; } body.ptab #v3dock > summa
 #v3dock #v3c { background:#0d1b2a; border-radius:10px; }
 @media print { #pmRow { display:none !important; } }
 </style>
+<style id="inpcss">
+/* az iPhone a 16 képpontnál kisebb betűjű mezőre koppintva magától ránagyít az egész lapra, és úgy is marad */
+@media (hover:none) and (pointer:coarse) { input:not([type=checkbox]):not([type=radio]):not([type=range]):not([type=button]):not([type=file]), select, textarea { font-size:max(16px, calc(16px / var(--uz, 1))) !important; } }
+.sxr { max-width:420px; margin-top:-2px; } .sxr input { display:block; width:100%; margin:0; min-height:44px; cursor:pointer; touch-action:pan-y; }
+.sxr div { display:flex; justify-content:space-between; font-size:12px; opacity:.8; margin-top:-4px; }
+</style>
 </head>
 <body>
 <div id="bd"></div>
@@ -1945,6 +1951,7 @@ function coordAT(){ return ''; }
       + '<label>Pont (kattints a mezőbe a listához, vagy gépelj)<br><div style="position:relative"><input id="sxP" autocomplete="off" placeholder="pl. ABULI, DEGET, VAMOG" style="width:100%;box-sizing:border-box;padding:7px 30px 7px 7px;font-size:15px;text-transform:uppercase"><span id="sxD" style="position:absolute;right:8px;top:7px;cursor:pointer;color:#567">▾</span><div id="sxM" style="display:none;position:absolute;left:0;right:0;top:100%;z-index:50;max-height:260px;overflow:auto;background:#fff;border:1px solid #9fb3c4;border-radius:0 0 8px 8px;box-shadow:0 6px 18px rgba(0,0,0,.25)"></div></div></label>'
       + '<div><span role="button" tabindex="0" id="sxJ0" title="A kiválasztott pontot bejelöli a térképen és ráközelít" style="display:inline-block;padding:6px 12px;border-radius:7px;border:1px solid #1f4e79;background:#fff;color:#1f4e79;cursor:pointer;font-size:13px">📍 Bejelöl és ráközelít a térképen</span> <small id="sxJm" style="color:#a15c00"></small></div>'
       + '<label>Magasság<br><input id="sxA" type="number" inputmode="numeric" min="0" step="100" value="2000" style="width:110px;padding:7px;font-size:15px"> <select id="sxU" style="padding:7px;font-size:15px"><option value="ft">ft</option><option value="FL">FL</option></select></label>'
+      + '<div class="sxr"><input id="sxS" type="range" min="500" max="10000" step="500" value="2000" aria-label="Magasság csúszkával, 500 láb és 10 000 láb között"><div aria-hidden="true"><span>500 ft</span><span>5000</span><span>10 000 ft</span></div></div>'
       + '<div><label style="margin-right:16px"><input type="radio" name="sxR" value="IFR" checked> IFR</label><label><input type="radio" name="sxR" value="VFR"> VFR</label></div></div>'
       + '<div id="sxO" style="margin-top:10px"></div>';
     var inp = h.querySelector('#sxP'), menu = h.querySelector('#sxM');
@@ -1983,6 +1990,13 @@ function coordAT(){ return ''; }
       if (alt <= 9500) out += coordAT(p, rl);
       var sg = bearings(p, alt); out += '<div style="margin-top:8px;padding-top:6px;border-top:1px dashed #c9d3dc;font-size:12px"><b>Irányszögek a pont körül ('+RN+' NM sugarú körön, '+esc(fl)+' szinten):</b><table style="border-collapse:collapse;margin-top:3px;width:100%">'+sg.map(function(g){ var sw = (g.z - g.a) >= 360 ? 'teljes kör' : brgName(g.a)+' → '+brgName(g.z); return '<tr><td style="padding:2px 8px 2px 0;white-space:nowrap;color:#0b4a6a;font-weight:700">'+sw+'</td><td>'+esc(g.n)+'</td></tr>'; }).join('')+'</table><div style="color:#7f8c8d;font-size:11px;margin-top:2px">Valódi (földrajzi) irányszög a ponttól. Határon lévő pontnál a két (több) oldal külön sorban látszik.</div></div>';
       out += '<div style="margin-top:6px;font-size:11px;color:#7f8c8d">Forrás: a térkép egység-sávjai (AIP ENR 4.4.1 / ENR 2.2). Nem hivatalos segédlet – műveleti célra a hatályos AIP és az érvényes előírások az irányadók.</div></div>'; o.innerHTML = out; var jb = document.getElementById('sxJ'); if (jb) var jgo = function(e){ if (e) e.preventDefault(); setTimeout(function(){ gotoItem({ x:p.x, y:p.y, l:p.name, z:5 }); }, 60); }; jb.onmousedown = jgo; jb.onkeydown = function(e){ if (e.key === 'Enter' || e.key === ' ') jgo(e); }; jb.ontouchstart = jgo; }
+    /* csúszka: 500–10 000 ft, 500 ft-os lépés; a mezővel oda-vissza együtt mozog, a beírt pontos értéket nem kerekíti */
+    var sA = document.getElementById('sxA'), sU = document.getElementById('sxU'), sS = document.getElementById('sxS'), sL = sU.value;
+    function sxSync(){ var v = +sA.value * (sU.value === 'FL' ? 100 : 1); if (sA.value !== '') sS.value = v; sS.setAttribute('aria-valuetext', sS.value+' ft'); }
+    sS.addEventListener('input', function(){ sA.value = sU.value === 'FL' ? sS.value/100 : sS.value; sS.setAttribute('aria-valuetext', sS.value+' ft'); go(); });
+    sA.addEventListener('input', sxSync); sA.addEventListener('change', sxSync);
+    /* mértékegység-váltás: 2000 ft → FL20, FL95 → 9500 ft (ami már az új egységben értelmes szám, az marad) */
+    sU.addEventListener('change', function(){ var v = +sA.value; if (sA.value !== '' && sU.value !== sL) { if (sU.value === 'FL' && v >= 500) sA.value = Math.round(v/100); else if (sU.value === 'ft' && v > 0 && v < 500) sA.value = v*100; } sL = sU.value; sxSync(); });
     ['sxP', 'sxA', 'sxU'].forEach(function(id){ document.getElementById(id).addEventListener('input', go); document.getElementById(id).addEventListener('change', go); });
     [].forEach.call(h.querySelectorAll('input[name=sxR]'), function(i){ i.addEventListener('change', go); });
   }
