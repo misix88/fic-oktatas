@@ -534,7 +534,14 @@ def test_msa_layer(browser):
 def test_ama_in_boxes_and_layer(browser):
     pg, errs = open_page(browser)
     txt = pg.evaluate("document.getElementById('map').textContent")
-    assert 'AMA 7000 ft' in txt and 'AMA 9100 ft' in txt and 'AMA 4300 ft' in txt
+    assert 'SK 4700 / HU 4000' in txt and 'RO FL40 / HU 4000' in txt and 'HR nincs adat / HU 4000' in txt and 'AMA 9100 ft' not in txt
+    # minden pontnak van értéke: elöl a túloldal (hangsúlyos), utána a magyar 4000
+    a = pg.evaluate("window.__min()"); v = {x[0]: x[1] for x in a}; i = {x[0]: re.sub('<[^>]+>', ' ', x[2]) for x in a}
+    assert len(v) == 54 and all(x.endswith('HU 4000') for x in v.values()), v
+    assert v['NATEX'] == 'HU 4000' and v['BADOR'] == 'RO 4900 / HU 4000' and v['SOPRO'] == 'AT 3000–5000 / HU 4000' and sum('nincs adat' in x for x in v.values()) == 7
+    # az adatlap Tudnivalói: területi minimum, radarminimum, ismeretlen túloldal; az operatív indok külön jelölve
+    assert '9100 ft' in i['AMRAX'] and 'Budapest 6000 ft' in i['AMRAX'] and 'nem AIP-adat' in i['AMRAX'] and 'Kifelé koordinációnál' in i['AMRAX']
+    assert 'Košice: 2500 ft' in i['KEKED'] and 'nem ismert' in i['NEKIN'] and 'Kifelé koordinációnál' not in i['GASNA']
     pg.evaluate("window.__showTabN('map')")
     pg.evaluate("(() => { const i = document.querySelector('input[data-l=ama]'); let d = i.closest('details'); while (d) { d.open = true; d = d.parentElement.closest('details'); } i.click(); })()")
     pg.wait_for_timeout(500)
@@ -558,14 +565,14 @@ def test_min_ifr_admin_edit(browser):
     pg.wait_for_timeout(600)
     pg.evaluate("window.__showTabN('map')")
     pg.wait_for_timeout(300)
-    # MIN IFR sor kattintása (SOPRO, AMA 7000 ft) → szerkesztő, kézi érték felülírja
+    # MIN IFR sor kattintása (SOPRO, AT 3000–5000 / HU 4000) → szerkesztő, kézi érték felülírja
     pg.evaluate("document.querySelector('#map rect.mcell[data-p=\"SOPRO\"]').dispatchEvent(new MouseEvent('click', { bubbles: true }))")
     pg.wait_for_timeout(200)
-    ed = pg.evaluate("(() => { const e = [...document.querySelectorAll('input')].find(i => i.style.display === 'block' && /AMA 7000/.test(i.placeholder)); if (!e) return null; e.value = '3500 ft'; e.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); return true; })()")
+    ed = pg.evaluate("(() => { const e = [...document.querySelectorAll('input')].find(i => i.style.display === 'block' && /^AT 3000–5000/.test(i.placeholder)); if (!e) return null; e.value = '3500 ft'; e.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); return true; })()")
     assert ed
     pg.wait_for_timeout(300)
     t = pg.evaluate("[...document.querySelectorAll('#map g')].map(g => g.textContent).find(x => x.includes('SOPRO') && x.includes('MIN IFR')) || ''")
-    assert '3500 ft' in t and 'AMA 7000' not in t
+    assert '3500 ft' in t and 'AT 3000' not in t
     assert not errs, errs
 
 

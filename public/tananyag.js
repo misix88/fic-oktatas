@@ -59,13 +59,13 @@ var L = [
    pts:[
     ['Minden ki-/belépőpont dobozában a szomszéd oldal magassági sávjai, az egység vagy szektor neve és a frekvencia áll. A magasabb sáv van felül, ahogy a légtérben.', APP],
     ['Ha a szomszéd szektor 9500 ft fölé nyúlik, a doboz a valós tetejét mutatja (például 8000–FL660).', APP],
-    ['A dobozban a MIN IFR az AMA-érték az ENR 6 útvonaltérkép 1°-os cellái szerint.', APP],
+    ['A dobozban a MIN IFR elöl a szomszéd ország közzétett minimuma, ez számít a kifelé koordinációnál. Mellette kisebb betűvel a magyar oldalé: HU 4000 ft (ENR 1.3, nem ellenőrzött légtér). Piros, ha a túloldali érték magasabb 4000 ft-nál, vagy nem ismert. A területi minimum (AMA) és a radarminimum a pont adatlapján, a Tudnivalókban van.', APP],
     ['A Szektor eszközben pont és magasság alapján egy lépésben kapod meg a szomszéd egységet.', APP]
    ],
    act:[['🧭 Szektor eszköz', 'tab:sec'], ['🧭 Kvíz: Szomszédos egységek', 'quiz:nb'], ['📻 Kvíz: Frekvenciák', 'quiz:fq']],
    qs:[
     { q:'Mit jelent a dobozban a „8000–FL660” sáv?', o:['A szomszéd szektor valós teteje FL660', 'Hibás adat, 9500 ft-nál véget ér', 'A FIC felelőssége FL660-ig tart'], a:0, e:'A térkép 9500 ft-ig ábrázol, de a szomszéd szektor valós határait mutatja.' },
-    { q:'Mi a dobozban szereplő MIN IFR forrása?', o:['A repülőtéri MSA', 'Az ENR 6 térkép AMA-értéke', 'A pilóta által választott magasság'], a:1, e:'AMA, 1°-os cellánként.' }
+    { q:'Mit jelent a dobozban a „SK 4700 / HU 4000”?', o:['A repülőtéri MSA két értéke', 'A legkisebb IFR magasság a szlovák és a magyar oldalon', 'A pilóta által választott magasságok'], a:1, e:'A magyar 4000 ft az ENR 1.3-ból, a túloldali érték a szomszéd AIP-ből való.' }
    ] },
  { id:'ad', lvl:'Középhaladó', min:10, t:'Repülőterek, TIZ, frekvenciák', goal:'Tudod, hol keresd a repülőtéri adatokat és a frekvenciákat.',
    pts:[
