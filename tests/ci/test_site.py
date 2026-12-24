@@ -1167,6 +1167,16 @@ def test_weather_radar_layer(browser):
     pg.wait_for_timeout(2500)
     pg.evaluate("window.__cf.st.layers.wxRad = true; window.__setView(window.__curView())")
     pg.wait_for_function("document.querySelectorAll('#radarg image').length > 0", timeout=8000)
+    # bekapcsoláskor a lejátszás magától indul, és a képkockák váltakoznak
+    pg.wait_for_function("document.getElementById('radPP').textContent === '⏸'", timeout=8000)
+    pg.wait_for_function("window.__rad.i === 0", timeout=8000); pg.wait_for_function("window.__rad.i === 1", timeout=8000)
+    # a szünet megmarad mozgatás után is; ki- és bekapcsolva újra indul
+    pg.click('#radPP'); pg.evaluate("window.__setView(window.__curView())"); pg.wait_for_timeout(4500)
+    assert pg.inner_text('#radPP') == '▶'
+    sw = lambda v: pg.evaluate("v => { window.__cf.st.layers.wxRad = v; window.__setView(window.__curView()); }", v)
+    sw(False); pg.wait_for_timeout(200); sw(True)
+    pg.wait_for_function("document.getElementById('radPP').textContent === '⏸'", timeout=8000)
+    pg.click('#radPP'); pg.evaluate("window.__radFrame(1)"); pg.wait_for_timeout(500)
     href = pg.evaluate("document.querySelector('#radarg image').getAttribute('href')")
     assert href.startswith('https://tilecache.rainviewer.com/v2/radar/abc/256/') and '/2/1_1.png' in href, href
     assert int(href.split('/256/')[1].split('/')[0]) <= 7
@@ -1643,11 +1653,19 @@ def test_ofm_vfr_overlay(browser):
     h = pg.evaluate("document.querySelector('#ofmg image').getAttribute('href')")
     assert 'nwy-tiles-api.prod.newaydata.com/tiles/' in h and '/aero/latest' in h, h
     t = pg.inner_text('#ofmAt'); assert 'open flightmaps' in t and 'nem hivatalos' in t
+    # a teljes FIR nézetben is látszik valami (z7 alatt üresek a csempék), de jelzi, hogy a feliratokhoz nagyítani kell
+    b = pg.locator('#bigL button[data-big=vfr]')
+    assert int(h.split('/tiles/')[1].split('/')[0]) >= 7 and 'Nagyíts közelebb' in t and 'nagyíts közelebb' in b.inner_text() and 'on' in b.get_attribute('class').split()
     pg.evaluate("window.__geoView(47.44, 19.25, 25)"); pg.wait_for_timeout(800)
+    assert 'Nagyíts közelebb' not in pg.inner_text('#ofmAt') and 'nagyíts közelebb' not in b.inner_text()
     assert '/tiles/11/' in pg.evaluate("document.querySelector('#ofmg image').getAttribute('href')")
     pg.evaluate("(() => { const c = document.getElementById('ofmPick'); c.checked = false; c.dispatchEvent(new Event('change', {bubbles:true})); })()")
     pg.wait_for_timeout(500)
     assert pg.locator('#ofmg').count() == 0 and not pg.locator('#ofmAt').is_visible()
+    # a saját gomb és a választó jelölője együtt mozog; a Légterek gomb nem kapcsolja
+    pg.evaluate("window.__showTabN('map')"); b.click(); pg.wait_for_timeout(400); assert pg.locator('#ofmg').count() == 1 and pg.locator('#ofmPick').is_checked()
+    pg.click('#bigL button[data-big=as]'); pg.wait_for_timeout(300); assert pg.evaluate("window.__cf.st.layers.ofm")
+    b.click(); pg.wait_for_timeout(400); assert pg.locator('#ofmg').count() == 0 and not pg.locator('#ofmPick').is_checked()
     assert not errs
     pg.close()
 
@@ -1732,7 +1750,7 @@ def test_simplified_ui_areas_layers_view(browser):
     assert pg.locator('#cfbar').is_hidden()
     # nagy rétegkapcsolók: ki, majd vissza ugyanarra
     pg.evaluate("window.__showTabN('map')")
-    assert pg.locator('#bigL button[data-big]').count() == 6 and pg.locator('#bigL button[data-bigm]').count() == 6
+    assert pg.locator('#bigL button[data-big]').count() == 7 and pg.locator('#bigL button[data-bigm]').count() == 6
     on0 = pg.evaluate("Object.keys(window.__cf.st.layers).filter(k => k.startsWith('as_') && window.__cf.st.layers[k]).sort().join()")
     assert on0 and pg.locator('#bigL button[data-big=as].on').count() == 1
     pg.click('#bigL button[data-big=as]')
@@ -2142,6 +2160,30 @@ def test_basemap_tiles_label_below_pattern(browser):
     ctx.close()
 
 
+def test_traffic_type_opens_type_page(browser):
+    """2D, asztali gép: az élő forgalom adatdobozában a típus a Típussegédlet lapját nyitja; ismeretlen típus sima szöveg."""
+    import json, time
+    ac = {"id": "abc123", "cs": "WZZ1", "reg": "HA-LYA", "ty": "BCS3", "lat": 47.0, "lon": 18.6, "alt": 9000, "gnd": False, "ag": None, "gs": 0, "trk": 90, "vs": 0, "sq": "", "age": 0, "mil": False, "cat": ""}
+    pg = browser.new_page(viewport={'width': 1400, 'height': 900}); errs = []
+    pg.on('pageerror', lambda e: errs.append(str(e)))
+    mock_api(pg)
+    pg.route('**/api/traffic*', lambda r: r.fulfill(status=200, body=json.dumps({"now": int(time.time()*1000), "adsb": [ac], "ogn": [], "src": {"adsb": "FlyItalyADSB", "ogn": "OGN"}, "err": {"adsb": None, "ogn": None}}), content_type='application/json'))
+    pg.goto(BASE); pg.wait_for_function("window.__big && window.__trf && document.querySelector('#map path')", timeout=20000); pg.wait_for_timeout(1000)
+    pg.evaluate("window.__showTabN('typ')"); pg.wait_for_timeout(300)
+    pg.evaluate("window.__big('tr', true); window.__geoView(47.0, 18.6, 8)"); pg.wait_for_function("window.__trf.TR.drawn.length === 1", timeout=15000)
+    p = pg.evaluate("(() => { const r = document.querySelector('svg#map').getBoundingClientRect(); return [r.left + r.width/2, r.top + r.height/2]; })()")   # a gép a nézet közepén van
+    pg.mouse.click(p[0], p[1])
+    pg.wait_for_selector('#infoPop .tyo', timeout=15000); assert 'A220-300' in pg.inner_text('#infoPop .tyo')
+    pg.click('#infoPop .tyo')
+    pg.wait_for_function("(() => { const f = document.querySelector('#dw.on iframe.tabfr.on'); return f && f.contentWindow.__typOpen === 'BCS3'; })()", timeout=30000)
+    pg.click('#dw .dwx'); pg.wait_for_timeout(300)
+    assert not pg.is_visible('#dw') and pg.is_visible('#infoPop')
+    assert pg.evaluate("!!window.__tabFr('typ').closest('.tabpane.on')")   # a menüben nyitott Típusok lap visszakerül a helyére
+    assert pg.evaluate("['A21N','KODI','K100','ELA7','A332','DC3','XXXX','KA7','ZZZZ','A33F'].map(k => (window.__tyFor(k) || {}).k || null)") == ['A21N', 'K100', 'K100', 'EL10', 'A332', 'DC3', None, None, None, None]
+    assert not errs, errs
+    pg.close()
+
+
 def test_3d_tap_shows_info(browser):
     """3D: a koppintás kis címkét ad (légtér, repülő), a teljes adatlap csak a címkére nyílik; máshová koppintva eltűnik."""
     ac = {"id": "abc123", "cs": "WZZ1", "reg": "HA-LYA", "ty": "A21N", "lat": 46.9, "lon": 17.6, "alt": 9000, "gnd": False, "ag": None, "gs": 250, "trk": 90, "vs": 0, "sq": "", "age": 0, "mil": False, "cat": ""}
@@ -2161,6 +2203,11 @@ def test_3d_tap_shows_info(browser):
     t = pg.inner_text('#v3i')
     assert 'HA-LYA' in t and pg.evaluate("document.getElementById('v3i').classList.contains('full')"), t
     b = pg.locator('#v3i').bounding_box()
+    # a típusra koppintva a típus oldala a 3D nézet fölött nyílik, bezárás után minden a helyén van
+    pg.wait_for_selector('#v3i .tyo', timeout=20000); pg.locator('#v3i .tyo').tap()
+    pg.wait_for_function("(() => { const f = document.querySelector('#dw.on iframe.tabfr.on'); return f && f.contentWindow.__typOpen === 'A21N'; })()", timeout=30000)
+    pg.locator('#dw .dwx').tap(); pg.wait_for_timeout(300)
+    assert not pg.is_visible('#dw') and pg.is_visible('#v3 canvas') and pg.is_visible('#v3i .tyo')
     assert b['y'] >= o['y'] + o['height'] - 2 and b['y'] + b['height'] <= 845, b   # a 3D alatt nyílik, nem takarja ki a gépet
     pg.locator('#v3i [data-x]').tap(); pg.wait_for_function("!document.querySelector('#v3i.on')", timeout=20000)
     # légtér: név és függőleges határok
